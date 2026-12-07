@@ -9,6 +9,7 @@ import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.*;
+import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
@@ -23,6 +24,7 @@ import net.neoforged.neoforge.common.TranslatableEnum;
 import org.apache.logging.log4j.util.Strings;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import top.begonia.wizardry.api.client.config.utils.*;
 
@@ -34,30 +36,37 @@ import java.util.function.Supplier;
 
 public class ConfigSectionScreen extends OptionsSubScreen {
     protected final Context context;
-    protected final TranslationChecker translationChecker = new TranslationChecker();
+    protected final TranslationChecker translationChecker;
     public ModConfigSpec.RestartType needsRestart = ModConfigSpec.RestartType.NONE;
     protected boolean changed = false;
     protected final Map<String, ConfigSectionScreen> sectionCache = new HashMap<>();
     @Nullable
     protected Button undoButton, resetButton;
-    protected final Button doneButton = Button.builder(CommonComponents.GUI_DONE, button -> onClose()).width(Button.SMALL_WIDTH).build();
+    protected final Button doneButton = Button.builder(
+            CommonComponents.GUI_DONE,
+            _ -> onClose()
+    ).width(Button.SMALL_WIDTH).build();
     protected final UndoManager undoManager = new UndoManager();
     protected static final long MAX_SLIDER_SIZE = 256L;
+    protected List<LayoutElement> titleCache = new ArrayList<>();
 
     public ConfigSectionScreen(
             @NonNull Context context,
-            Component title
+            Component title,
+            TranslationChecker translationChecker
     ) {
         super(context.parent(), Minecraft.getInstance().options, title);
         this.context = context;
+        this.translationChecker = translationChecker;
     }
 
     public ConfigSectionScreen(
             @NonNull Context context,
             final ModConfig.Type type,
-            Component title
+            Component title,
+            TranslationChecker translationChecker
     ) {
-        this(context, title);
+        this(context, title, translationChecker);
         this.needsRestart = type == ModConfig.Type.STARTUP ? ModConfigSpec.RestartType.GAME : ModConfigSpec.RestartType.NONE;
     }
 
@@ -67,9 +76,10 @@ public class ConfigSectionScreen extends OptionsSubScreen {
             final Map<String, Object> valueSpecs,
             final String key,
             final Set<? extends UnmodifiableConfig.Entry> entrySet,
-            Component title
+            Component title,
+            TranslationChecker translationChecker
     ) {
-        this(Context.section(parentContext, parent, entrySet, valueSpecs, key), title);
+        this(Context.section(parentContext, parent, entrySet, valueSpecs, key), title, translationChecker);
     }
 
     @Override
@@ -225,6 +235,23 @@ public class ConfigSectionScreen extends OptionsSubScreen {
         }
     }
 
+    @Override
+    protected void addTitle() {
+        LinearLayout linearLayout = LinearLayout.vertical();
+        this.titleCache.add(linearLayout.addChild(
+                new StringWidget(this.title, this.font),
+                layoutSettings -> layoutSettings.align(0.5F, 0.5F)
+        ));
+        this.titleCache.add(linearLayout.addChild(
+                new StringWidget(ConfigShared.getSubtitleComment(this.context.keylist()), this.font),
+                layoutSettings -> layoutSettings.align(0.5F, 0.5F)
+        ));
+        this.layout.addToHeader(
+                linearLayout,
+                layoutSettings -> layoutSettings.align(0.5F, 0.5F)
+        );
+    }
+
     protected void createUndoButton() {
         this.undoButton = Button.builder(ConfigShared.UNDO, _ -> {
             this.undoManager.undo();
@@ -318,7 +345,12 @@ public class ConfigSectionScreen extends OptionsSubScreen {
     }
 
     protected MutableComponent getTranslationComponent(final String key) {
-        return Component.translatable(translationChecker.check(getTranslationKey(key)));
+        return Component.translatable(
+                translationChecker.check(
+                        this.getTranslationKey(key),
+                        ConfigShared.toTitleWords(key)
+                )
+        );
     }
 
     protected String getComment(final String key) {
@@ -338,10 +370,10 @@ public class ConfigSectionScreen extends OptionsSubScreen {
         final boolean hasTranslatedTooltip = translationChecker.existsWithFallback(tooltipKey);
         MutableComponent component = Component.empty()
                 .append(getTranslationComponent(key)
-                        .withStyle(ChatFormatting.BOLD));
+                        .withStyle(ChatFormatting.GREEN));
         if (hasTranslatedTooltip || !Strings.isBlank(comment)) {
             component.append(ConfigShared.EMPTY_LINE)
-                    .append(Component.translatableWithFallback(tooltipKey, comment));
+                    .append(Component.translatableWithFallback(tooltipKey, comment).withStyle(ChatFormatting.YELLOW));
         }
         // The "tooltip.warning" key is to be considered an internal API. It will be removed once Neo has a
         // generic styling mechanism for translation texts. Use at your own risk.
@@ -378,14 +410,12 @@ public class ConfigSectionScreen extends OptionsSubScreen {
                 && configValue.get() instanceof String
         ) {
             MutableComponent keyTranslation = this.getTranslationComponent(key);
-            MutableComponent tooltip = this.getTranslationComponent(key);
+            Component tooltip = this.getTooltipComponent(key, null);
             return new Element(
                     keyTranslation,
                     tooltip,
                     Button.builder(
-                            Component.literal(
-                                    configValue.get().toString()
-                            ),
+                            Component.literal(ConfigShared.toTitleWords(configValue.get().toString())),
                             _ -> this.minecraft.gui.setScreen(
                                     new SelectHUDSkinScreen(
                                             this,
@@ -516,13 +546,19 @@ public class ConfigSectionScreen extends OptionsSubScreen {
 
     @Nullable
     protected Element createBooleanValue(final String key, final ModConfigSpec.ValueSpec spec, final @NonNull Supplier<Boolean> source, final Consumer<Boolean> target) {
+        OptionInstance.CaptionBasedToString<Boolean> caption = (component, value) -> {
+            String valueTranslationKey = spec.getTranslationKey() + ConfigShared.DELIMITER + value;
+            return value
+                    ? Component.translatableWithFallback(valueTranslationKey, CommonComponents.OPTION_ON.getString())
+                    : Component.translatableWithFallback(valueTranslationKey, CommonComponents.OPTION_OFF.getString());
+        };
         return new Element(
                 getTranslationComponent(key),
                 getTooltipComponent(key, null),
                 new OptionInstance<>(
                         getTranslationKey(key),
                         getTooltip(key, null),
-                        OptionInstance.BOOLEAN_TO_STRING,
+                        caption,
                         Custom.BOOLEAN_VALUES_NO_PREFIX,
                         source.get(),
                         newValue -> {
@@ -560,9 +596,9 @@ public class ConfigSectionScreen extends OptionsSubScreen {
                 new OptionInstance<>(
                         getTranslationKey(key),
                         getTooltip(key, null),
-                        (caption, displayvalue) -> displayvalue instanceof TranslatableEnum tenum
+                        (caption, displayValue) -> displayValue instanceof TranslatableEnum tenum
                                 ? tenum.getTranslatedName()
-                                : Component.literal(displayvalue.name()),
+                                : Component.literal(displayValue.name()),
                         new Custom<>(list),
                         source.get(),
                         newValue -> {
@@ -656,11 +692,12 @@ public class ConfigSectionScreen extends OptionsSubScreen {
     }
 
     // if someone knows how to get a proper zero inside...
+    @NullMarked
     @Nullable
     protected <T extends Number & Comparable<? super T>> Element createNumberBox(
             final String key,
-            final ModConfigSpec.@NonNull ValueSpec spec,
-            final @NonNull Supplier<T> source,
+            final ModConfigSpec.ValueSpec spec,
+            final Supplier<T> source,
             final Consumer<T> target,
             @Nullable final Predicate<T> tester,
             final Function<String, T> parser,
@@ -674,7 +711,7 @@ public class ConfigSectionScreen extends OptionsSubScreen {
         box.setResponder(newValueString -> {
             try {
                 final T newValue = parser.apply(newValueString);
-                if (tester != null ? tester.test(newValue) : (newValue != null && (range == null || range.test(newValue)) && spec.test(newValue))) {
+                if (tester != null ? tester.test(newValue) : (range == null || range.test(newValue)) && spec.test(newValue)) {
                     if (!newValue.equals(source.get())) {
                         this.undoManager.add(
                                 v -> {
@@ -731,7 +768,8 @@ public class ConfigSectionScreen extends OptionsSubScreen {
                                                 subconfig.valueMap(),
                                                 key,
                                                 subsection.entrySet(),
-                                                Component.translatable(this.getTranslationKey(key))
+                                                Component.translatable(this.getTranslationKey(key)),
+                                                this.translationChecker
                                         ).rebuild())
                                 )
                         )
@@ -774,7 +812,9 @@ public class ConfigSectionScreen extends OptionsSubScreen {
                                                         ConfigShared.CRUMB_SEPARATOR,
                                                         this.getTranslationComponent(key)
                                                 ),
-                                                spec, list
+                                                this.translationChecker,
+                                                spec,
+                                                list
                                         )
                                 ).rebuild()
                         )

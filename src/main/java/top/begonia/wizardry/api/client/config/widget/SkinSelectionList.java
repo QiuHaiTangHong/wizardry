@@ -1,4 +1,4 @@
-package top.begonia.wizardry.api.client.config.screen;
+package top.begonia.wizardry.api.client.config.widget;
 
 import com.google.common.collect.ImmutableList;
 import net.minecraft.ChatFormatting;

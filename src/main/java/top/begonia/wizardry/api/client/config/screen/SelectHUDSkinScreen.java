@@ -2,6 +2,7 @@ package top.begonia.wizardry.api.client.config.screen;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
@@ -12,6 +13,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.api.client.config.utils.ConfigShared;
 import top.begonia.wizardry.api.client.config.utils.UndoManager;
+import top.begonia.wizardry.api.client.config.widget.SkinSelectionList;
 
 public class SelectHUDSkinScreen extends Screen {
     protected final HeaderAndFooterLayout layout;
@@ -133,7 +135,25 @@ public class SelectHUDSkinScreen extends Screen {
     }
 
     protected void addTitle() {
-        this.layout.addTitleHeader(this.title, this.font);
+        LinearLayout linearLayout = LinearLayout.vertical();
+        Component title = ConfigShared.TITLE_PREFIX.copy().append(Component.translatable("config.wizardry.category.client"));
+        Component subTitle = Component.translatable("config.wizardry.subtitle.client");
+        linearLayout.addChild(
+                new StringWidget(title, this.font),
+                layoutSettings -> layoutSettings.align(0.5F, 0.5F)
+        );
+        linearLayout.addChild(
+                new StringWidget(subTitle, this.font),
+                layoutSettings -> layoutSettings.align(0.5F, 0.5F)
+        );
+        linearLayout.addChild(
+                new StringWidget(this.title, this.font),
+                layoutSettings -> layoutSettings.align(0.5F, 0.5F)
+        );
+        this.layout.addToHeader(
+                linearLayout,
+                layoutSettings -> layoutSettings.align(0.5F, 0.5F)
+        );
     }
 
     protected void addFooter() {

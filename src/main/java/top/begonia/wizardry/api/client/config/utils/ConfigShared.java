@@ -5,7 +5,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import org.jspecify.annotations.NonNull;
+import top.begonia.wizardry.Wizardry;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.regex.Pattern;
@@ -75,6 +77,9 @@ public final class ConfigShared {
             "(?<=[a-z0-9])(?=[A-Z])"
                     + "|(?<=[A-Z])(?=[A-Z][a-z])"
     );
+    public static final String TITLE_SEPARATOR = " - ";
+    public static final Component TITLE_PREFIX = Component.literal(Wizardry.DISPLAY_NAME + TITLE_SEPARATOR);
+    public static final String SUBTITLE_PREFIX = "config." + Wizardry.MODID + ".subtitle";
 
     public static String toTitleWords(String input) {
         if (input == null || input.isEmpty()) {
@@ -102,5 +107,13 @@ public final class ConfigShared {
 
     public static boolean isNonDefault(ModConfigSpec.@NonNull ConfigValue<?> cv) {
         return !Objects.equals(cv.getRaw(), cv.getDefault());
+    }
+
+    public static @NonNull Component getSubtitleComment(final @NonNull List<String> path) {
+        StringBuilder translationKey = new StringBuilder(ConfigShared.SUBTITLE_PREFIX);
+        for (String s : path) {
+            translationKey.append(ConfigShared.DELIMITER).append(s);
+        }
+        return Component.translatable(translationKey.toString());
     }
 }

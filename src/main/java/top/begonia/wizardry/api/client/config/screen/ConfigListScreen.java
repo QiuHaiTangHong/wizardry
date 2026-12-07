@@ -11,6 +11,7 @@ import org.jspecify.annotations.Nullable;
 import top.begonia.wizardry.api.client.config.utils.ConfigShared;
 import top.begonia.wizardry.api.client.config.utils.Context;
 import top.begonia.wizardry.api.client.config.utils.Element;
+import top.begonia.wizardry.api.client.config.utils.TranslationChecker;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,10 +31,11 @@ public class ConfigListScreen<T> extends ConfigSectionScreen {
             final Context context,
             final String key,
             final Component title,
+            final TranslationChecker translationChecker,
             final ModConfigSpec.ListValueSpec spec,
             final ModConfigSpec.@NonNull ConfigValue<List<T>> valueList
     ) {
-        super(context, title);
+        super(context, title, translationChecker);
         this.key = key;
         this.spec = spec;
         this.valueList = valueList; // === (ListValueSpec)getValueSpec(key)

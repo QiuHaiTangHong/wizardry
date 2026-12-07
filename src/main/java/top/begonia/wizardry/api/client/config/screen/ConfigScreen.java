@@ -41,12 +41,13 @@ public class ConfigScreen extends OptionsSubScreen {
         super(
                 parent,
                 Minecraft.getInstance().options,
-                Component.translatable(
-                        translationChecker.check(
-                                mod.getModId() + ".configuration.title",
-                                ConfigShared.LANG_PREFIX + "title"
-                        ),
-                        mod.getModInfo().getDisplayName()
+                ConfigShared.TITLE_PREFIX.copy().append(
+                        Component.translatable(
+                                translationChecker.check(
+                                        "config." + mod.getModId() + ".title.general",
+                                        ConfigShared.LANG_PREFIX + "title"
+                                )
+                        )
                 )
         );
         this.mod = mod;
@@ -57,7 +58,8 @@ public class ConfigScreen extends OptionsSubScreen {
         Screen apply(
                 @NonNull Context context,
                 final ModConfig.Type type,
-                Component title
+                Component title,
+                TranslationChecker translationChecker
         );
     }
 
@@ -91,10 +93,12 @@ public class ConfigScreen extends OptionsSubScreen {
                                     "config." + Wizardry.MODID + ".category." + key,
                                     key
                             );
-                            MutableComponent subScreenTitle = message.copy();
                             Button btn = Button.builder(
                                     message,
-                                    _ -> this.minecraft.gui.setScreen(this.sectionScreen.apply(context, type, subScreenTitle))
+                                    button -> {
+                                        MutableComponent screenTitle = ConfigShared.TITLE_PREFIX.copy().append(button.getMessage().copy());
+                                        this.minecraft.gui.setScreen(this.sectionScreen.apply(context, type, screenTitle, translationChecker));
+                                    }
                             ).width(ConfigShared.BIG_BUTTON_WIDTH).build();
                             if (list != null) {
                                 this.list.addSmall(btn, null);

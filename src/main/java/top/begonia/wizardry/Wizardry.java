@@ -15,6 +15,7 @@ import java.time.Month;
 public class Wizardry {
     private static final String DEFAULT_VALUE = "unknown";
     public static final String MODID = "wizardry";
+    public static String DISPLAY_NAME;
     public static String VERSION = DEFAULT_VALUE;
     public static String MC_VERSION = DEFAULT_VALUE;
     public static final Logger LOGGER = LogUtils.getLogger();
@@ -36,5 +37,6 @@ public class Wizardry {
                     return defaultArtifactVersion.getLowerBound() + "-" + defaultArtifactVersion.getUpperBound();
                 })
                 .orElse(DEFAULT_VALUE);
+        Wizardry.DISPLAY_NAME = modContainer.getModInfo().getDisplayName();
     }
 }

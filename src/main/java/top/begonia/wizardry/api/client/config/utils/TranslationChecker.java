@@ -13,19 +13,19 @@ import java.util.Set;
 
 public class TranslationChecker {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final Set<String> untranslatables = new HashSet<>();
-    private final Set<String> untranslatablesWithFallback = new HashSet<>();
+    private final Set<String> untranslatable = new HashSet<>();
+    private final Set<String> untranslatableWithFallback = new HashSet<>();
 
     public String check(final String translationKey) {
         if (!Language.getInstance().has(translationKey)) {
-            untranslatables.add(translationKey);
+            untranslatable.add(translationKey);
         }
         return translationKey;
     }
 
     public String check(final String translationKey, final String fallback) {
         if (!Language.getInstance().has(translationKey)) {
-            untranslatablesWithFallback.add(translationKey);
+            untranslatableWithFallback.add(translationKey);
             return check(fallback);
         }
         return translationKey;
@@ -33,7 +33,7 @@ public class TranslationChecker {
 
     public boolean existsWithFallback(final String translationKey) {
         if (!Language.getInstance().has(translationKey)) {
-            untranslatablesWithFallback.add(translationKey);
+            untranslatableWithFallback.add(translationKey);
             return false;
         }
         return true;
@@ -51,26 +51,26 @@ public class TranslationChecker {
     }
 
     public void finish() {
-        if (NeoForgeClientConfig.INSTANCE.logUntranslatedConfigurationWarnings.get() && !FMLEnvironment.isProduction() && (!untranslatables.isEmpty() || !untranslatablesWithFallback.isEmpty())) {
+        if (NeoForgeClientConfig.INSTANCE.logUntranslatedConfigurationWarnings.get() && !FMLEnvironment.isProduction() && (!untranslatable.isEmpty() || !untranslatableWithFallback.isEmpty())) {
             StringBuilder stringBuilder = new StringBuilder();
             stringBuilder.append("""
                     \n	Dev warning - Untranslated configuration keys encountered. Please translate your configuration keys so users can properly configure your mod.
                     """);
-            if (!untranslatables.isEmpty()) {
+            if (!untranslatable.isEmpty()) {
                 stringBuilder.append("\nUntranslated keys:");
-                for (String key : untranslatables) {
+                for (String key : untranslatable) {
                     stringBuilder.append("\n  \"").append(key).append("\": \"\",");
                 }
             }
-            if (!untranslatablesWithFallback.isEmpty()) {
+            if (!untranslatableWithFallback.isEmpty()) {
                 stringBuilder.append("\nThe following keys have fallbacks. Please check if those are suitable, and translate them if they're not.");
-                for (String key : untranslatablesWithFallback) {
+                for (String key : untranslatableWithFallback) {
                     stringBuilder.append("\n  \"").append(key).append("\": \"\",");
                 }
             }
 
             LOGGER.warn(stringBuilder);
         }
-        untranslatables.clear();
+        untranslatable.clear();
     }
 }
