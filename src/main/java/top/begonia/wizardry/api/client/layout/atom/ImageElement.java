@@ -1,11 +1,11 @@
 package top.begonia.wizardry.api.client.layout.atom;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
-import top.begonia.wizardry.client.data.definition.handbook.part.ImageData;
 import top.begonia.wizardry.api.client.layout.util.Context;
+import top.begonia.wizardry.client.data.definition.handbook.part.ImageData;
 
 /**
  * 图像元素类, 用于渲染具有纹理的原子元素, 支持边框绘制和纹理映射
@@ -25,8 +25,6 @@ import top.begonia.wizardry.api.client.layout.util.Context;
  *
  * @author 秋海棠红
  * @version 1.0.0
- * @email mailto:2981263417@qq.com
- * @date 2026.05.03
  * @since 1.0.0
  */
 public class ImageElement extends AbstractAtomElement {
@@ -102,10 +100,10 @@ public class ImageElement extends AbstractAtomElement {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphicsExtractor, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphicsExtractor) {
         int offset = border ? BORDER : 0;
         guiGraphicsExtractor.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 this.identifier,
                 this.getXOffset() + offset, this.getYOffset() + offset,
                 this.u, this.v,

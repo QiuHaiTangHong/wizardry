@@ -6,7 +6,6 @@ import com.mojang.serialization.Codec;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
-import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.layouts.LayoutElement;
@@ -326,10 +325,10 @@ public class ConfigSectionScreen extends OptionsSubScreen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
         this.setUndoButtonState(this.undoManager.canUndo()); // in render()? Really? --- Yes! This is how vanilla does it.
         this.setResetButtonState(this.isAnyNondefault());
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+        super.extractRenderState(graphics);
     }
 
     //region 翻译辅助方法
@@ -455,7 +454,7 @@ public class ConfigSectionScreen extends OptionsSubScreen {
         box.setEditable(true);
         // no filter or the user wouldn't be able to type
         box.setTooltip(Tooltip.create(getTooltipComponent(key, null)));
-        box.setMaxLength(Mth.clamp(source.get().length() + 5, 128, 192));
+        box.setMaxLength((int) Mth.clampedLerp(source.get().length() + 5, 128, 192));
         box.setValue(source.get());
         box.setResponder(newValue -> {
             if (tester.test(newValue)) {
@@ -511,15 +510,9 @@ public class ConfigSectionScreen extends OptionsSubScreen {
      * A custom variant of OptionsInstance.Enum that doesn't show the key on the button, just the value
      */
     public record Custom<T>(List<T> values) implements OptionInstance.ValueSet<T> {
-        @Contract(pure = true)
         @Override
-        public @NonNull Function<OptionInstance<T>, AbstractWidget> createButton(
-                OptionInstance.@NonNull TooltipSupplier<T> tooltip,
-                @NonNull Options options,
-                int x, int y, int width,
-                OptionInstance.@NonNull ValueUpdateListener<? super T> target
-        ) {
-            return optionsInstance -> CycleButton.builder(optionsInstance.toString, (Supplier<T>) optionsInstance::get)
+        public OptionInstance.@NonNull ButtonFactory<T> buttonFactory() {
+            return (optionsInstance, tooltip, options, x, y, width, target) -> CycleButton.builder(optionsInstance.toString, (Supplier<T>) optionsInstance::get)
                     .withValues(CycleButton.ValueListSupplier.create(this.values))
                     .withTooltip(tooltip)
                     .displayOnlyValue()

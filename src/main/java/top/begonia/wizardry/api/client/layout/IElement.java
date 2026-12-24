@@ -4,6 +4,7 @@ import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.api.client.layout.util.Context;
 
@@ -48,7 +49,7 @@ public interface IElement extends GuiEventListener, NarratableEntry, Renderable 
     }
 
     @Override
-    default @NonNull NarrationPriority narrationPriority() {
+    default @NonNull NarrationPriority narrationPriority(@NonNull NarrationTrigger narrationTrigger) {
         return NarrationPriority.NONE;
     }
 

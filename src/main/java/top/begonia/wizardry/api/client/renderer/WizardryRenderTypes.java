@@ -9,7 +9,7 @@ import java.util.function.Function;
 
 public final class WizardryRenderTypes {
     public static final Function<Identifier, RenderType> DOUBLE_LAYER_OVERLY = Util.memoize((atlasLocation) -> {
-        RenderSetup setup = RenderSetup.builder(WizardryRenderPipelines.EMISSION_ITEM_CUTOUT)
+        RenderSetup setup = RenderSetup.builder(_ -> WizardryRenderPipelines.EMISSION_ITEM_CUTOUT)
                 .withTexture("Sampler0", atlasLocation)
                 .useOverlay()
                 .useLightmap()
@@ -17,7 +17,7 @@ public final class WizardryRenderTypes {
         return RenderType.create("overly", setup);
     });
     public static final Function<Identifier, RenderType> DOUBLE_LAYER_BASE = Util.memoize((atlasLocation) -> {
-        RenderSetup setup = RenderSetup.builder(WizardryRenderPipelines.ITEM_CUTOUT)
+        RenderSetup setup = RenderSetup.builder(_ -> WizardryRenderPipelines.ITEM_CUTOUT)
                 .withTexture("Sampler0", atlasLocation)
                 .useOverlay()
                 .useLightmap()

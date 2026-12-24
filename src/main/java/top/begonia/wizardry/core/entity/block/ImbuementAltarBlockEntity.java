@@ -27,10 +27,10 @@ import org.apache.commons.lang3.ArrayUtils;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.Wizardry;
 import top.begonia.wizardry.api.client.WizardryClientApi;
+import top.begonia.wizardry.api.core.constants.ElementEnum;
 import top.begonia.wizardry.api.core.event.ImbuementActivateEvent;
 import top.begonia.wizardry.client.util.GeometryUtils;
 import top.begonia.wizardry.core.block.ReceptacleBlock;
-import top.begonia.wizardry.api.core.constants.ElementEnum;
 import top.begonia.wizardry.core.item.WizardArmourItem;
 import top.begonia.wizardry.core.registry.*;
 import top.begonia.wizardry.core.util.ItemStackHelper;
@@ -110,7 +110,9 @@ public class ImbuementAltarBlockEntity extends BlockEntity {
 
                     for (int i = 0; i < elements.length; i++) {
 
-                        if (elements[i] == null) continue;
+                        if (elements[i] == null) {
+                            continue;
+                        }
 
                         Vec3 offset = new Vec3(Direction.from2DDataValue(i).getUnitVec3i());
                         Vec3 vec = GeometryUtils.getCentre(this.worldPosition).add(0, 0.3, 0).add(offset.scale(0.7));

@@ -29,7 +29,7 @@ public class DelegateSlot extends StackCopySlot {
     private final OnTakeDelegateFunction onTakeEntrust;
 
     public DelegateSlot(int index, int x, int y, OnSafeInsertDelegateFunction onSafeInsertEntrust, OnTakeDelegateFunction onTakeEntrust) {
-        super(index, x, y);
+        super(index, x, y, Section.INVENTORY);
         this.onSafeInsertEntrust = onSafeInsertEntrust;
         this.onTakeEntrust = onTakeEntrust;
     }

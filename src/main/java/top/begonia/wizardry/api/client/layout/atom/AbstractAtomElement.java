@@ -14,7 +14,7 @@ public abstract class AbstractAtomElement implements IAtomElement {
     public abstract void format(@NonNull Context context);
 
     @Override
-    public abstract void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphicsExtractor, int mouseX, int mouseY, float partialTick);
+    public abstract void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphicsExtractor);
 
     @Override
     public final int getHeight() {

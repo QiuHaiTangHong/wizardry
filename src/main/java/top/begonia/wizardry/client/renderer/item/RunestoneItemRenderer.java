@@ -57,7 +57,7 @@ public class RunestoneItemRenderer implements SpecialModelRenderer<RunestoneItem
                 instance.setLightCoords(LightCoordsUtil.FULL_BRIGHT);
                 instance.setColor(-1);
                 // 调整顶点色的明度以调亮叠加层的颜色，参见assets/wizardry/shaders/core/item.fsh
-                instance.scaleColor(1.2f);
+                instance.scaleBrightness(1.2f);
                 instance.setOverlayCoords(overlayCoords);
                 for (BakedQuad quad : state.overlayQuads()) {
                     consumer.putBakedQuad(pose, quad, instance);

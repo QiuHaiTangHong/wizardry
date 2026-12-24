@@ -17,7 +17,10 @@ public final class WizardrySounds {
 
     public static final SoundSource SPELLS = SoundSource.PLAYERS;
 
-    public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(BuiltInRegistries.SOUND_EVENT, Wizardry.MODID);
+    public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(
+            BuiltInRegistries.SOUND_EVENT.key(),
+            Wizardry.MODID
+    );
     public static final DeferredHolder<SoundEvent, SoundEvent> BLOCK_ARCANE_WORKBENCH_SPELLBIND = createSound("block.arcane_workbench.bind_spell");
     public static final DeferredHolder<SoundEvent, SoundEvent> BLOCK_PEDESTAL_ACTIVATE = createSound("block.pedestal.activate");
     public static final DeferredHolder<SoundEvent, SoundEvent> BLOCK_PEDESTAL_CONQUER = createSound("block.pedestal.conquer");

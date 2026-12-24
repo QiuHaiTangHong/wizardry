@@ -2,7 +2,7 @@ package top.begonia.wizardry.client.util;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -95,7 +95,7 @@ public final class DrawingUtils {
         int blitU = flipX ? (u + width) : u;
         int blitV = flipY ? (v + height) : v;
         guiGraphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 texture,
                 x, y,
                 blitU, blitV,
@@ -107,7 +107,7 @@ public final class DrawingUtils {
 
     public static float smoothScaleFactor(int lifetime, int ticksExisted, float partialTicks, int startLength, int endLength) {
         float age = ticksExisted + partialTicks;
-        float smooths = Mth.clamp(age < startLength || lifetime < 0 ? age / startLength : (lifetime - age) / endLength, 0, 1);
+        float smooths = Mth.clampedLerp(age < startLength || lifetime < 0 ? age / startLength : (lifetime - age) / endLength, 0, 1);
         smooths = (float) Math.pow(smooths, 0.4); // Smooths the animation
         return smooths;
     }

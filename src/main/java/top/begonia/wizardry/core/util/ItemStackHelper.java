@@ -1,7 +1,6 @@
 package top.begonia.wizardry.core.util;
 
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -18,10 +17,10 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.Wizardry;
-import top.begonia.wizardry.api.core.item.IManaStoringItem;
-import top.begonia.wizardry.api.core.item.IWorkbenchItem;
 import top.begonia.wizardry.api.core.constants.ElementEnum;
 import top.begonia.wizardry.api.core.constants.TierEnum;
+import top.begonia.wizardry.api.core.item.IManaStoringItem;
+import top.begonia.wizardry.api.core.item.IWorkbenchItem;
 import top.begonia.wizardry.core.config.SyncedConfig;
 import top.begonia.wizardry.core.data.WandUpgradesData;
 import top.begonia.wizardry.core.item.*;
@@ -86,13 +85,7 @@ public final class ItemStackHelper {
             wand.set(WizardryComponents.SPELLS.get(), List.of());
             return;
         }
-        Registry<AbstractSpell> registry = WizardrySpells.SPELLS.getRegistry().get();
-        List<Holder<AbstractSpell>> spellHolders = Arrays.stream(spells)
-                .map(spell -> {
-                    AbstractSpell target = (spell != null) ? spell : WizardrySpells.NONE.get();
-                    return registry.wrapAsHolder(target);
-                })
-                .toList();
+        List<Holder<AbstractSpell>> spellHolders = WizardrySpells.getListHolderSpells(spells);
         wand.set(WizardryComponents.SPELLS.get(), spellHolders);
     }
 
@@ -264,7 +257,9 @@ public final class ItemStackHelper {
      */
     private static int getPreviousSpellIndex(ItemStack wand) {
         int numberOfSpells = getSpells(wand).length;
-        if (numberOfSpells <= 1) return 0;
+        if (numberOfSpells <= 1) {
+            return 0;
+        }
         int currentIndex = wand.getOrDefault(WizardryComponents.CURRENT_SPELL.get(), 0);
         return (currentIndex - 1 + numberOfSpells) % numberOfSpells;
     }
@@ -316,10 +311,16 @@ public final class ItemStackHelper {
      */
     public static void decrementCooldowns(ItemStack wand) {
         int[] cooldowns = getCooldowns(wand);
-        if (cooldowns.length == 0) return;
+        if (cooldowns.length == 0) {
+            return;
+        }
         for (int i = 0; i < cooldowns.length; i++) {
-            if (cooldowns[i] > 0) cooldowns[i]--;
-            if (cooldowns[i] < 0) cooldowns[i] = 0;
+            if (cooldowns[i] > 0) {
+                cooldowns[i]--;
+            }
+            if (cooldowns[i] < 0) {
+                cooldowns[i] = 0;
+            }
         }
         setCooldowns(wand, cooldowns);
     }
@@ -388,7 +389,9 @@ public final class ItemStackHelper {
     public static void setCurrentCooldown(@NonNull ItemStack wand, int cooldown) {
         int selectedSpell = wand.getOrDefault(WizardryComponents.CURRENT_SPELL.get(), 0);
         int spellCount = getSpells(wand).length;
-        if (selectedSpell < 0 || selectedSpell >= spellCount) return;
+        if (selectedSpell < 0 || selectedSpell >= spellCount) {
+            return;
+        }
         int[] cooldowns = getCooldowns(wand);
         if (cooldowns.length < spellCount) {
             cooldowns = java.util.Arrays.copyOf(cooldowns, spellCount);
@@ -446,7 +449,9 @@ public final class ItemStackHelper {
         int selectedSpell = wand.getOrDefault(WizardryComponents.CURRENT_SPELL.get(), 0);
         int[] maxCooldowns = getMaxCooldowns(wand);
 
-        if (selectedSpell < 0 || selectedSpell >= maxCooldowns.length) return 0;
+        if (selectedSpell < 0 || selectedSpell >= maxCooldowns.length) {
+            return 0;
+        }
         return maxCooldowns[selectedSpell];
     }
 

@@ -2,6 +2,7 @@ package top.begonia.wizardry.api.client.particle.impl;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.phys.Vec3;
@@ -11,7 +12,7 @@ import top.begonia.wizardry.api.client.particle.extension.builder.ParticleBuilde
 import top.begonia.wizardry.api.client.particle.extension.extract.ExtractFlow;
 import top.begonia.wizardry.api.client.particle.extension.extract.IPositionFlowOperation;
 import top.begonia.wizardry.api.client.particle.extension.extract.IRotateFlowOperation;
-import top.begonia.wizardry.api.client.particle.options.impl.TargetParticleOptions;
+import top.begonia.wizardry.api.client.particle.options.TargetParticleOptions;
 
 import javax.annotation.Nullable;
 
@@ -25,8 +26,14 @@ public abstract class CompositeTargetedParticle<T extends TargetParticleOptions>
     @Nullable
     protected EntityReference<Entity> target = null;
 
-    public CompositeTargetedParticle(ClientLevel level, @NonNull T options, double x, double y, double z) {
-        super(level, options, x, y, z);
+    public CompositeTargetedParticle(
+            @NonNull T options,
+            ClientLevel level,
+            double x, double y, double z,
+            double xa, double ya, double za,
+            RandomSource randomSource
+    ) {
+        super(options, level, x, y, z, xa, ya, za, randomSource);
     }
 
     protected boolean shouldApplyOriginOffset() {

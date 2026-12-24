@@ -6,9 +6,11 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.common.extensions.IHolderExtension;
+import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NewRegistryEvent;
+import net.neoforged.neoforge.registries.RegistryBuilder;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.Wizardry;
 import top.begonia.wizardry.core.entity.construct.scaled.impl.BlackHoleEntity;
@@ -33,9 +35,9 @@ import top.begonia.wizardry.core.spell.impl.summon.SkeletonSummonSpell;
 import top.begonia.wizardry.core.spell.impl.summon.WitherSkeletonSummonSpell;
 import top.begonia.wizardry.core.spell.impl.summon.ZombieSummonSpell;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -45,6 +47,7 @@ public final class WizardrySpells {
             Identifier.fromNamespaceAndPath(Wizardry.MODID, "spells")
     );
     public static final DeferredRegister<AbstractSpell> SPELLS = DeferredRegister.create(SPELLS_KEY, Wizardry.MODID);
+    private static Registry<AbstractSpell> SPELLS_REGISTRY;
 
     public static final DeferredHolder<AbstractSpell, None> NONE = SPELLS.register("none", None::new);
     public static final DeferredHolder<AbstractSpell, ArrowSpell<MagicMissileEntity>> MAGIC_MISSILE = SPELLS.register(
@@ -338,17 +341,31 @@ public final class WizardrySpells {
     }
 
     public static @NonNull AbstractSpell get(Identifier identifier) {
-        return WizardrySpells.SPELLS.getRegistry().get().getOptional(identifier).orElse(WizardrySpells.NONE.get());
+        return SPELLS_REGISTRY.getOptional(identifier).orElse(WizardrySpells.NONE.get());
     }
 
-    public static @NonNull Holder<AbstractSpell> getHolder(Identifier identifier){
-        Optional<Holder.Reference<AbstractSpell>> optionalHolder = WizardrySpells.SPELLS.getRegistry().get().get(identifier);
-        return optionalHolder.map(IHolderExtension::getDelegate).orElseGet(NONE::getDelegate);
+    public static Identifier getSpellIdentifier(AbstractSpell spell) {
+        return SPELLS_REGISTRY.getKey(spell);
     }
 
-    public static List<AbstractSpell> getSpells(@NonNull Predicate<AbstractSpell> filter){
-        return WizardrySpells.SPELLS.getRegistry()
-                .get()
+    public static @NonNull Holder<AbstractSpell> getHolder(Identifier identifier) {
+        return SPELLS_REGISTRY.get(identifier)
+                .map(holder -> (Holder<AbstractSpell>) holder)
+                .orElse(WizardrySpells.NONE);
+    }
+
+    public static List<Holder<AbstractSpell>> getListHolderSpells(AbstractSpell[] spells) {
+        return Arrays.stream(spells)
+                .map(spell -> SPELLS_REGISTRY.wrapAsHolder(spell))
+                .toList();
+    }
+
+    public static Registry<AbstractSpell> getRegistry() {
+        return SPELLS_REGISTRY;
+    }
+
+    public static List<AbstractSpell> getSpells(@NonNull Predicate<AbstractSpell> filter) {
+        return SPELLS_REGISTRY
                 .entrySet()
                 .stream()
                 .map(Map.Entry::getValue)
@@ -356,11 +373,16 @@ public final class WizardrySpells {
                 .collect(Collectors.toList());
     }
 
-    public static void register(IEventBus modBus) {
-        WizardrySpells.SPELLS.makeRegistry(builder -> builder
+    public static void register(@NonNull IEventBus modBus) {
+        modBus.addListener(WizardrySpells::createRegistries);
+        WizardrySpells.SPELLS.register(modBus);
+    }
+
+    @SubscribeEvent
+    public static void createRegistries(@NonNull NewRegistryEvent event) {
+        SPELLS_REGISTRY = event.create(new RegistryBuilder<>(WizardrySpells.SPELLS_KEY)
                 .sync(true)
                 .maxId(65535)
         );
-        WizardrySpells.SPELLS.register(modBus);
     }
 }

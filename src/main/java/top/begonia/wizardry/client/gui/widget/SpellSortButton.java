@@ -1,10 +1,10 @@
 package top.begonia.wizardry.client.gui.widget;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
@@ -41,9 +41,9 @@ public class SpellSortButton extends Button {
     }
 
     @Override
-    protected void extractContents(@NonNull GuiGraphicsExtractor guiGraphicsExtractor, int mouseX, int mouseY, float partialTicks) {
+    protected void extractContents(@NonNull GuiGraphicsExtractor guiGraphicsExtractor) {
         if (this.visible) {
-            this.isHovered = mouseX >= this.getX() && mouseY >= this.getY() && mouseX < this.getX() + this.width && mouseY < this.getY() + this.height;
+            this.isHovered = guiGraphicsExtractor.mouseX() >= this.getX() && guiGraphicsExtractor.mouseY() >= this.getY() && guiGraphicsExtractor.mouseX() < this.getX() + this.width && guiGraphicsExtractor.mouseY() < this.getY() + this.height;
             int k = 0;
             int l = this.sortType.ordinal() * this.height;
 
@@ -55,7 +55,7 @@ public class SpellSortButton extends Button {
             }
 
             guiGraphicsExtractor.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     TEXTURE,
                     this.getX(), this.getY(),
                     k, l,

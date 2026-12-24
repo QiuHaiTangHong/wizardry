@@ -1,6 +1,7 @@
 package top.begonia.wizardry.core.inventory.menu;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.NonNullList;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
@@ -19,11 +20,14 @@ import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.Wizardry;
 import top.begonia.wizardry.api.core.event.SpellBindEvent;
-import top.begonia.wizardry.core.inventory.handler.BookshelfItemHandler;
-import top.begonia.wizardry.core.inventory.slot.*;
+import top.begonia.wizardry.api.core.item.IWorkbenchItem;
 import top.begonia.wizardry.client.util.ISpellSortable;
 import top.begonia.wizardry.core.entity.block.ArcaneWorkbenchBlockEntity;
-import top.begonia.wizardry.api.core.item.IWorkbenchItem;
+import top.begonia.wizardry.core.inventory.handler.BookshelfItemHandler;
+import top.begonia.wizardry.core.inventory.slot.DelegateSlot;
+import top.begonia.wizardry.core.inventory.slot.ItemClassListSlot;
+import top.begonia.wizardry.core.inventory.slot.ItemListSlot;
+import top.begonia.wizardry.core.inventory.slot.WorkbenchItemSlot;
 import top.begonia.wizardry.core.item.*;
 import top.begonia.wizardry.core.registry.*;
 import top.begonia.wizardry.core.spell.AbstractSpell;
@@ -64,7 +68,7 @@ public class ArcaneWorkbenchMenu extends AbstractContainerMenu implements ISpell
     public static final int BOOKSHELF_UI_WIDTH = 122;
     private final ContainerLevelAccess access;
     private final ISpellSortable.SortType sortType = SortType.TIER;
-    private final List<BookshelfItemHandler> bookshelfItemHandlers = new ArrayList<>();
+    private final NonNullList<ItemStack> bookshelfItemStacks = NonNullList.create();
     private boolean sortDescending = false;
     private String searchText = "";
     private final Map<EmbeddedSlot, Long> inventoryInfos = new LinkedHashMap<>();
@@ -143,14 +147,13 @@ public class ArcaneWorkbenchMenu extends AbstractContainerMenu implements ISpell
                 )).setBackground(EMPTY_SLOT_UPGRADE));
         this.packInventoryInfoIterator(EmbeddedSlot.PLAYER_QUICK_SLOT, this::addSlot, fillFunction -> {
             for (int k = 0; k < 9; ++k) {
-                fillFunction.apply(new Slot(playerInventory, k, 8 + k * 18, 196));
+                fillFunction.apply(new Slot(playerInventory, k, 8 + k * 18, 196, Slot.Section.INVENTORY));
             }
         });
         this.packInventoryInfoIterator(EmbeddedSlot.PLAYER_INVENTORY_SLOT, this::addSlot, fillFunction -> {
             for (int i = 0; i < 3; ++i) {
                 for (int j = 0; j < 9; ++j) {
-                    fillFunction.apply(new Slot(playerInventory, j + i * 9 + 9
-                            , 8 + j * 18, 138 + i * 18));
+                    fillFunction.apply(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 138 + i * 18, Slot.Section.HOTBAR));
                 }
             }
         });
@@ -203,30 +206,35 @@ public class ArcaneWorkbenchMenu extends AbstractContainerMenu implements ISpell
     }
 
     public void refreshBookshelfSlots(@NotNull Level level) {
-        bookshelfItemHandlers.clear();
+        bookshelfItemStacks.clear();
         // TODO
-//        BookshelfBlock.findNearbyBookshelves(level, blockEntity.getBlockPos(), (nonNullList, blockEntity) -> {
-////            if (itemResourceResourceHandler instanceof BookshelfItemHandler bookshelfItemHandler) {
-////                this.bookshelfItemHandlers.add(bookshelfItemHandler);
-////            }
-//            return false;
-//        }, blockEntity);
-        this.setHasBookshelves(!this.bookshelfItemHandlers.isEmpty());
+//        EntityUtils.findNearbyBlockEntityContainer(
+//                level,
+//                blockEntity.getBlockPos(),
+//                (nonNullList, blockEntity) -> {
+//                    if (itemResourceResourceHandler instanceof BookshelfItemHandler bookshelfItemHandler) {
+//                        this.bookshelfItemHandlers.add(bookshelfItemHandler);
+//                    }
+//                    return false;
+//                },
+//                blockEntity
+//        );
+        this.setHasBookshelves(!this.bookshelfItemStacks.isEmpty());
         updateActiveBookshelfSlots();
     }
 
     public void updateActiveBookshelfSlots() {
         this.bookshelf.clear();
         List<BookshelfSlotInfo> emptyBookshelfSlotInfos = new ArrayList<>();
-        for (BookshelfItemHandler bookshelfItemHandler : this.bookshelfItemHandlers) {
-            for (int i = 0; i < bookshelfItemHandler.getStacksList().size(); i++) {
-                if (!bookshelfItemHandler.getResource(i).isEmpty()) {
-                    this.bookshelf.add(new BookshelfSlotInfo(i, bookshelfItemHandler));
-                } else {
-                    emptyBookshelfSlotInfos.add(new BookshelfSlotInfo(i, bookshelfItemHandler));
-                }
-            }
-        }
+//        for (ItemStack itemStack : this.bookshelfItemStacks) {
+//            for (int i = 0; i < bookshelfItemHandler.getStacksList().size(); i++) {
+//                if (!bookshelfItemHandler.getResource(i).isEmpty()) {
+//                    this.bookshelf.add(new BookshelfSlotInfo(i, bookshelfItemHandler));
+//                } else {
+//                    emptyBookshelfSlotInfos.add(new BookshelfSlotInfo(i, bookshelfItemHandler));
+//                }
+//            }
+//        }
         this.bookshelf = this.bookshelf
                 .stream()
                 .filter(bookshelfSlotInfo -> {

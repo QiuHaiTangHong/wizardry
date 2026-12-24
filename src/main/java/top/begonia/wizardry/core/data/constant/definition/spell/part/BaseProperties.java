@@ -13,7 +13,7 @@ public record BaseProperties(
     public static final Codec<BaseProperties> CODEC = Codec.unboundedMap(Codec.STRING, Codec.FLOAT)
             .xmap(BaseProperties::new, BaseProperties::baseProperties);
     public static final StreamCodec<FriendlyByteBuf, BaseProperties> STREAM_CODEC =
-            ByteBufCodecs.fromCodec(CODEC).cast();
+            ByteBufCodecs.fromCodecTrusted(CODEC).cast();
 
     public static final BaseProperties DEFAULT = new BaseProperties(Map.of());
 

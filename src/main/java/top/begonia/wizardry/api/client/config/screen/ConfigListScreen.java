@@ -201,9 +201,9 @@ public class ConfigListScreen<T> extends ConfigSectionScreen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
         doneButton.active = spec.test(cfgList);
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+        super.extractRenderState(graphics);
     }
 
     @Override
@@ -325,22 +325,22 @@ public class ConfigListScreen<T> extends ConfigSectionScreen {
         }
 
         @Override
-        protected void extractWidgetRenderState(final @NonNull GuiGraphicsExtractor pGuiGraphics, final int pMouseX, final int pMouseY, final float pPartialTick) {
+        protected void extractWidgetRenderState(final @NonNull GuiGraphicsExtractor pGuiGraphics) {
             this.checkButtons();
-            this.label.extractRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+            this.label.extractRenderState(pGuiGraphics);
             if (!this.isFirst) {
-                this.upButton.extractRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+                this.upButton.extractRenderState(pGuiGraphics);
             }
             if (!this.isLast) {
-                this.downButton.extractRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+                this.downButton.extractRenderState(pGuiGraphics);
             }
-            this.delButton.extractRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+            this.delButton.extractRenderState(pGuiGraphics);
         }
 
         protected void checkButtons() {
-            this.upButton.visible = !isFirst;
+            this.upButton.setVisible(!isFirst);
             this.upButton.active = !isFirst && swap(idx - 1, true);
-            this.downButton.visible = !isLast;
+            this.downButton.setVisible(!isLast);
             this.downButton.active = !isLast && swap(idx, true);
             ModConfigSpec.Range<Integer> sizeRange = spec.getSizeRange();
             this.delButton.active = !cfgList.isEmpty() && sizeRange.test(cfgList.size() - 1) && del(idx, true);

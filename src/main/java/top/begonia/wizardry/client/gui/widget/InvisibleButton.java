@@ -12,7 +12,7 @@ public class InvisibleButton extends Button {
     }
 
     @Override
-    protected void extractContents(@NonNull GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(@NonNull GuiGraphicsExtractor extractor) {
     }
 
 }

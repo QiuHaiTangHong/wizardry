@@ -2,7 +2,7 @@ package top.begonia.wizardry.api.client.layout.atom;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
@@ -54,9 +54,9 @@ public class CraftingRecipeElement extends AbstractAtomElement {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphicsExtractor, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphicsExtractor) {
         guiGraphicsExtractor.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 Context.TEXTURE,
                 this.getXOffset(), this.getYOffset(),
                 TEXTURE_INSET_X, TEXTURE_INSET_Y,
@@ -72,9 +72,9 @@ public class CraftingRecipeElement extends AbstractAtomElement {
         ContextMap contextMap = SlotDisplayContext.fromLevel(Minecraft.getInstance().level);
 
         if (display instanceof ShapedCraftingRecipeDisplay shaped) {
-            renderIngredientList(guiGraphicsExtractor, shaped.ingredients(), shaped.width(), contextMap, gameMillis, mouseX, mouseY);
+            renderIngredientList(guiGraphicsExtractor, shaped.ingredients(), shaped.width(), contextMap, gameMillis, guiGraphicsExtractor.mouseX(), guiGraphicsExtractor.mouseY());
         } else if (display instanceof ShapelessCraftingRecipeDisplay shapeless) {
-            renderIngredientList(guiGraphicsExtractor, shapeless.ingredients(), 3, contextMap, gameMillis, mouseX, mouseY);
+            renderIngredientList(guiGraphicsExtractor, shapeless.ingredients(), 3, contextMap, gameMillis, guiGraphicsExtractor.mouseX(), guiGraphicsExtractor.mouseY());
         }
 
         ItemStack resultStack = display.result().resolveForFirstStack(contextMap);
@@ -83,8 +83,8 @@ public class CraftingRecipeElement extends AbstractAtomElement {
             int ry = this.getYOffset() + RESULT_Y;
             guiGraphicsExtractor.item(resultStack, rx, ry);
             guiGraphicsExtractor.itemDecorations(this.font, resultStack, rx, ry);
-            if (isMouseOverItem(mouseX, mouseY, rx, ry)) {
-                this.renderItemStackTooltip(guiGraphicsExtractor, resultStack, mouseX, mouseY);
+            if (isMouseOverItem(guiGraphicsExtractor.mouseX(), guiGraphicsExtractor.mouseY(), rx, ry)) {
+                this.renderItemStackTooltip(guiGraphicsExtractor, resultStack, guiGraphicsExtractor.mouseX(), guiGraphicsExtractor.mouseY());
             }
         }
     }

@@ -1,7 +1,7 @@
 package top.begonia.wizardry.api.client.particle.renderer.buffer;
 
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.api.client.particle.renderer.recorder.ILightRecorder;
@@ -30,6 +30,7 @@ public class VertexAttributeBuffer extends AbstractVertexAttributeBuffer impleme
         return 2;
     }
 
+    @Override
     public IUvRecorder addVertex(
             float x,
             float y,

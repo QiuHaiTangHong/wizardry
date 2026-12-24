@@ -6,14 +6,18 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.sprite.AtlasManager;
+import net.minecraft.core.Registry;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.Wizardry;
+import top.begonia.wizardry.api.client.particle.extension.MutableDoubleSpriteSet;
+import top.begonia.wizardry.api.client.particle.options.QuadParticleOptions;
 import top.begonia.wizardry.api.core.data.IDataParser;
 import top.begonia.wizardry.api.core.data.IParserContext;
-import top.begonia.wizardry.api.client.particle.extension.MutableDoubleSpriteSet;
 import top.begonia.wizardry.client.data.definition.particle.ParticleDescriptionData;
 
 import java.util.ArrayList;
@@ -45,15 +49,20 @@ public class ParticleParser implements IDataParser<ParticleDescriptionData, IPar
     ) {
         AtlasManager atlasManager = Minecraft.getInstance().getAtlasManager();
         TextureAtlas textureAtlas = atlasManager.getAtlasOrThrow(PARTICLE_PATH);
-        List<List<TextureAtlasSprite>> result = new ArrayList<>();
+        List<List<TextureAtlasSprite>> tempResult = new ArrayList<>();
         for (List<Identifier> texture : data.textures()) {
             List<TextureAtlasSprite> parts = new ArrayList<>();
             for (Identifier identifier : texture) {
                 TextureAtlasSprite atlasSprite = textureAtlas.getSprite(identifier);
                 parts.add(atlasSprite);
             }
-            result.add(parts);
+            tempResult.add(parts);
         }
-        return new MutableDoubleSpriteSet(result);
+        MutableDoubleSpriteSet result = new MutableDoubleSpriteSet(tempResult);
+        Registry<ParticleType<?>> registry = BuiltInRegistries.PARTICLE_TYPE;
+        if (registry.get(id).isPresent() && registry.get(id).get().value() instanceof QuadParticleOptions quadParticleOptions) {
+            quadParticleOptions.setSpriteSet(result);
+        }
+        return result;
     }
 }

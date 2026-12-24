@@ -76,9 +76,9 @@ public class HandbookElement implements IContainerElement {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphicsExtractor, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphicsExtractor) {
         if (!this.pageTurner.getDisplayPageElements().isEmpty()) {
-            this.pageTurner.getDisplayPageElements().forEach(displayPage -> displayPage.extractRenderState(guiGraphicsExtractor, mouseX, mouseY, partialTick));
+            this.pageTurner.getDisplayPageElements().forEach(displayPage -> displayPage.extractRenderState(guiGraphicsExtractor));
         }
     }
 }

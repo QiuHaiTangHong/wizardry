@@ -2,7 +2,6 @@ package top.begonia.wizardry.core.registry;
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -91,7 +90,6 @@ public final class WizardryBlocks {
                     .ofFullCopy(Blocks.ENCHANTING_TABLE)
                     .noOcclusion()
                     .instabreak()
-                    .sound(SoundType.BAMBOO_SAPLING)
                     .lightLevel(_ -> 7)
                     .randomTicks()
     );
@@ -124,7 +122,7 @@ public final class WizardryBlocks {
     );
 
     public static final DeferredBlock<Block> DELAYED_OPERATION_BLOCK = BLOCKS.registerBlock(
-      "delayed_operation_block",
+            "delayed_operation_block",
             Block::new,
             () -> BlockBehaviour.Properties
                     .ofFullCopy(Blocks.STONE)

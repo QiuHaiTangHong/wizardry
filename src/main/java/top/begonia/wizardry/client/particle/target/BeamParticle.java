@@ -3,23 +3,26 @@ package top.begonia.wizardry.client.particle.target;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.api.client.particle.extension.Layer;
 import top.begonia.wizardry.api.client.particle.extension.extract.ExtractFlow;
 import top.begonia.wizardry.api.client.particle.impl.CompositeTargetedParticle;
-import top.begonia.wizardry.api.client.particle.options.impl.TargetParticleOptions;
+import top.begonia.wizardry.api.client.particle.options.TargetParticleOptions;
 import top.begonia.wizardry.api.client.particle.renderer.CompositeParticleRenderState;
 
 public class BeamParticle extends CompositeTargetedParticle<TargetParticleOptions> {
     private static final float THICKNESS = 0.1f;
 
     public BeamParticle(
-            ClientLevel level,
             TargetParticleOptions options,
-            double x, double y, double z
+            ClientLevel level,
+            double x, double y, double z,
+            double xa, double ya, double za,
+            RandomSource randomSource
     ) {
-        super(level, options, x, y, z);
+        super(options, level, x, y, z, xa, ya, za, randomSource);
         this.lifetime = 0;
         this.quadSize = 1.0f;
         this.length = 5f;

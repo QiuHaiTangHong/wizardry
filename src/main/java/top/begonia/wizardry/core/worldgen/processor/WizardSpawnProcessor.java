@@ -27,6 +27,7 @@ public final class WizardSpawnProcessor implements StructureProcessor {
     private Set<BlockPos> blockPosSet = new HashSet<>();
     public static final MapCodec<WizardSpawnProcessor> CODEC = MapCodec.unit(new WizardSpawnProcessor());
 
+    @Override
     @NullMarked
     public List<StructureTemplate.StructureBlockInfo> finalizeProcessing(
             ServerLevelAccessor level,
@@ -43,6 +44,7 @@ public final class WizardSpawnProcessor implements StructureProcessor {
         return processedBlockInfoList;
     }
 
+    @Override
     @NullMarked
     public StructureTemplate.StructureEntityInfo processEntity(
             LevelReader world,

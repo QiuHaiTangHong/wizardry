@@ -2,8 +2,8 @@ package top.begonia.wizardry.client.gui.widget;
 
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
@@ -43,14 +43,14 @@ public class TurnPageButton extends Button {
     }
 
     @Override
-    public void playDownSound(SoundManager handler) {
-        handler.play(SimpleSoundInstance.forUI(WizardrySounds.MISC_PAGE_TURN.get(), 1.0F));
+    public void playDownSound(@NonNull SoundManager handler) {
+        handler.play(SimpleSoundInstance.forUI(WizardrySounds.MISC_PAGE_TURN, 1.0F, 1.0F));
     }
 
     @Override
-    protected void extractContents(@NonNull GuiGraphicsExtractor guiGraphicsExtractor, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(@NonNull GuiGraphicsExtractor guiGraphicsExtractor) {
         guiGraphicsExtractor.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 this.texture,
                 this.getX(),
                 this.getY(),

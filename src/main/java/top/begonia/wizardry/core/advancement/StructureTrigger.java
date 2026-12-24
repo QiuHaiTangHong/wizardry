@@ -46,7 +46,7 @@ public class StructureTrigger extends SimpleCriterionTrigger<StructureTrigger.Tr
                             .getKey(holder.value());
                     return structureId != null && structureId.toString().equalsIgnoreCase(this.structureType.get());
                 });
-                return start.isValid();
+                return start != null;
             }
             return true;
         }

@@ -17,12 +17,12 @@ public class MutableDoubleSpriteSet implements IResultData {
     public TextureAtlasSprite getSprite(int rowIndex, int age, int lifetime) {
         List<TextureAtlasSprite> row = this.getRow(rowIndex);
         int frameIndex = Mth.floor((float) age / (float) lifetime * (float) (row.size() - 1));
-        return row.get(Mth.clamp(frameIndex, 0, row.size() - 1));
+        return row.get((int) Mth.clampedLerp(frameIndex, 0, row.size() - 1));
     }
 
     public TextureAtlasSprite getSprite(int rowIndex, int frameIndex) {
         List<TextureAtlasSprite> row = this.getRow(rowIndex);
-        return row.get(Mth.clamp(frameIndex, 0, row.size() - 1));
+        return row.get((int) Mth.clampedLerp(frameIndex, 0, row.size() - 1));
     }
 
     private @NonNull List<TextureAtlasSprite> getRow(int rowIndex) {
@@ -31,7 +31,7 @@ public class MutableDoubleSpriteSet implements IResultData {
             throw new IllegalStateException("尝试获取未绑定的粒子精灵集合！请检查重载流程。");
         }
 
-        int safeRowIndex = Mth.clamp(rowIndex, 0, currentSprites.size() - 1);
+        int safeRowIndex = (int) Mth.clampedLerp(rowIndex, 0, currentSprites.size() - 1);
         List<TextureAtlasSprite> row = currentSprites.get(safeRowIndex);
 
         if (row.isEmpty()) {
@@ -46,8 +46,10 @@ public class MutableDoubleSpriteSet implements IResultData {
 
     public int getFrameCount(int rowIndex) {
         List<List<TextureAtlasSprite>> currentSprites = this.doubleSprites;
-        if (currentSprites.isEmpty()) return 0;
-        return currentSprites.get(Mth.clamp(rowIndex, 0, currentSprites.size() - 1)).size();
+        if (currentSprites.isEmpty()) {
+            return 0;
+        }
+        return currentSprites.get((int) Mth.clampedLerp(rowIndex, 0, currentSprites.size() - 1)).size();
     }
 
     public boolean isEmpty() {

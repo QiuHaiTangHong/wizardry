@@ -433,8 +433,6 @@ public final class WizardryEntities {
             EntityType.Builder
                     .<BubbleEntity>of(BubbleEntity::new, MobCategory.MISC)
                     .sized(1.0F, 1.0F)
-
-                    .setShouldReceiveVelocityUpdates(false)
     );
     public static final DeferredHolder<EntityType<?>, EntityType<TornadoEntity>> TORNADO = register(
             "tornado",

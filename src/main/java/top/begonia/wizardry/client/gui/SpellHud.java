@@ -12,8 +12,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.joml.Matrix3x2fStack;
 import org.jspecify.annotations.NonNull;
@@ -69,7 +69,9 @@ public class SpellHud {
 
     public static void renderSpellHUD(GuiGraphicsExtractor guiGraphicsExtractor, Player player, ItemStack wand, boolean mainHand, int width, int height, float partialTicks, boolean textLayer) {
 
-        if (!ClientConfig.showSpellHUD) return;
+        if (!ClientConfig.showSpellHUD) {
+            return;
+        }
 
         if (!(wand.getItem() instanceof ISpellCastingItem)) {
             throw new IllegalArgumentException("The given stack must contain an ISpellCastingItem!");
@@ -211,13 +213,15 @@ public class SpellHud {
 
     }
 
-    public static void onRenderGuiLayer(RenderGuiLayerEvent.Post event) {
+    public static void onRenderGuiLayer(RenderHudLayerEvent.Post event) {
         if (!ClientConfig.showSpellHUD && !ClientConfig.showChargeMeter) {
             return;
         }
         Player player = Minecraft.getInstance().player;
 
-        if (player == null || player.isSpectator()) return;
+        if (player == null || player.isSpectator()) {
+            return;
+        }
         ItemStack wand = player.getMainHandItem();
         boolean mainHand = true;
 
@@ -232,13 +236,13 @@ public class SpellHud {
         GuiGraphicsExtractor guiGraphics = event.getGuiGraphics();
         int width = guiGraphics.guiWidth();
         int height = guiGraphics.guiHeight();
-        float partialTicks = event.getPartialTick().getGameTimeDeltaTicks();
+        float partialTicks = event.getGuiGraphics().deltaTracker().getGameTimeDeltaTicks();
 
-        if (event.getName().equals(VanillaGuiLayers.CROSSHAIR)) {
+        if (event.getName().equals(VanillaHudLayers.CROSSHAIR)) {
             SpellHud.renderChargeMeter(guiGraphics, player, wand, width, height, partialTicks);
-        } else if (event.getName().equals(VanillaGuiLayers.HOTBAR)) {
+        } else if (event.getName().equals(VanillaHudLayers.HOTBAR)) {
             SpellHud.renderSpellHUD(guiGraphics, player, wand, mainHand, width, height, partialTicks, false);
-        } else if (event.getName().equals(VanillaGuiLayers.OVERLAY_MESSAGE)) {
+        } else if (event.getName().equals(VanillaHudLayers.OVERLAY_MESSAGE)) {
             SpellHud.renderSpellHUD(guiGraphics, player, wand, mainHand, width, height, partialTicks, true);
         }
     }

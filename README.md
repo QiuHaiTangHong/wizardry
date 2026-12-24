@@ -1,7 +1,7 @@
-# Electroblob's Wizardry (NeoForge 26.2 移植版)
+# Electroblob's Wizardry (NeoForge 26.4.1 移植版)
 
 本项目是 **Electroblob's Wizardry** (原项目: [GitHub](https://github.com/Electroblob77/Wizardry)) 往现代 Minecraft
-高版本（基于 **NeoForge 26.3** / Java 25 架构）的重构与移植尝试。
+高版本（基于 **NeoForge 26.4.1** / Java 25 架构）的重构与移植尝试。
 
 ---
 
@@ -27,11 +27,19 @@
 ```
 
 ### 3. 目前的工作进展
+
 #### 基本完成的物品注册迁移
+
 ![img.png](readme-img/item.png)
+
 #### 基本完成的方块渲染迁移
+
 ![img.png](readme-img/block.png)
+
 #### 基本完成的巫术师手札迁移
+
 ![img.png](readme-img/book.png)
+
 #### 部分粒子效果迁移
+
 ![img.png](readme-img/particle.png)

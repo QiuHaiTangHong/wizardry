@@ -3,7 +3,6 @@ package top.begonia.wizardry.api.client.particle.renderer;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.feature.FeatureFrameContext;
@@ -11,7 +10,7 @@ import net.minecraft.client.renderer.feature.FeatureRenderer;
 import net.minecraft.client.renderer.feature.FeatureRendererType;
 import net.minecraft.client.renderer.feature.submit.SubmitNode;
 import net.minecraft.client.renderer.oit.OitStage;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -32,7 +31,7 @@ public class CompositeParticleFeatureRenderer implements FeatureRenderer<Composi
         if (!submits.isEmpty()) {
             StagedVertexBuffer stagedVertexBuffer = context.stagedVertexBuffer();
             Map<Layer, StagedVertexBuffer.Draw> drawByLayer = new IdentityHashMap<>();
-            Map<Layer, AbstractTexture> textures = new IdentityHashMap<>();
+            Map<Layer, TextureHandle> textures = new IdentityHashMap<>();
 
             for (CompositeParticleFeatureRenderer.Submit submit : submits) {
                 CompositeParticleRenderState particles = submit.particles();
@@ -82,31 +81,26 @@ public class CompositeParticleFeatureRenderer implements FeatureRenderer<Composi
             StagedVertexBuffer stagedBuffer,
             CompositeParticleFeatureRenderer.@NonNull PreparedGroup group,
             RenderPass renderPass,
-            @Nullable OitStage stage
+            @Nullable OitStage oitStage
     ) {
         for (Map.Entry<Layer, StagedVertexBuffer.Draw> entry : group.layers.entrySet()) {
             StagedVertexBuffer.ExecuteInfo executeInfo = stagedBuffer.getExecuteInfo(entry.getValue());
             if (executeInfo != null) {
-                renderPass.setPipeline(RenderSystem.getCompiledPipeline(stage != null ? getOitPipeline(stage, entry.getKey()) : entry.getKey().getRenderPipeline()));
+                renderPass.setPipeline(RenderSystem.getCompiledPipeline(
+                        entry.getKey().getRenderPipeline(oitStage),
+                        renderPass.activeSubpass()
+                ));
                 renderPass.setVertexBuffer(0, executeInfo.vertexBuffer().slice());
                 renderPass.setIndexBuffer(executeInfo.indexBuffer(), executeInfo.indexType());
                 Optional<Identifier> textureOptional = entry.getKey().textureAtlasLocation();
                 if (textureOptional.isPresent()) {
-                    AbstractTexture texture = group.textures.get(entry.getKey());
-                    renderPass.setUniform("Sampler0", texture.getTextureView(), texture.getSampler());
+                    TextureHandle texture = group.textures.get(entry.getKey());
+                    renderPass.setUniform("Sampler0", texture.textureView(), texture.sampler());
                 }
                 renderPass.drawIndexed(executeInfo.indexCount(), 1, executeInfo.firstIndex(), executeInfo.baseVertex(), 0);
             }
         }
 
-    }
-
-    private static @NonNull RenderPipeline getOitPipeline(OitStage stage, @NonNull Layer layer) {
-        if (layer.getOitPipelineSet() == null) {
-            throw new IllegalStateException("OIT pipeline set for particle layer not specified.");
-        } else {
-            return layer.getOitPipelineSet().getPipeline(stage);
-        }
     }
 
     @Override
@@ -117,7 +111,7 @@ public class CompositeParticleFeatureRenderer implements FeatureRenderer<Composi
 
     private record PreparedGroup(
             Map<Layer, StagedVertexBuffer.Draw> layers,
-            Map<Layer, AbstractTexture> textures,
+            Map<Layer, TextureHandle> textures,
             boolean translucent
     ) {
     }
@@ -126,6 +120,7 @@ public class CompositeParticleFeatureRenderer implements FeatureRenderer<Composi
             CompositeParticleRenderState particles,
             boolean translucent
     ) implements SubmitNode {
+        @Override
         public @NonNull FeatureRendererType<CompositeParticleFeatureRenderer.Submit> featureType() {
             return CompositeParticleFeatureRenderer.TYPE;
         }

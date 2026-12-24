@@ -47,20 +47,22 @@ public class LecternBlockEntity extends BlockEntity {
 
             if (this.bookSpread < 0.5f || level.getRandom().nextInt(40) == 0) {
                 float f1 = this.flipT;
-                while (f1 == flipT) this.flipT += (float) (level.getRandom().nextInt(4) - level.getRandom().nextInt(4));
+                while (f1 == flipT) {
+                    this.flipT += (float) (level.getRandom().nextInt(4) - level.getRandom().nextInt(4));
+                }
             }
 
         } else {
             this.bookSpread -= 0.1f;
         }
 
-        this.bookSpread = Mth.clamp(this.bookSpread, 0.0f, 1.0f);
+        this.bookSpread = Mth.clampedLerp(this.bookSpread, 0.0f, 1.0f);
 
         this.ticksExisted++;
 
         this.pageFlipPrev = this.pageFlip;
         float f = (this.flipT - this.pageFlip) * 0.4f;
-        f = Mth.clamp(f, -0.2f, 0.2f);
+        f = Mth.clampedLerp(f, -0.2f, 0.2f);
         this.flipA += (f - this.flipA) * 0.9f;
         this.pageFlip += this.flipA;
 

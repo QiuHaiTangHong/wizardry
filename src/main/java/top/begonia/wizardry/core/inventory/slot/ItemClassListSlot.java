@@ -12,7 +12,7 @@ public class ItemClassListSlot extends ResourceHandlerSlot {
 
     @SafeVarargs
     public ItemClassListSlot(ItemStacksResourceHandler itemStacksResourceHandler, int slotIndex, int x, int y, int stackLimit, Class<? extends Item>... allowedItemClasses) {
-        super(itemStacksResourceHandler, itemStacksResourceHandler::set, slotIndex, x, y);
+        super(itemStacksResourceHandler, itemStacksResourceHandler::set, slotIndex, x, y, Section.INVENTORY);
         this.itemClasses = allowedItemClasses;
         this.stackLimit = stackLimit;
     }
@@ -24,7 +24,9 @@ public class ItemClassListSlot extends ResourceHandlerSlot {
 
     @Override
     public boolean mayPlace(@NotNull ItemStack stack) {
-        if (stack.isEmpty()) return false;
+        if (stack.isEmpty()) {
+            return false;
+        }
         Class<? extends Item> itemClassInSlot = stack.getItem().getClass();
         for (Class<? extends Item> allowedClass : itemClasses) {
             if (allowedClass.isAssignableFrom(itemClassInSlot)) {

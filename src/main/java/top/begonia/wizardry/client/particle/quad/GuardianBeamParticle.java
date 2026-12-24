@@ -1,12 +1,19 @@
 package top.begonia.wizardry.client.particle.quad;
 
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.util.RandomSource;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.api.client.particle.impl.OneQuadParticle;
-import top.begonia.wizardry.api.client.particle.options.impl.QuadParticleOptions;
+import top.begonia.wizardry.api.client.particle.options.QuadParticleOptions;
 
 public class GuardianBeamParticle extends OneQuadParticle {
-    public GuardianBeamParticle(ClientLevel level, @NonNull QuadParticleOptions options, double x, double y, double z) {
-        super(level, options, x, y, z);
+    public GuardianBeamParticle(
+            @NonNull QuadParticleOptions options,
+            ClientLevel level,
+            double x, double y, double z,
+            double xa, double ya, double za,
+            RandomSource randomSource
+    ) {
+        super(options, level, x, y, z, xa, ya, za, randomSource);
     }
 }

@@ -29,7 +29,8 @@ public record ReplaceProcessor(
         return CODEC;
     }
 
-    public StructureTemplate.@NonNull StructureBlockInfo process(
+    @Override
+    public StructureTemplate.@NonNull StructureBlockInfo processBlock(
             @NonNull LevelReader level,
             @NonNull BlockPos targetPosition,
             @NonNull BlockPos referencePos,

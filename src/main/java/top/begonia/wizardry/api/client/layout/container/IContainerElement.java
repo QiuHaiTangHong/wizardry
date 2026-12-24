@@ -8,7 +8,7 @@ import top.begonia.wizardry.api.client.layout.util.Context;
 public interface IContainerElement extends IElement {
     IContainerElement EMPTY_ELEMENT = new IContainerElement() {
         @Override
-        public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphicsExtractor, int i, int i1, float v) {
+        public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphicsExtractor) {
 
         }
 

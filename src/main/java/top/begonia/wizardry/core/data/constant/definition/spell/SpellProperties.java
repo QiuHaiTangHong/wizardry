@@ -6,11 +6,11 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.StringRepresentable;
-import top.begonia.wizardry.api.core.data.IResultData;
 import top.begonia.wizardry.api.core.constants.ElementEnum;
 import top.begonia.wizardry.api.core.constants.EnabledEnum;
 import top.begonia.wizardry.api.core.constants.SpellTypeEnum;
 import top.begonia.wizardry.api.core.constants.TierEnum;
+import top.begonia.wizardry.api.core.data.IResultData;
 import top.begonia.wizardry.core.data.constant.definition.spell.part.BaseProperties;
 import top.begonia.wizardry.core.data.constant.definition.spell.part.EnableProperties;
 
@@ -54,8 +54,7 @@ public record SpellProperties(
                     EnableProperties.CODEC.optionalFieldOf("enabled", EnableProperties.DEFAULT)
                             .forGetter(SpellProperties::enabled)
             ).apply(instance, SpellProperties::new));
-    public static final StreamCodec<FriendlyByteBuf, SpellProperties> STREAM_CODEC =
-            ByteBufCodecs.fromCodec(CODEC).cast();
+    public static final StreamCodec<FriendlyByteBuf, SpellProperties> STREAM_CODEC = ByteBufCodecs.fromCodecTrusted(CODEC).cast();
 
     public static SpellProperties DEFAULT = new SpellProperties(
             TierEnum.DEFAULT,

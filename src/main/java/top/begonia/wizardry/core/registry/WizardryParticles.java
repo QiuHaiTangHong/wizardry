@@ -7,19 +7,21 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.Wizardry;
-import top.begonia.wizardry.api.client.particle.options.impl.QuadParticleOptions;
-import top.begonia.wizardry.api.client.particle.options.impl.TargetParticleOptions;
+import top.begonia.wizardry.api.client.particle.options.QuadParticleOptions;
+import top.begonia.wizardry.api.client.particle.options.TargetParticleOptions;
 
 public final class WizardryParticles {
     private WizardryParticles() {
     }
 
-    public static final DeferredRegister<ParticleType<?>> PARTICLES =
-            DeferredRegister.create(BuiltInRegistries.PARTICLE_TYPE, Wizardry.MODID);
+    public static final DeferredRegister<ParticleType<?>> PARTICLES = DeferredRegister.create(
+            BuiltInRegistries.PARTICLE_TYPE.key(),
+            Wizardry.MODID
+    );
 
     public static final DeferredHolder<ParticleType<?>, TargetParticleOptions> BEAM = PARTICLES.register(
             "beam",
-            identifier -> new TargetParticleOptions(identifier, false)
+            _ -> new TargetParticleOptions(false)
     );
 
     public static final DeferredHolder<ParticleType<?>, QuadParticleOptions> BLOCK_HIGHLIGHT = register("block_highlight");
@@ -69,7 +71,7 @@ public final class WizardryParticles {
     public static final DeferredHolder<ParticleType<?>, QuadParticleOptions> VINE = register("vine");
 
     public static @NonNull DeferredHolder<ParticleType<?>, QuadParticleOptions> register(String name) {
-        return PARTICLES.register("particles/" + name, (identifier) -> new QuadParticleOptions(identifier, false));
+        return PARTICLES.register("particles/" + name, (_) -> new QuadParticleOptions(false));
     }
 
     public static void register(IEventBus eventBus) {

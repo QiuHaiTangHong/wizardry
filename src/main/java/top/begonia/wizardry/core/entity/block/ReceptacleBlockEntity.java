@@ -2,7 +2,7 @@ package top.begonia.wizardry.core.entity.block;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -55,7 +55,7 @@ public class ReceptacleBlockEntity extends BlockEntity {
     }
 
     @Override
-    public @NotNull CompoundTag getUpdateTag(HolderLookup.@NotNull Provider registries) {
+    public @NotNull CompoundTag getUpdateTag(HolderGetter.@NonNull Provider registries) {
         CompoundTag tag = new CompoundTag();
         tag.putInt("Element", this.element == null ? -1 : this.element.ordinal());
         return tag;

@@ -1,9 +1,10 @@
 package top.begonia.wizardry.core.entity.block;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -23,7 +24,6 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.Wizardry;
-import top.begonia.wizardry.core.inventory.handler.BookshelfItemHandler;
 import top.begonia.wizardry.core.inventory.menu.BookshelfMenu;
 import top.begonia.wizardry.core.network.data.SyncAllSlotPayload;
 import top.begonia.wizardry.core.registry.WizardryBlockEntities;
@@ -38,14 +38,9 @@ public class BookshelfBlockEntity extends RandomizableContainerBlockEntity imple
      */
     public static final int SLOT_COUNT = 12;
     private NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
-    private final BookshelfItemHandler inventory = new BookshelfItemHandler(this, SLOT_COUNT);
 
     public BookshelfBlockEntity(BlockPos worldPosition, BlockState blockState) {
         super(WizardryBlockEntities.BOOKSHELF.get(), worldPosition, blockState);
-    }
-
-    public BookshelfItemHandler getInventory() {
-        return this.inventory;
     }
 
     @Override
@@ -79,6 +74,11 @@ public class BookshelfBlockEntity extends RandomizableContainerBlockEntity imple
     }
 
     @Override
+    public void writeClientSideData(@NonNull AbstractContainerMenu menu, @NonNull RegistryFriendlyByteBuf buffer) {
+        buffer.writeBlockPos(this.worldPosition);
+    }
+
+    @Override
     protected void saveAdditional(@NonNull ValueOutput output) {
         super.saveAdditional(output);
         if (!this.trySaveLootTable(output)) {
@@ -95,7 +95,7 @@ public class BookshelfBlockEntity extends RandomizableContainerBlockEntity imple
     }
 
     @Override
-    public @NonNull CompoundTag getUpdateTag(HolderLookup.@NonNull Provider registries) {
+    public @NonNull CompoundTag getUpdateTag(HolderGetter.@NonNull Provider registries) {
         return this.saveWithoutMetadata(registries);
     }
 

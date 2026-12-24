@@ -8,6 +8,7 @@ import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.phys.AABB;
@@ -15,23 +16,23 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.jspecify.annotations.NonNull;
-import top.begonia.wizardry.api.core.entity.atom.ICustomHitbox;
 import top.begonia.wizardry.api.client.particle.extension.FacingCameraMode;
 import top.begonia.wizardry.api.client.particle.extension.Layer;
 import top.begonia.wizardry.api.client.particle.extension.TextureParticle;
 import top.begonia.wizardry.api.client.particle.extension.builder.ParticleBuilder;
 import top.begonia.wizardry.api.client.particle.extension.extract.*;
-import top.begonia.wizardry.api.client.particle.options.IParticleOptionsExtension;
 import top.begonia.wizardry.api.client.particle.renderer.CompositeParticleRenderState;
+import top.begonia.wizardry.api.core.entity.atom.ICustomHitbox;
 
 import javax.annotation.Nullable;
 import java.util.List;
 
-public abstract class CompositeParticle<T extends IParticleOptionsExtension> extends Particle implements ParticleBuilder {
+public abstract class CompositeParticle<T extends ParticleOptions> extends Particle implements ParticleBuilder {
     public static final ParticleRenderType RENDER_TYPE = new ParticleRenderType("wizardry_composite_quad", "WCQ");
     private static final double SPREAD_FACTOR = 0.2;
     private static final double IMPACT_FRICTION = 0.2;
     protected ParticleOptions options;
+    protected RandomSource randomSource;
     protected ExtractFlow extractFlow = new ExtractFlow();
     /**
      * 是否启用阴影
@@ -66,16 +67,19 @@ public abstract class CompositeParticle<T extends IParticleOptionsExtension> ext
     protected float yaw, pitch;
 
     public CompositeParticle(
-            ClientLevel level,
             @NonNull T options,
-            double x, double y, double z
+            ClientLevel level,
+            double x, double y, double z,
+            double xa, double ya, double za,
+            RandomSource randomSource
     ) {
-        super(level, x, y, z, options.xa(), options.ya(), options.za());
+        super(level, x, y, z, xa, ya, za);
         this.xd = 0;
         this.yd = 0;
         this.zd = 0;
         this.friction = 0.9800000190734863F;
         this.quadSize = 0.1F * (this.random.nextFloat() * 0.5F + 0.5F) * 2.0F;
+        this.randomSource = randomSource;
     }
 
     public double x() {

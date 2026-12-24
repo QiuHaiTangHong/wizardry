@@ -19,7 +19,7 @@ import java.util.*;
 
 public class WizardPlayerData {
     public static final MapCodec<WizardPlayerData> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            WizardrySpells.SPELLS.getRegistry().get().byNameCodec().listOf()
+            WizardrySpells.getRegistry().byNameCodec().listOf()
                     .<Set<AbstractSpell>>xmap(HashSet::new, ArrayList::new)
                     .fieldOf("discoveredSpells").forGetter(WizardPlayerData::spellsDiscovered),
             TierEnum.CODEC.fieldOf("maxTierReached").forGetter(WizardPlayerData::maxTierReached),
@@ -138,7 +138,7 @@ public class WizardPlayerData {
 
     public record RecentSpellEntry(AbstractSpell spell, long timestamp) {
         public static final Codec<RecentSpellEntry> CODEC = RecordCodecBuilder.create(inst -> inst.group(
-                WizardrySpells.SPELLS.getRegistry().get().byNameCodec().fieldOf("spell").forGetter(RecentSpellEntry::spell),
+                WizardrySpells.getRegistry().byNameCodec().fieldOf("spell").forGetter(RecentSpellEntry::spell),
                 Codec.LONG.fieldOf("timestamp").forGetter(RecentSpellEntry::timestamp)
         ).apply(inst, RecentSpellEntry::new));
         public static final StreamCodec<RegistryFriendlyByteBuf, RecentSpellEntry> STREAM_CODEC = StreamCodec.composite(

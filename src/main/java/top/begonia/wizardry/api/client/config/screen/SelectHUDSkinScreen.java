@@ -88,10 +88,10 @@ public class SelectHUDSkinScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
         this.setUndoButtonState(this.undoManager.canUndo());
         this.setResetButtonState(ConfigShared.isNonDefault(this.skinValue));
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+        super.extractRenderState(graphics);
     }
 
     protected void setUndoButtonState(boolean state) {

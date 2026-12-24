@@ -18,7 +18,8 @@ import top.begonia.wizardry.core.network.data.GlyphDataPayload;
 import top.begonia.wizardry.core.registry.WizardrySpells;
 import top.begonia.wizardry.core.spell.AbstractSpell;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
 
 public class SpellGlyph extends SavedData {
     public static final Identifier ID = Identifier.fromNamespaceAndPath(Wizardry.MODID, "glyph_data");
@@ -27,15 +28,20 @@ public class SpellGlyph extends SavedData {
 
     public static final SavedDataType<SpellGlyph> TYPE = new SavedDataType<>(
             ID,
-            _ -> new SpellGlyph(),
-            SpellGlyph::codec,
+            SpellGlyph::new,
+            SpellGlyph.codec(),
             null
     );
 
-    public static Codec<SpellGlyph> codec(ServerLevel level) {
+    public static @NonNull Codec<SpellGlyph> codec() {
         return RecordCodecBuilder.create(instance -> instance.group(
-                Codec.unboundedMap(Identifier.CODEC, Codec.STRING).fieldOf("randomNames").forGetter(d -> d.randomNames),
-                Codec.unboundedMap(Identifier.CODEC, Codec.STRING).fieldOf("randomDescriptions").forGetter(d -> d.randomDescriptions)
+                Codec.unboundedMap(Identifier.CODEC, Codec.STRING)
+                        .fieldOf("randomNames")
+                        .forGetter(d -> d.randomNames),
+
+                Codec.unboundedMap(Identifier.CODEC, Codec.STRING)
+                        .fieldOf("randomDescriptions")
+                        .forGetter(d -> d.randomDescriptions)
         ).apply(instance, (names, descs) -> {
             SpellGlyph data = new SpellGlyph();
             data.randomNames.putAll(names);

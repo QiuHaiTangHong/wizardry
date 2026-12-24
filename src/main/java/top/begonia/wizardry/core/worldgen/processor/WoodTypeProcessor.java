@@ -26,7 +26,7 @@ public record WoodTypeProcessor() implements StructureProcessor {
     }
 
     @Override
-    public StructureTemplate.@NonNull StructureBlockInfo process(
+    public StructureTemplate.@NonNull StructureBlockInfo processBlock(
             @NonNull LevelReader level,
             @NonNull BlockPos targetPosition,
             @NonNull BlockPos referencePos,

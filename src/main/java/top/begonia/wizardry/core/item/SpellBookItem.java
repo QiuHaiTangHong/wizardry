@@ -16,10 +16,10 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.Wizardry;
+import top.begonia.wizardry.api.core.constants.TierEnum;
 import top.begonia.wizardry.client.gui.SpellBookScreen;
 import top.begonia.wizardry.client.util.ClientHelper;
 import top.begonia.wizardry.client.util.GlyphGenerator;
-import top.begonia.wizardry.api.core.constants.TierEnum;
 import top.begonia.wizardry.core.registry.WizardryComponents;
 import top.begonia.wizardry.core.registry.WizardrySpells;
 import top.begonia.wizardry.core.spell.AbstractSpell;
@@ -48,6 +48,7 @@ public class SpellBookItem extends Item {
         return itemResource.getOrDefault(WizardryComponents.SPELL.get(), WizardrySpells.NONE).value();
     }
 
+    @Override
     public @NonNull InteractionResult use(@NonNull Level level, @NonNull Player player, @NonNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (level.isClientSide()) {
@@ -56,6 +57,7 @@ public class SpellBookItem extends Item {
         return InteractionResult.SUCCESS;
     }
 
+    @Override
     @SuppressWarnings("deprecation")
     @Deprecated
     public void appendHoverText(
@@ -67,7 +69,6 @@ public class SpellBookItem extends Item {
     ) {
         AbstractSpell spell = this.getCurrentSpell(itemStack);
         Level level = context.level();
-        Player player = Minecraft.getInstance().player;
         boolean discovered = ClientHelper.shouldDisplayDiscovered(spell, itemStack);
         builder.accept(discovered ? spell.getDisplayNameWithFormatting() : GlyphGenerator.getGlyphName(spell).withStyle(ChatFormatting.GRAY));
         builder.accept(spell.getTier().getDisplayNameWithFormatting());

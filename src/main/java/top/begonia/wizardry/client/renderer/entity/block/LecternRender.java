@@ -57,8 +57,8 @@ public class LecternRender implements BlockEntityRenderer<LecternBlockEntity, Le
         float rightPageFlipProgress = blockEntity.pageFlipPrev + (blockEntity.pageFlip - blockEntity.pageFlipPrev) * partialTicks + 0.75F;
         leftPageFlipProgress = (leftPageFlipProgress - (float) Mth.floor(leftPageFlipProgress)) * 1.6F - 0.3F;
         rightPageFlipProgress = (rightPageFlipProgress - (float) Mth.floor(rightPageFlipProgress)) * 1.6F - 0.3F;
-        leftPageFlipProgress = Mth.clamp(leftPageFlipProgress, 0, 1);
-        rightPageFlipProgress = Mth.clamp(rightPageFlipProgress, 0, 1);
+        leftPageFlipProgress = Mth.clampedLerp(leftPageFlipProgress, 0, 1);
+        rightPageFlipProgress = Mth.clampedLerp(rightPageFlipProgress, 0, 1);
         state.leftPageFlipProgress = leftPageFlipProgress;
         state.rightPageFlipProgress = rightPageFlipProgress;
     }

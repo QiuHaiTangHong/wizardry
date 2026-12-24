@@ -2,8 +2,8 @@ package top.begonia.wizardry.client.gui;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
@@ -11,10 +11,10 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.Wizardry;
-import top.begonia.wizardry.core.config.ClientConfig;
-import top.begonia.wizardry.client.util.GlyphGenerator;
-import top.begonia.wizardry.client.util.ClientHelper;
 import top.begonia.wizardry.api.core.constants.TierEnum;
+import top.begonia.wizardry.client.util.ClientHelper;
+import top.begonia.wizardry.client.util.GlyphGenerator;
+import top.begonia.wizardry.core.config.ClientConfig;
 import top.begonia.wizardry.core.registry.WizardrySounds;
 import top.begonia.wizardry.core.registry.WizardrySpells;
 import top.begonia.wizardry.core.spell.AbstractSpell;
@@ -43,19 +43,19 @@ public abstract class SpellInfoScreen extends Screen {
     public abstract Identifier getTexture();
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
         int left = (this.width - xSize) / 2;
         int top = (this.height - ySize) / 2;
-        this.extractBackgroundLayer(graphics, left, top, mouseX, mouseY);
-        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
-        this.extractForegroundLayer(graphics, left, top, mouseX, mouseY);
+        this.extractBackgroundLayer(graphics, left, top, graphics.mouseX(), graphics.mouseY());
+        super.extractRenderState(graphics);
+        this.extractForegroundLayer(graphics, left, top, graphics.mouseX(), graphics.mouseY());
     }
 
     protected void extractBackgroundLayer(@NonNull GuiGraphicsExtractor graphics, int left, int top, int mouseX, int mouseY) {
         boolean discovered = ClientHelper.shouldDisplayDiscovered(getSpell(), null);
         Identifier iconTexture = discovered ? getSpell().getIcon() : WizardrySpells.NONE.get().getIcon();
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 iconTexture,
                 left + 146, top + 20,
                 0.0F, 0.0F,
@@ -63,7 +63,7 @@ public abstract class SpellInfoScreen extends Screen {
                 128, 128
         );
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 getTexture(),
                 left, top,
                 0.0F, 0.0F,
@@ -125,7 +125,7 @@ public abstract class SpellInfoScreen extends Screen {
         super.init();
         this.clearWidgets();
         this.minecraft.getSoundManager().play(
-                SimpleSoundInstance.forUI(WizardrySounds.MISC_BOOK_OPEN.get(), 1.0F, 0.25F)
+                SimpleSoundInstance.forUI(WizardrySounds.MISC_BOOK_OPEN, 1.0F, 0.25F)
         );
     }
 

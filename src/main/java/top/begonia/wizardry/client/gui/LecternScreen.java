@@ -2,10 +2,10 @@ package top.begonia.wizardry.client.gui;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.Direction;
@@ -380,7 +380,7 @@ public class LecternScreen extends SpellInfoScreen implements ISpellSortable {
             boolean discovered = ClientHelper.shouldDisplayDiscovered(spell, null);
             Identifier iconIdentifier = discovered ? spell.getIcon() : WizardrySpells.NONE.get().getIcon();
             guiGraphicsExtractor.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     iconIdentifier,
                     left + relativeX + 1,
                     top + relativeY + 1,
@@ -390,7 +390,7 @@ public class LecternScreen extends SpellInfoScreen implements ISpellSortable {
             );
         });
         guiGraphicsExtractor.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 this.getTexture(),
                 left, top,
                 0, 256,
@@ -424,31 +424,31 @@ public class LecternScreen extends SpellInfoScreen implements ISpellSortable {
         if (currentSpell == WizardrySpells.NONE.get()) {
             this.searchEditBox.setVisible(true);
             int lastPage = getPageCount() - 1;
-            prevPageButton.visible = currentPage > 0;
-            firstPageButton.visible = currentPage > 0;
-            nextPageButton.visible = currentPage < lastPage;
-            lastPageButton.visible = currentPage < lastPage;
+            prevPageButton.setVisible(currentPage > 0);
+            firstPageButton.setVisible(currentPage > 0);
+            nextPageButton.setVisible(currentPage < lastPage);
+            lastPageButton.setVisible(currentPage < lastPage);
 
-            indexButton.visible = false;
-            locateButton.visible = false;
+            indexButton.setVisible(false);
+            locateButton.setVisible(false);
 
             for (Button button : sortButtons) {
-                button.visible = true;
+                button.setVisible(true);
             }
 
             for (SpellButton button : spellButtons) {
-                button.visible = currentPage * SPELL_BUTTON_COUNT + button.index < matchingSpells.size();
+                button.setVisible(currentPage * SPELL_BUTTON_COUNT + button.index < matchingSpells.size());
             }
 
         } else {
             this.searchEditBox.setVisible(false);
             this.renderables.forEach(renderable -> {
                 if (renderable instanceof Button button) {
-                    button.visible = false;
+                    button.setVisible(false);
                 }
             });
-            indexButton.visible = true;
-            locateButton.visible = true;
+            indexButton.setVisible(true);
+            locateButton.setVisible(true);
         }
     }
 
@@ -512,16 +512,16 @@ public class LecternScreen extends SpellInfoScreen implements ISpellSortable {
 
         @Override
         public void playDownSound(@NonNull SoundManager soundHandler) {
-            soundHandler.play(SimpleSoundInstance.forUI(WizardrySounds.MISC_PAGE_TURN.get(), 1.0F));
+            soundHandler.play(SimpleSoundInstance.forUI(WizardrySounds.MISC_PAGE_TURN, 1.0F, 1.0F));
         }
 
         @Override
-        protected void extractContents(@NonNull GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(@NonNull GuiGraphicsExtractor extractor) {
             if (this.visible) {
-                super.extractContents(extractor, mouseX, mouseY, partialTick);
+                super.extractContents(extractor);
                 if (this.isHovered) {
                     extractor.blit(
-                            RenderPipelines.GUI_TEXTURED,
+                            GuiPipeline.TEXTURED,
                             TEXTURE,
                             this.getX(),
                             this.getY(),
@@ -534,13 +534,13 @@ public class LecternScreen extends SpellInfoScreen implements ISpellSortable {
                         extractor.setTooltipForNextFrame(
                                 getFont(),
                                 spell.getDisplayName().withStyle(ChatFormatting.WHITE),
-                                mouseX, mouseY
+                                extractor.mouseX(), extractor.mouseY()
                         );
                     } else {
                         extractor.setTooltipForNextFrame(
                                 getFont(),
                                 GlyphGenerator.getGlyphName(spell),
-                                mouseX, mouseY
+                                extractor.mouseX(), extractor.mouseY()
                         );
                     }
                 }
@@ -555,10 +555,10 @@ public class LecternScreen extends SpellInfoScreen implements ISpellSortable {
         }
 
         @Override
-        protected void extractContents(@NonNull GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(@NonNull GuiGraphicsExtractor extractor) {
             if (this.visible) {
                 extractor.blit(
-                        RenderPipelines.GUI_TEXTURED,
+                        GuiPipeline.TEXTURED,
                         TEXTURE,
                         this.getX(),
                         this.getY(),

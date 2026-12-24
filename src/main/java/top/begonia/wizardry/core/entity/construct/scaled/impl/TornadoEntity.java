@@ -1,6 +1,5 @@
 package top.begonia.wizardry.core.entity.construct.scaled.impl;
 
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
@@ -23,7 +22,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.api.client.WizardryClientApi;
-import top.begonia.wizardry.api.client.particle.options.IParticleOptionsExtension;
+import top.begonia.wizardry.api.client.particle.options.QuadParticleOptions;
 import top.begonia.wizardry.client.util.ClientHelper;
 import top.begonia.wizardry.core.config.SyncedConfig;
 import top.begonia.wizardry.core.damage.WizardryDamageSource;
@@ -259,20 +258,20 @@ public class TornadoEntity extends ScaledConstructEntity {
                     // Sometimes spawns leaf particles if the block is leaves, or snow particles if the block is snow
                     if (this.random.nextInt(3) == 0) {
 
-                        IParticleOptionsExtension type = null;
+                        QuadParticleOptions options = null;
 
                         if (block.is(BlockTags.LEAVES)) {
-                            type = WizardryParticles.LEAF.get();
+                            options = WizardryParticles.LEAF.get();
                         }
                         if (block.is(BlockTags.SNOW) || block.is(Blocks.SNOW_BLOCK)) {
-                            type = WizardryParticles.SNOW.get();
+                            options = WizardryParticles.SNOW.get();
                         }
 
-                        if (type != null) {
+                        if (options != null) {
                             double yPos1 = this.random.nextDouble() * 8;
                             WizardryClientApi.getInstance().getParticle(
-                                    (ClientLevel) this.level(),
-                                    type,
+                                    this.level(),
+                                    options,
                                     this.getX() + (this.random.nextDouble() * 2 - 1) * (yPos1 / 3 + 0.5d),
                                     this.getY() + yPos1,
                                     this.getZ() + (this.random.nextDouble() * 2 - 1) * (yPos1 / 3 + 0.5d)

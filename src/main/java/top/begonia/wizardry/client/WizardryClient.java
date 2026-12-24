@@ -9,6 +9,7 @@ import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.Wizardry;
 import top.begonia.wizardry.api.client.WizardryClientApi;
 import top.begonia.wizardry.api.client.config.screen.ConfigScreen;
+import top.begonia.wizardry.client.registry.*;
 
 @Mod(value = Wizardry.MODID, dist = Dist.CLIENT)
 public class WizardryClient {
@@ -18,5 +19,11 @@ public class WizardryClient {
                 ConfigScreen::new
         );
         WizardryClientApi.getInstance().init(modEventBus, container);
+        WizardryRenderers.register(modEventBus);
+        WizardryMenuScreens.register(modEventBus);
+        WizardryConditionalItemModelProperties.register(modEventBus);
+        WizardryModelLoaders.register(modEventBus);
+        WizardryModelTypes.register(modEventBus);
+        WizardryParticleProviders.register(modEventBus);
     }
 }

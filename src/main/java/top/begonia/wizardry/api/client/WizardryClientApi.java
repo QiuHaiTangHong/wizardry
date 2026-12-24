@@ -1,20 +1,22 @@
 package top.begonia.wizardry.api.client;
 
-import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.particle.Particle;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.Wizardry;
-import top.begonia.wizardry.api.core.data.IResultData;
 import top.begonia.wizardry.api.client.data.ClientDataManager;
-import top.begonia.wizardry.api.client.particle.extension.builder.ParticleBuilder;
-import top.begonia.wizardry.api.client.particle.manager.WizardryParticleManager;
-import top.begonia.wizardry.api.client.particle.options.IParticleOptionsExtension;
+import top.begonia.wizardry.api.client.particle.CompositeParticle;
+import top.begonia.wizardry.api.client.particle.utils.ParticleBuilder;
+import top.begonia.wizardry.api.core.data.IResultData;
 
 import java.util.Map;
 import java.util.Optional;
@@ -22,7 +24,6 @@ import java.util.Optional;
 public class WizardryClientApi {
     private static final WizardryClientApi INSTANCE = new WizardryClientApi();
     private final ClientDataManager dataManager = new ClientDataManager();
-    private final WizardryParticleManager particleManager = new WizardryParticleManager();
 
     private WizardryClientApi() {
     }
@@ -46,10 +47,6 @@ public class WizardryClientApi {
         return this.dataManager;
     }
 
-    public WizardryParticleManager particleManager() {
-        return this.particleManager;
-    }
-
     public <T extends IResultData> Optional<T> getData(Identifier identifier, Class<T> type) {
         return this.dataManager.getData(identifier, type);
     }
@@ -58,37 +55,35 @@ public class WizardryClientApi {
         return this.dataManager.getAllDataByType(expectedType);
     }
 
-    public void spawnHealParticles(ClientLevel level, LivingEntity entity) {
-        this.particleManager.spawnHealParticles(level, entity);
+    public void spawnHealParticles(Level level, LivingEntity entity) {
+        ParticleBuilder.spawnHealParticles(level, entity);
     }
 
-    public void spawnShockParticles(ClientLevel level, double x, double y, double z) {
-        this.particleManager.spawnShockParticles(level, x, y, z);
+    public void spawnShockParticles(Level level, double x, double y, double z) {
+        ParticleBuilder.spawnShockParticles(level, x, y, z);
     }
 
     @NotNull
-    public <T extends IParticleOptionsExtension> Optional<ParticleBuilder> getParticle(
-            ClientLevel clientLevel,
+    public <T extends ParticleOptions> Optional<CompositeParticle<T>> getParticle(
+            Level level,
             @NonNull T options,
             double x, double y, double z
     ) {
-        return this.particleManager.getParticle(clientLevel, options, x, y, z);
+        Particle particle = Minecraft.getInstance().particleEngine.createParticle(options, x, y, z, 0, 0, 0);
+        if (particle instanceof CompositeParticle<?> compositeParticle) {
+            return Optional.of((CompositeParticle<T>) compositeParticle);
+        }
+        return Optional.empty();
     }
 
     @NotNull
-    public <T extends IParticleOptionsExtension> Optional<ParticleBuilder> getParticle(
-            ClientLevel clientLevel,
+    public <T extends ParticleOptions> Optional<CompositeParticle<T>> getParticle(
+            Level clientLevel,
             @NonNull RandomSource random,
             @NonNull T options,
             double x, double y, double z,
             double radius, boolean move
     ) {
-        return this.particleManager.getParticle(
-                clientLevel,
-                random,
-                options,
-                x, y, z,
-                radius, move
-        );
+        return Optional.empty();
     }
 }

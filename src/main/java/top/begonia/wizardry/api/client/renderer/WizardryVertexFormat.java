@@ -1,7 +1,7 @@
 package top.begonia.wizardry.api.client.renderer;
 
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.renderpearl.api.GpuFormat;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
 
 public final class WizardryVertexFormat {
     private static final GpuFormat POSITION_FORMAT = GpuFormat.RGB32_FLOAT;

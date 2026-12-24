@@ -209,7 +209,7 @@ public final class EntityUtils {
     }
 
     public static TierEnum populateSpells(
-            final LivingEntity wizard,
+            final @NonNull LivingEntity wizard,
             List<AbstractSpell> spells,
             ElementEnum element,
             boolean master,
@@ -217,6 +217,7 @@ public final class EntityUtils {
             RandomSource random
     ) {
         TierEnum maxTier = TierEnum.NOVICE;
+        Level level = wizard.level();
         List<AbstractSpell> npcSpells = WizardrySpells.getSpells(s -> s.canBeCastBy(wizard, false));
         for (int i = 0; i < count; i++) {
             TierEnum tier;

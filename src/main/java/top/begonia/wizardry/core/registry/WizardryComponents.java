@@ -21,8 +21,7 @@ import top.begonia.wizardry.core.util.ArmourHelper;
 import java.util.List;
 
 public final class WizardryComponents {
-    public static final DeferredRegister.DataComponents COMPONENTS =
-            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, Wizardry.MODID);
+    public static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, Wizardry.MODID);
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<WandUpgradesData>> UPGRADES =
             COMPONENTS.registerComponentType("upgrades",
@@ -92,12 +91,12 @@ public final class WizardryComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ArmourHelper.ArmourMaterialType>> ARMOR_MATERIAL_TYPE =
             COMPONENTS.registerComponentType("armor_material_type",
                     builder -> builder.persistent(ArmourHelper.ArmourMaterialType.CODEC)
-                            .networkSynchronized(ByteBufCodecs.fromCodec(ArmourHelper.ArmourMaterialType.CODEC))
+                            .networkSynchronized(ByteBufCodecs.fromCodecTrusted(ArmourHelper.ArmourMaterialType.CODEC))
             );
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ArmorType>> ARMOR_TYPE =
             COMPONENTS.registerComponentType("armor_type",
                     builder -> builder.persistent(ArmorType.CODEC)
-                            .networkSynchronized(ByteBufCodecs.fromCodec(ArmorType.CODEC))
+                            .networkSynchronized(ByteBufCodecs.fromCodecTrusted(ArmorType.CODEC))
             );
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<TierEnum>> TIER =
             COMPONENTS.registerComponentType("tier",

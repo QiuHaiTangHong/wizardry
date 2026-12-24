@@ -88,8 +88,8 @@ public interface IColorFlowOperation extends IBaseFlowOperation {
 
     default IColorFlowOperation setHSVColor(float h, float s, float v) {
         h = h - Mth.floor(h);
-        s = Mth.clamp(s, 0.0F, 1.0F);
-        v = Mth.clamp(v, 0.0F, 1.0F);
+        s = Mth.clampedLerp(s, 0.0F, 1.0F);
+        v = Mth.clampedLerp(v, 0.0F, 1.0F);
 
         float h6 = h * 6.0F;
         int sector = Mth.floor(h6);

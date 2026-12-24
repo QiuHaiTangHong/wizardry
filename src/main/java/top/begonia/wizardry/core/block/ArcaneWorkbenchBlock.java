@@ -39,7 +39,7 @@ public class ArcaneWorkbenchBlock extends BaseEntityBlock {
         }
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof ArcaneWorkbenchBlockEntity arcaneWorkbenchBlockEntity) {
-            player.openMenu(arcaneWorkbenchBlockEntity, pos);
+            player.openMenu(arcaneWorkbenchBlockEntity);
             return InteractionResult.CONSUME;
         }
 

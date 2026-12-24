@@ -49,7 +49,7 @@ public interface IAtomElement extends IElement {
 
     IAtomElement EMPTY_ELEMENT = new IAtomElement() {
         @Override
-        public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphicsExtractor, int mouseX, int mouseY, float partialTick) {
+        public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphicsExtractor) {
 
         }
 

@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -25,26 +26,26 @@ public class BookshelfBlock extends BaseEntityBlock {
 
     @Override
     public BlockState getStateForPlacement(@NonNull BlockPlaceContext context) {
-        return this.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, context.getHorizontalDirection().getOpposite());
+        return this.defaultBlockState().setValue(BlockStateProperties.FACING, context.getHorizontalDirection().getOpposite());
     }
 
     @Override
     public @NonNull BlockState rotate(@NonNull BlockState state, @NonNull Rotation rotation) {
         return state.setValue(
-                net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING,
-                rotation.rotate(state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING))
+                BlockStateProperties.FACING,
+                rotation.rotate(state.getValue(BlockStateProperties.FACING))
         );
     }
 
     @SuppressWarnings("deprecation")
     @Override
     protected @NonNull BlockState mirror(@NonNull BlockState state, @NonNull Mirror mirror) {
-        return state.rotate(mirror.getRotation(state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING)));
+        return state.rotate(mirror.getRotation(state.getValue(BlockStateProperties.FACING)));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.@NonNull Builder<Block, BlockState> builder) {
-        builder.add(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING)
+        builder.add(BlockStateProperties.FACING)
                 .add(BuiltBlockStateProperties.WOOD_TYPE);
     }
 
@@ -55,7 +56,7 @@ public class BookshelfBlock extends BaseEntityBlock {
         }
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof BookshelfBlockEntity bookshelfBlockEntity) {
-            player.openMenu(bookshelfBlockEntity, pos);
+            player.openMenu(bookshelfBlockEntity);
             return InteractionResult.CONSUME;
         }
 

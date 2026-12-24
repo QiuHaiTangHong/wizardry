@@ -6,9 +6,6 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.renderer.entity.ThrownItemRenderer;
-import net.minecraft.client.renderer.entity.WitherSkeletonRenderer;
-import net.minecraft.client.renderer.entity.ZombieRenderer;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
@@ -34,38 +31,24 @@ import top.begonia.wizardry.api.client.particle.renderer.CompositeParticleFeatur
 import top.begonia.wizardry.api.client.particle.renderer.CompositeParticleGroup;
 import top.begonia.wizardry.api.core.event.data.RegisterDataParserEvent;
 import top.begonia.wizardry.api.core.event.data.RegisterDelegateUnbakedModelEvent;
-import top.begonia.wizardry.api.core.event.data.RegisterParticleEvent;
 import top.begonia.wizardry.client.data.definition.handbook.HandbookData;
 import top.begonia.wizardry.client.data.parser.*;
-import top.begonia.wizardry.client.gui.ArcaneWorkbenchScreen;
-import top.begonia.wizardry.client.gui.BookshelfScreen;
 import top.begonia.wizardry.client.gui.SpellHud;
 import top.begonia.wizardry.client.handle.WizardryControlHandler;
 import top.begonia.wizardry.client.model.armour.RobeArmourModel;
 import top.begonia.wizardry.client.model.armour.SageArmourModel;
 import top.begonia.wizardry.client.model.armour.WizardArmourModel;
 import top.begonia.wizardry.client.model.block.RunestoneUnbakedBlockModel;
-import top.begonia.wizardry.client.model.conditional.DiscoveredConditional;
-import top.begonia.wizardry.client.model.conditional.FestivalConditional;
 import top.begonia.wizardry.client.model.entity.HammerModel;
 import top.begonia.wizardry.client.model.entity.IceBarrierModel;
 import top.begonia.wizardry.client.model.entity.RemnantModel;
 import top.begonia.wizardry.client.model.entity.WizardModel;
-import top.begonia.wizardry.client.model.item.RunestoneUnbakedItemModel;
-import top.begonia.wizardry.client.model.item.SpellBookUnbakedItemModel;
-import top.begonia.wizardry.client.model.loader.WizardryModelLoader;
 import top.begonia.wizardry.client.network.ClientPayloadHandler;
-import top.begonia.wizardry.client.particle.quad.*;
-import top.begonia.wizardry.client.particle.target.BeamParticle;
 import top.begonia.wizardry.client.renderer.WizardryPotionRender;
-import top.begonia.wizardry.client.renderer.entity.*;
-import top.begonia.wizardry.client.renderer.entity.block.ArcaneWorkbenchRender;
-import top.begonia.wizardry.client.renderer.entity.block.BookshelfRender;
-import top.begonia.wizardry.client.renderer.entity.block.ImbuementAltarRender;
-import top.begonia.wizardry.client.renderer.entity.block.LecternRender;
 import top.begonia.wizardry.client.util.EntityLayerLocations;
 import top.begonia.wizardry.core.network.data.HandbookRecipesRequestPayload;
-import top.begonia.wizardry.core.registry.*;
+import top.begonia.wizardry.core.registry.WizardryItems;
+import top.begonia.wizardry.core.registry.WizardryMobEffects;
 import top.begonia.wizardry.core.util.ArmourHelper;
 
 @EventBusSubscriber(modid = Wizardry.MODID, value = Dist.CLIENT)
@@ -112,7 +95,7 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    public static void onRenderGuiLayer(RenderGuiLayerEvent.Post event) {
+    public static void onRenderGuiLayer(RenderHudLayerEvent.Post event) {
         SpellHud.onRenderGuiLayer(event);
     }
 
@@ -137,124 +120,8 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    public static void registerEntityRenderers(EntityRenderersEvent.@NonNull RegisterRenderers event) {
-        // @formatter:off
-        event.registerEntityRenderer(WizardryEntities.FIRE_BOMB.get(),   ThrownItemRenderer::new);
-        event.registerEntityRenderer(WizardryEntities.POISON_BOMB.get(), ThrownItemRenderer::new);
-        event.registerEntityRenderer(WizardryEntities.SMOKE_BOMB.get(),  ThrownItemRenderer::new);
-        event.registerEntityRenderer(WizardryEntities.SPARK_BOMB.get(),  ThrownItemRenderer::new);
-
-        event.registerEntityRenderer(WizardryEntities.MAGIC_MISSILE.get(), (context) ->
-                new MagicArrowRenderer(
-                        context,
-                        Identifier.fromNamespaceAndPath(Wizardry.MODID, "textures/entity/magic_missile.png"),
-                        false,
-                        8.0F,
-                        4.0,
-                        16,
-                        9,
-                        false
-                )
-        );
-        event.registerEntityRenderer(WizardryEntities.DECAY.get(),       DecayRenderer::new);
-        event.registerEntityRenderer(WizardryEntities.WIZARD.get(),      WizardRenderer::new);
-        event.registerEntityRenderer(WizardryEntities.EVIL_WIZARD.get(), WizardRenderer::new);
-        event.registerEntityRenderer(WizardryEntities.VEX_MINION.get(),  VexMinionRenderer::new);
-        event.registerEntityRenderer(WizardryEntities.REMNANT.get(),     RemnantRenderer::new);
-
-        // Stuff that doesn't render
-        event.registerEntityRenderer(WizardryEntities.BLIZZARD.get(),        BlankRenderer::new);
-        event.registerEntityRenderer(WizardryEntities.TORNADO.get(),         BlankRenderer::new);
-        event.registerEntityRenderer(WizardryEntities.ARROW_RAIN.get(),      BlankRenderer::new);
-        event.registerEntityRenderer(WizardryEntities.SHADOW_WRAITH.get(),   BlankRenderer::new);
-        event.registerEntityRenderer(WizardryEntities.THUNDERBOLT.get(),     BlankRenderer::new);
-        event.registerEntityRenderer(WizardryEntities.STORM_ELEMENTAL.get(), BlankRenderer::new);
-        event.registerEntityRenderer(WizardryEntities.EARTHQUAKE.get(),      BlankRenderer::new);
-        event.registerEntityRenderer(WizardryEntities.HAILSTORM.get(),       BlankRenderer::new);
-        event.registerEntityRenderer(WizardryEntities.STORMCLOUD.get(),      BlankRenderer::new);
-
-        // Effects and constructs
-        event.registerEntityRenderer(WizardryEntities.BLACK_HOLE.get(),       BlackHoleRenderer::new);
-        event.registerEntityRenderer(WizardryEntities.SHIELD.get(),           BlankRenderer::new);
-        event.registerEntityRenderer(WizardryEntities.BUBBLE.get(),           BubbleRenderer::new);
-        event.registerEntityRenderer(WizardryEntities.LIGHTNING_HAMMER.get(), HammerRenderer::new);
-//        event.registerEntityRenderer(WizardryEntities.ICE_SPIKE.get(),        IceSpikeRenderer::new);
-//        event.registerEntityRenderer(WizardryEntities.FORCEFIELD.get(),       ForcefieldRenderer::new);
-//        event.registerEntityRenderer(WizardryEntities.ZOMBIE_SPAWNER.get(),   ZombieSpawnerRenderer::new);
-//        event.registerEntityRenderer(WizardryEntities.RADIANT_TOTEM.get(),    RadiantTotemRenderer::new);
-//        event.registerEntityRenderer(WizardryEntities.BOULDER.get(),          BoulderRenderer::new);
-//        event.registerEntityRenderer(WizardryEntities.WITHERING_TOTEM.get(),  WitheringTotemRenderer::new);
-        event.registerEntityRenderer(WizardryEntities.ICE_BARRIER.get(),      IceBarrierRenderer::new);
-
-        event.registerBlockEntityRenderer(WizardryBlockEntities.ARCANE_WORKBENCH.get(), ArcaneWorkbenchRender::new);
-        event.registerBlockEntityRenderer(WizardryBlockEntities.BOOKSHELF.get(),        BookshelfRender::new);
-        event.registerBlockEntityRenderer(WizardryBlockEntities.IMBUEMENT_ALTAR.get(),  ImbuementAltarRender::new);
-        event.registerBlockEntityRenderer(WizardryBlockEntities.LECTERN.get(),          LecternRender::new);
-        event.registerEntityRenderer(WizardryEntities.ZOMBIE_MINION.get(),              ZombieRenderer::new);
-        event.registerEntityRenderer(WizardryEntities.WITHER_SKELETON_MINION.get(),     WitherSkeletonRenderer::new);
-        // @formatter:on
-    }
-
-    @SubscribeEvent
-    public static void onRegisterConditionalItemModelProperty(@NonNull RegisterConditionalItemModelPropertyEvent event) {
-        event.register(
-                Identifier.fromNamespaceAndPath(Wizardry.MODID, "festive"),
-                FestivalConditional.CODEC
-        );
-        event.register(
-                Identifier.fromNamespaceAndPath(Wizardry.MODID, "discovered"),
-                DiscoveredConditional.CODEC
-        );
-    }
-
-    @SubscribeEvent
-    public static void onRegisterModelLoaders(ModelEvent.@NonNull RegisterLoaders event) {
-        event.register(
-                WizardryModelLoader.ID,
-                new WizardryModelLoader()
-        );
-    }
-
-    @SubscribeEvent
-    public static void onRegisterItemModels(@NonNull RegisterItemModelsEvent event) {
-        event.register(
-                RunestoneUnbakedItemModel.ID,
-                RunestoneUnbakedItemModel.CODEC
-        );
-        event.register(
-                SpellBookUnbakedItemModel.ID,
-                SpellBookUnbakedItemModel.CODEC
-        );
-    }
-
-    @SubscribeEvent
     public static void onRegisterDelegateUnbakedModel(@NonNull RegisterDelegateUnbakedModelEvent event) {
         event.register(Identifier.fromNamespaceAndPath(Wizardry.MODID, "runestone_model"), RunestoneUnbakedBlockModel::new);
-    }
-
-    @SubscribeEvent
-    public static void onRegisterParticle(@NonNull RegisterParticleEvent event) {
-        event.registerSimpleProvider(WizardryParticles.BEAM.get(), BeamParticle::new);
-        event.registerSimpleProvider(WizardryParticles.BLOCK_HIGHLIGHT.get(), BlockHighlightParticle::new);
-        event.registerSimpleProvider(WizardryParticles.BUFF.get(), BuffParticle::new);
-        event.registerSimpleProvider(WizardryParticles.CLOUD.get(), CloudParticle::new);
-        event.registerSimpleProvider(WizardryParticles.DARK_MAGIC.get(), DarkMagicParticle::new);
-        event.registerSimpleProvider(WizardryParticles.DUST.get(), DustParticle::new);
-        event.registerSimpleProvider(WizardryParticles.FLASH.get(), FlashParticle::new);
-        event.registerSimpleProvider(WizardryParticles.GUARDIAN_BEAM.get(), GuardianBeamParticle::new);
-        event.registerSimpleProvider(WizardryParticles.ICE.get(), IceParticle::new);
-        event.registerSimpleProvider(WizardryParticles.LEAF.get(), LeafParticle::new);
-        event.registerSimpleProvider(WizardryParticles.LIGHTNING.get(), LightningParticle::new);
-        event.registerSimpleProvider(WizardryParticles.LIGHTNING_PULSE.get(), LightningPulseParticle::new);
-        event.registerSimpleProvider(WizardryParticles.MAGIC_BUBBLE.get(), MagicBubbleParticle::new);
-        event.registerSimpleProvider(WizardryParticles.MAGIC_FIRE.get(), MagicFlameParticle::new);
-        event.registerSimpleProvider(WizardryParticles.PATH.get(), PathParticle::new);
-        event.registerSimpleProvider(WizardryParticles.SCORCH.get(), ScorchParticle::new);
-        event.registerSimpleProvider(WizardryParticles.SNOW.get(), SnowParticle::new);
-        event.registerSimpleProvider(WizardryParticles.SPARK.get(), SparkParticle::new);
-        event.registerSimpleProvider(WizardryParticles.SPARKLE.get(), SparkleParticle::new);
-        event.registerSimpleProvider(WizardryParticles.SPHERE.get(), SphereParticle::new);
-        event.registerSimpleProvider(WizardryParticles.VINE.get(), VineParticle::new);
     }
 
     @SubscribeEvent
@@ -282,20 +149,6 @@ public class ClientEvents {
         event.register(new BookshelfModelParser());
         event.register(new ParticleParser());
         event.register(new SkinDataParser());
-//        event.register(new SpellHubConfigParser());
-//        event.register(new SpellHubDescriptionParser());
-    }
-
-    @SubscribeEvent
-    public static void registerScreens(@NonNull RegisterMenuScreensEvent event) {
-        event.register(
-                WizardryMenus.ARCANE_WORKBENCH.get(),
-                ArcaneWorkbenchScreen::new
-        );
-        event.register(
-                WizardryMenus.BOOKSHELF.get(),
-                BookshelfScreen::new
-        );
     }
 
     @SubscribeEvent

@@ -65,7 +65,9 @@ public class IdentificationScrollItem extends Item {
                     if (!NeoForge.EVENT_BUS.post(new DiscoverSpellEvent(player, spell, DiscoverSpellEvent.Source.IDENTIFICATION_SCROLL)).isCanceled()) {
                         playerData.discoverSpell(spell);
                         player.playSound(WizardrySounds.MISC_DISCOVER_SPELL.get(), 1.25f, 1);
-                        if (!player.isCreative()) playerItemInHand.shrink(1);
+                        if (!player.isCreative()) {
+                            playerItemInHand.shrink(1);
+                        }
                         if (!level.isClientSide()) {
                             player.sendSystemMessage(Component.translatable("spell.discover", spell.getDisplayNameWithFormatting()));
                         }

@@ -31,12 +31,12 @@ public final class GlyphGenerator {
     }
 
     public static MutableComponent getGlyphName(AbstractSpell spell) {
-        Identifier id = WizardrySpells.SPELLS.getRegistry().get().getKey(spell);
+        Identifier id = WizardrySpells.getSpellIdentifier(spell);
         return id != null ? randomNames.getOrDefault(id, Component.literal("unknown")) : Component.empty();
     }
 
     public static MutableComponent getGlyphDescription(AbstractSpell spell) {
-        Identifier id = WizardrySpells.SPELLS.getRegistry().get().getKey(spell);
+        Identifier id = WizardrySpells.getSpellIdentifier(spell);
         return id != null ? randomDescriptions.getOrDefault(id, Component.literal("unknown description")) : Component.empty();
     }
 }

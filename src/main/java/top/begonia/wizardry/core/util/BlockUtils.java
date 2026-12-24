@@ -49,14 +49,18 @@ public final class BlockUtils {
                 .flatMap(i -> {
                     int iSqr = i * i;
                     double remainingSqr1 = radiusSqr - iSqr;
-                    if (remainingSqr1 < 0) return Stream.empty();
+                    if (remainingSqr1 < 0) {
+                        return Stream.empty();
+                    }
                     int r1 = (int) Math.sqrt(remainingSqr1);
 
                     return Stream.iterate(-r1, j -> j <= r1, j -> j + 1)
                             .flatMap(j -> {
                                 int jSqr = j * j;
                                 double remainingSqr2 = remainingSqr1 - jSqr;
-                                if (remainingSqr2 < 0) return Stream.empty();
+                                if (remainingSqr2 < 0) {
+                                    return Stream.empty();
+                                }
                                 int r2 = (int) Math.sqrt(remainingSqr2);
                                 return Stream.iterate(-r2, k -> k <= r2, k -> k + 1)
                                         .map(k -> new BlockPos(cx + i, cy + j, cz + k));

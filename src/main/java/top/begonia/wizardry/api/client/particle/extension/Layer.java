@@ -1,19 +1,19 @@
 package top.begonia.wizardry.api.client.particle.extension;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.renderpearl.api.pipeline.*;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.oit.OitPipelineSet;
+import net.minecraft.client.renderer.oit.OitStage;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
 import top.begonia.wizardry.Wizardry;
-import top.begonia.wizardry.api.client.renderer.WizardryRenderPipelines;
 import top.begonia.wizardry.api.client.renderer.WizardryVertexFormat;
 
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -32,9 +32,7 @@ public record Layer(
         boolean translucent,
         Optional<Identifier> textureAtlasLocation,
         PrimitiveTopology primitiveTopology,
-        VertexFormat vertexFormat,
-        RenderPipeline.Snippet pipelineSnippet,
-        RenderPipeline.Snippet oitPipelineSnippet
+        VertexFormat vertexFormat
 ) {
     /**
      * 默认的半透明四边形渲染层, 使用位置颜色顶点格式, 不包含纹理图集
@@ -43,75 +41,48 @@ public record Layer(
             true,
             Optional.empty(),
             PrimitiveTopology.QUADS,
-            DefaultVertexFormat.PARTICLE,
-            RenderPipelines.PARTICLE_SNIPPET
+            DefaultVertexFormat.PARTICLE
     );
     public static final Layer DEFAULT_TRIANGLE = new Layer(
             true,
             Optional.empty(),
             PrimitiveTopology.TRIANGLE_STRIP,
-            DefaultVertexFormat.PARTICLE,
-            RenderPipelines.PARTICLE_SNIPPET
+            DefaultVertexFormat.PARTICLE
     );
     public static final Layer OPAQUE_QUAD = new Layer(
             false,
             Optional.of(TextureAtlas.LOCATION_PARTICLES),
             PrimitiveTopology.QUADS,
-            DefaultVertexFormat.PARTICLE,
-            RenderPipelines.PARTICLE_SNIPPET
+            DefaultVertexFormat.PARTICLE
     );
     public static final Layer OPAQUE_TRIANGLE = new Layer(
             false,
             Optional.of(TextureAtlas.LOCATION_PARTICLES),
             PrimitiveTopology.TRIANGLE_STRIP,
-            DefaultVertexFormat.PARTICLE,
-            RenderPipelines.PARTICLE_SNIPPET
+            DefaultVertexFormat.PARTICLE
     );
     public static final Layer TRANSLUCENT_QUAD = new Layer(
             true,
             Optional.of(TextureAtlas.LOCATION_PARTICLES),
             PrimitiveTopology.QUADS,
-            DefaultVertexFormat.PARTICLE,
-            RenderPipelines.PARTICLE_SNIPPET,
-            RenderPipelines.OIT_PARTICLE_SNIPPET
+            DefaultVertexFormat.PARTICLE
     );
     public static final Layer TRANSLUCENT_TRIANGLE = new Layer(
             true,
             Optional.of(TextureAtlas.LOCATION_PARTICLES),
             PrimitiveTopology.TRIANGLE_STRIP,
-            DefaultVertexFormat.PARTICLE,
-            RenderPipelines.PARTICLE_SNIPPET,
-            RenderPipelines.OIT_PARTICLE_SNIPPET
+            DefaultVertexFormat.PARTICLE
     );
     public static final Layer NO_TEX_TRANSLUCENT_TRIANGLE = new Layer(
             true,
             Optional.empty(),
             PrimitiveTopology.TRIANGLE_STRIP,
-            WizardryVertexFormat.NO_TEX_PARTICLE,
-            WizardryRenderPipelines.NO_TEX_PARTICLE_SNIPPET,
-            WizardryRenderPipelines.NO_TEX_OID_PARTICLE_SNIPPET
+            WizardryVertexFormat.NO_TEX_PARTICLE
     );
 
-    public Layer(
-            boolean translucent,
-            Optional<Identifier> textureAtlasLocation,
-            PrimitiveTopology primitiveTopology,
-            VertexFormat vertexFormat,
-            RenderPipeline.Snippet pipelineSnippet
-    ) {
-        this(
-                translucent,
-                textureAtlasLocation,
-                primitiveTopology,
-                vertexFormat,
-                pipelineSnippet,
-                null
-        );
-    }
-
-    public @NonNull RenderPipeline getRenderPipeline() {
+    public @NonNull RenderPipeline getRenderPipeline(OitStage oitStage) {
         if (this.translucent) {
-            return RenderPipeline.builder(this.pipelineSnippet)
+            return RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
                     .withLocation(Identifier.fromNamespaceAndPath(Wizardry.MODID, "pipeline/translucent_particle"))
                     .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
                     .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
@@ -120,7 +91,7 @@ public record Layer(
                     .withCull(false)
                     .build();
         } else {
-            return RenderPipeline.builder(this.pipelineSnippet)
+            return RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
                     .withLocation(Identifier.fromNamespaceAndPath(Wizardry.MODID, "pipeline/opaque_particle"))
                     .withColorTargetState(ColorTargetState.DEFAULT)
                     .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true))
@@ -131,22 +102,39 @@ public record Layer(
         }
     }
 
-    public @Nullable OitPipelineSet getOitPipelineSet() {
-        if (this.translucent && this.oitPipelineSnippet != null) {
-            return OitPipelineSet.builder(
-                            Identifier.fromNamespaceAndPath(Wizardry.MODID, "particle"),
-                            RenderPipeline.builder(this.oitPipelineSnippet)
-                                    .withVertexBinding(0, this.vertexFormat)
-                                    .withPrimitiveTopology(this.primitiveTopology)
-                                    .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
-                    )
-                    .build();
-        }
-        return null;
-    }
-
     public static Layer bySprite(@NonNull TextureAtlasSprite sprite) {
         boolean translucent = sprite.transparency().hasTranslucent();
         return translucent ? TRANSLUCENT_QUAD : OPAQUE_QUAD;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+
+        if (!(obj instanceof Layer(
+                boolean translucent1,
+                Optional<Identifier> atlasLocation,
+                PrimitiveTopology topology,
+                VertexFormat format
+        ))) {
+            return false;
+        }
+
+        return this.translucent == translucent1
+                && this.textureAtlasLocation.equals(atlasLocation)
+                && this.primitiveTopology == topology
+                && this.vertexFormat.equals(format);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(
+                this.translucent,
+                this.textureAtlasLocation,
+                this.primitiveTopology,
+                this.vertexFormat
+        );
     }
 }

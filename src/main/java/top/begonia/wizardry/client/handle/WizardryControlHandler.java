@@ -56,7 +56,9 @@ public class WizardryControlHandler {
         if (player != null) {
 
             ItemStack wand = getWandInUse(player);
-            if (wand == null) return;
+            if (wand == null) {
+                return;
+            }
 
             if (WizardryKeyMappings.NEXT_SPELL.isDown() && minecraft.mouseHandler.isMouseGrabbed()) {
                 if (!NkeyPressed) {
@@ -113,7 +115,7 @@ public class WizardryControlHandler {
         ((ISpellCastingItem) wand.getItem()).selectNextSpell(wand); // Makes sure the spell is set immediately for the client
         SpellHud.playSpellSwitchAnimation(true);
         Minecraft.getInstance().getSoundManager().play(
-                SimpleSoundInstance.forUI(WizardrySounds.ITEM_WAND_SWITCH_SPELL.get(), 1.0F)
+                SimpleSoundInstance.forUI(WizardrySounds.ITEM_WAND_SWITCH_SPELL, 1.0F, 1.0F)
         );
     }
 
@@ -124,7 +126,7 @@ public class WizardryControlHandler {
         ((ISpellCastingItem) wand.getItem()).selectPreviousSpell(wand); // Makes sure the spell is set immediately for the client
         SpellHud.playSpellSwitchAnimation(false);
         Minecraft.getInstance().getSoundManager().play(
-                SimpleSoundInstance.forUI(WizardrySounds.ITEM_WAND_SWITCH_SPELL.get(), 1.0F)
+                SimpleSoundInstance.forUI(WizardrySounds.ITEM_WAND_SWITCH_SPELL, 1.0F, 1.0F)
         );
     }
 
@@ -135,7 +137,7 @@ public class WizardryControlHandler {
             ClientPacketDistributor.sendToServer(new SpellQuickAccessPayload(index));
             SpellHud.playSpellSwitchAnimation(true); // This will do, it's only an animation
             Minecraft.getInstance().getSoundManager().play(
-                    SimpleSoundInstance.forUI(WizardrySounds.ITEM_WAND_SWITCH_SPELL.get(), 1.0F)
+                    SimpleSoundInstance.forUI(WizardrySounds.ITEM_WAND_SWITCH_SPELL, 1.0F, 1.0F)
             );
         }
     }

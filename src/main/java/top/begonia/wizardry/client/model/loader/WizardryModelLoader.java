@@ -9,7 +9,6 @@ import net.neoforged.fml.ModLoader;
 import net.neoforged.neoforge.client.model.DelegateUnbakedModel;
 import net.neoforged.neoforge.client.model.UnbakedModelLoader;
 import org.jspecify.annotations.NonNull;
-import top.begonia.wizardry.Wizardry;
 import top.begonia.wizardry.api.core.event.data.RegisterDelegateUnbakedModelEvent;
 
 import java.util.HashMap;
@@ -17,10 +16,11 @@ import java.util.Map;
 import java.util.function.Function;
 
 public class WizardryModelLoader implements UnbakedModelLoader<DelegateUnbakedModel> {
-    public static final Identifier ID = Identifier.fromNamespaceAndPath(Wizardry.MODID, "wizardry_model_loader");
+    public final Identifier id;
     private final Map<Identifier, Function<UnbakedModel, DelegateUnbakedModel>> UNBAKED_MODELS = new HashMap<>();
 
-    public WizardryModelLoader() {
+    public WizardryModelLoader(Identifier identifier) {
+        this.id = identifier;
         ModLoader.postEvent(new RegisterDelegateUnbakedModelEvent(UNBAKED_MODELS));
     }
 

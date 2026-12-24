@@ -91,8 +91,7 @@ public abstract class AbstractSpell implements Comparable<AbstractSpell> {
     protected BiPredicate<LivingEntity, Boolean> npcSelector;
     private final Identifier identifier;
 
-    public static final Codec<Holder<AbstractSpell>> CODEC =
-            RegistryFixedCodec.create(WizardrySpells.SPELLS_KEY);
+    public static final Codec<Holder<AbstractSpell>> CODEC = RegistryFixedCodec.create(WizardrySpells.SPELLS_KEY);
 
     public static final StreamCodec<RegistryFriendlyByteBuf, Holder<AbstractSpell>> STREAM_CODEC =
             ByteBufCodecs.holderRegistry(WizardrySpells.SPELLS_KEY);
@@ -150,7 +149,9 @@ public abstract class AbstractSpell implements Comparable<AbstractSpell> {
     }
 
     public boolean matches(@Nonnull String text) {
-        if (text.isEmpty()) return true;
+        if (text.isEmpty()) {
+            return true;
+        }
         boolean discovered = ClientHelper.shouldDisplayDiscovered(this, null);
         String[] conditions = text.split(MATCH_CONDITION_SEPARATOR);
         for (String condition : conditions) {

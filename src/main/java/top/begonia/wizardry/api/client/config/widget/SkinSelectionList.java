@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -17,7 +18,6 @@ import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -387,8 +387,8 @@ public class SkinSelectionList extends AbstractContainerWidget {
     }
 
     @Override
-    public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        this.hovered = this.isMouseOver(mouseX, mouseY) ? this.getEntryAtPosition(mouseX, mouseY) : null;
+    public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
+        this.hovered = this.isMouseOver(graphics.mouseX(), graphics.mouseY()) ? this.getEntryAtPosition(graphics.mouseX(), graphics.mouseY()) : null;
         this.setTooltip(hovered != null ? hovered.getTooltip() : null);
         this.extractListBackground(graphics);
         this.enableScissor(graphics);
@@ -396,7 +396,7 @@ public class SkinSelectionList extends AbstractContainerWidget {
         this.extractSelectedImage(graphics);
         graphics.disableScissor();
         this.extractListSeparators(graphics);
-        this.extractScrollbar(graphics, mouseX, mouseY);
+        this.extractScrollbar(graphics);
     }
 
     protected void extractSelection(
@@ -415,7 +415,7 @@ public class SkinSelectionList extends AbstractContainerWidget {
     protected void extractListBackground(@NonNull GuiGraphicsExtractor graphics) {
         Identifier menuListBackground = this.minecraft.level == null ? MENU_LIST_BACKGROUND : INWORLD_MENU_LIST_BACKGROUND;
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 menuListBackground,
                 this.getX(), this.getY(),
                 (float) this.getRight(),
@@ -484,7 +484,7 @@ public class SkinSelectionList extends AbstractContainerWidget {
         Identifier headerSeparator = this.minecraft.level == null ? Screen.HEADER_SEPARATOR : Screen.INWORLD_HEADER_SEPARATOR;
         Identifier footerSeparator = this.minecraft.level == null ? Screen.FOOTER_SEPARATOR : Screen.INWORLD_FOOTER_SEPARATOR;
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 headerSeparator,
                 this.getX(), this.getY() - 2,
                 0.0F, 0.0F,
@@ -492,7 +492,7 @@ public class SkinSelectionList extends AbstractContainerWidget {
                 32, 2
         );
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 footerSeparator,
                 this.getX(), this.getBottom(),
                 0.0F, 0.0F,
@@ -502,7 +502,12 @@ public class SkinSelectionList extends AbstractContainerWidget {
     }
 
     protected void enableScissor(@NonNull GuiGraphicsExtractor graphics) {
-        graphics.enableScissor(Mth.clamp(this.getX(), 0, graphics.guiWidth()), Mth.clamp(this.getY(), 0, graphics.guiHeight()), Mth.clamp(this.getRight(), 0, graphics.guiWidth()), Mth.clamp(this.getBottom(), 0, graphics.guiHeight()));
+        graphics.enableScissor(
+                (int) Mth.clampedLerp(this.getX(), 0, graphics.guiWidth()),
+                (int) Mth.clampedLerp(this.getY(), 0, graphics.guiHeight()),
+                (int) Mth.clampedLerp(this.getRight(), 0, graphics.guiWidth()),
+                (int) Mth.clampedLerp(this.getBottom(), 0, graphics.guiHeight())
+        );
     }
     //endregion
 

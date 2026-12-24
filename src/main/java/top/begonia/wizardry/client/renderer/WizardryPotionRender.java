@@ -1,9 +1,9 @@
 package top.begonia.wizardry.client.renderer;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -31,7 +31,7 @@ public class WizardryPotionRender implements IClientMobEffectExtensions {
         Identifier texture = getTexture(instance);
         if (texture != null) {
             graphics.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     texture,
                     x, y + 7,
                     0, 0,
@@ -55,7 +55,7 @@ public class WizardryPotionRender implements IClientMobEffectExtensions {
         Identifier texture = getTexture(instance);
         if (texture != null) {
             graphics.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     texture,
                     x + 3, y + 3,
                     0, 0,

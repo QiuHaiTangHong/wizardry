@@ -1,9 +1,10 @@
 package top.begonia.wizardry.api.client.renderer;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.pipeline.*;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import top.begonia.wizardry.Wizardry;
 
@@ -22,10 +23,11 @@ public final class WizardryRenderPipelines {
             .withLocation(Identifier.fromNamespaceAndPath(Wizardry.MODID, "pipeline/no_tex_particle"))
             .withBindGroupLayout(BindGroupLayouts.SAMPLER2)
             .buildSnippet();
-    public static final RenderPipeline.Snippet ITEM_SNIPPET = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_LIGHT_DIR_SNIPPET)
+    public static final RenderPipeline.Snippet ITEM_SNIPPET = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
             .withVertexShader(Identifier.fromNamespaceAndPath(Wizardry.MODID, "core/item"))
             .withFragmentShader(Identifier.fromNamespaceAndPath(Wizardry.MODID, "core/item"))
             .withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER1_SAMPLER2)
+            .withBindGroupLayout(BindGroupLayouts.LIGHTING)
             .withVertexBinding(0, DefaultVertexFormat.ENTITY)
             .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .withDepthStencilState(DepthStencilState.DEFAULT)

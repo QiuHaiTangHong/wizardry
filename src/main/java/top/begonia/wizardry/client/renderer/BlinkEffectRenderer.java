@@ -2,14 +2,14 @@ package top.begonia.wizardry.client.renderer;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.Wizardry;
 import top.begonia.wizardry.core.config.ClientConfig;
@@ -19,6 +19,7 @@ public class BlinkEffectRenderer {
     private static int blinkEffectTimer;
     private static final int BLINK_EFFECT_DURATION = 8;
     private static final Identifier SCREEN_OVERLAY_TEXTURE = Identifier.fromNamespaceAndPath(Wizardry.MODID, "textures/gui/blink_overlay.png");
+
     public static void playBlinkEffect() {
         if (ClientConfig.blinkEffect) {
             blinkEffectTimer = BLINK_EFFECT_DURATION;
@@ -47,8 +48,8 @@ public class BlinkEffectRenderer {
     }
 
     @SubscribeEvent
-    public static void onRenderGuiLayer(RenderGuiLayerEvent.@NonNull Post event) {
-        if (VanillaGuiLayers.CAMERA_OVERLAYS.equals(event.getName())) {
+    public static void onRenderGuiLayer(RenderHudLayerEvent.@NonNull Post event) {
+        if (VanillaHudLayers.CAMERA_OVERLAYS.equals(event.getName())) {
 
             if (blinkEffectTimer > 0) {
                 float alpha = ((float) blinkEffectTimer) / BLINK_EFFECT_DURATION;
@@ -61,7 +62,7 @@ public class BlinkEffectRenderer {
                 int color = (alphaInt << 24) | 0x00FFFFFF;
 
                 guiGraphics.blit(
-                        RenderPipelines.GUI_TEXTURED,
+                        GuiPipeline.TEXTURED,
                         SCREEN_OVERLAY_TEXTURE,
                         0, 0,
                         0.0F, 0.0F,

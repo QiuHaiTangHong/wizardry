@@ -23,7 +23,6 @@ import java.util.function.Consumer;
  *
  * @author 秋海棠红
  * @version 1.0.0
- * @date 2026.07.04
  */
 public class WorkbenchItemSlot extends ResourceHandlerSlot {
     private final Consumer<ItemStack> onPutCallback;
@@ -34,7 +33,7 @@ public class WorkbenchItemSlot extends ResourceHandlerSlot {
             int slotIndex, int x, int y,
             Consumer<ItemStack> onPutCallback, Consumer<ItemStack> onTakeCallback
     ) {
-        super(itemStacksResourceHandler, itemStacksResourceHandler::set, slotIndex, x, y);
+        super(itemStacksResourceHandler, itemStacksResourceHandler::set, slotIndex, x, y, Section.INVENTORY);
         this.onPutCallback = onPutCallback;
         this.onTakeCallback = onTakeCallback;
     }

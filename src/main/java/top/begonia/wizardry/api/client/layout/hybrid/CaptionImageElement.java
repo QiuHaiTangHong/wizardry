@@ -5,8 +5,8 @@ import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.api.client.layout.atom.ImageElement;
 import top.begonia.wizardry.api.client.layout.atom.TextElement;
-import top.begonia.wizardry.client.data.definition.handbook.part.ImageData;
 import top.begonia.wizardry.api.client.layout.util.Context;
+import top.begonia.wizardry.client.data.definition.handbook.part.ImageData;
 
 /**
  * 带标题的图像元素类
@@ -14,8 +14,6 @@ import top.begonia.wizardry.api.client.layout.util.Context;
  *
  * @author 秋海棠红
  * @version 1.0.0
- * @email mailto:2981263417@qq.com
- * @date 2026.05.03
  * @since 1.0.0
  */
 public class CaptionImageElement extends AbstractHybridElement {

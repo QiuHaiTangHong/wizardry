@@ -15,8 +15,6 @@ import top.begonia.wizardry.api.client.layout.util.Context;
  *
  * @author 秋海棠红
  * @version 1.0.0
- * @email mailto:2981263417@qq.com
- * @date 2026.05.03
  * @since 1.0.0
  */
 public class LinkElement extends AbstractAtomElement {
@@ -48,11 +46,26 @@ public class LinkElement extends AbstractAtomElement {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphicsExtractor, int mouseX, int mouseY, float partialTick) {
-        if (this.isMouseOver(mouseX, mouseY) || (this.associatedElement != null && this.associatedElement.isMouseOver(mouseX, mouseY))) {
-            guiGraphicsExtractor.text(this.getFont(), this.activeFormattedCharSequence, this.getXOffset(), this.getYOffset(), ARGB.color(255, 0, 255, 0), false);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphicsExtractor) {
+        if (this.isMouseOver(guiGraphicsExtractor.mouseX(), guiGraphicsExtractor.mouseY())
+                || (this.associatedElement != null
+                && this.associatedElement.isMouseOver(guiGraphicsExtractor.mouseX(), guiGraphicsExtractor.mouseY()))
+        ) {
+            guiGraphicsExtractor.text(
+                    this.getFont(),
+                    this.activeFormattedCharSequence,
+                    this.getXOffset(), this.getYOffset(),
+                    ARGB.color(255, 0, 255, 0),
+                    false
+            );
         } else {
-            guiGraphicsExtractor.text(this.getFont(), this.inactiveFormattedCharSequence, this.getXOffset(), this.getYOffset(), ARGB.color(255, 0, 255, 0), false);
+            guiGraphicsExtractor.text(
+                    this.getFont(),
+                    this.inactiveFormattedCharSequence,
+                    this.getXOffset(), this.getYOffset(),
+                    ARGB.color(255, 0, 255, 0),
+                    false
+            );
         }
     }
 

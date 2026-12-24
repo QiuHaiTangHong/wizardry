@@ -1,6 +1,7 @@
 package top.begonia.wizardry.core.entity.block;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -15,8 +16,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import top.begonia.wizardry.Wizardry;
-import top.begonia.wizardry.core.inventory.menu.ArcaneWorkbenchMenu;
 import top.begonia.wizardry.core.inventory.handler.ArcaneWorkbenchItemHandler;
+import top.begonia.wizardry.core.inventory.menu.ArcaneWorkbenchMenu;
 import top.begonia.wizardry.core.registry.WizardryBlockEntities;
 
 public class ArcaneWorkbenchBlockEntity extends BlockEntity implements MenuProvider {
@@ -68,5 +69,10 @@ public class ArcaneWorkbenchBlockEntity extends BlockEntity implements MenuProvi
     @Override
     public @Nullable AbstractContainerMenu createMenu(int i, @NonNull Inventory inventory, @NonNull Player player) {
         return new ArcaneWorkbenchMenu(i, inventory, this, this.level != null ? ContainerLevelAccess.create(this.level, this.worldPosition) : ContainerLevelAccess.NULL);
+    }
+
+    @Override
+    public void writeClientSideData(@NonNull AbstractContainerMenu menu, @NonNull RegistryFriendlyByteBuf buffer) {
+        buffer.writeBlockPos(this.worldPosition);
     }
 }

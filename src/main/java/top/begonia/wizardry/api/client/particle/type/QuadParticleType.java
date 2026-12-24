@@ -1,32 +1,28 @@
-package top.begonia.wizardry.api.client.particle.type.impl;
+package top.begonia.wizardry.api.client.particle.type;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.particles.ParticleType;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
-import top.begonia.wizardry.api.client.particle.options.impl.QuadParticleOptions;
-import top.begonia.wizardry.api.client.particle.type.ParticleTypeExtension;
+import top.begonia.wizardry.api.client.particle.options.QuadParticleOptions;
 
-public class QuadParticleType extends ParticleTypeExtension<QuadParticleOptions> {
+public class QuadParticleType extends ParticleType<QuadParticleOptions> {
     private final MapCodec<QuadParticleOptions> codec = RecordCodecBuilder.mapCodec(instance ->
             instance.group(
-                    Identifier.CODEC.fieldOf("identifier").forGetter(QuadParticleOptions::identifier),
                     Codec.BOOL.fieldOf("overrideLimiter").forGetter(QuadParticleOptions::getOverrideLimiter)
             ).apply(instance, QuadParticleOptions::new));
     private final StreamCodec<RegistryFriendlyByteBuf, QuadParticleOptions> streamCodec = StreamCodec.composite(
-            Identifier.STREAM_CODEC,
-            QuadParticleOptions::identifier,
             ByteBufCodecs.BOOL,
             QuadParticleOptions::getOverrideLimiter,
             QuadParticleOptions::new
     );
 
-    public QuadParticleType(Identifier identifier, boolean overrideLimiter) {
-        super(identifier, overrideLimiter);
+    public QuadParticleType(boolean overrideLimiter) {
+        super(overrideLimiter);
     }
 
     @Override

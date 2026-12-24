@@ -28,7 +28,6 @@ import java.util.regex.Pattern;
  *
  * @author 秋海棠红
  * @version 1.0.0
- * @date 2026.07.03
  * @since 1.0.0
  */
 public final class TextHelper {
@@ -50,8 +49,8 @@ public final class TextHelper {
 
     private static @NonNull Component convertToComponent(@NonNull FormattedText formattedText) {
         MutableComponent root = Component.empty();
-        formattedText.visit((style, textSegment) -> {
-            root.append(Component.literal(textSegment).withStyle(style));
+        formattedText.visit((textSegment) -> {
+            root.append(Component.literal(textSegment));
             return Optional.empty();
         }, Style.EMPTY);
         return root;

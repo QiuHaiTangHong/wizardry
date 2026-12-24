@@ -44,8 +44,8 @@ public abstract class AbstractHybridElement implements IHybridElement {
     public abstract void format(@NonNull Context context);
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphicsExtractor, int mouseX, int mouseY, float partialTick) {
-        this.getElements().forEach(iAtomElement -> iAtomElement.extractRenderState(guiGraphicsExtractor, mouseX, mouseY, partialTick));
+    public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphicsExtractor) {
+        this.getElements().forEach(iAtomElement -> iAtomElement.extractRenderState(guiGraphicsExtractor));
     }
 
     @Override

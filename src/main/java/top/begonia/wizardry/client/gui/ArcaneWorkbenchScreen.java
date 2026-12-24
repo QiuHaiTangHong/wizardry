@@ -4,11 +4,11 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -20,7 +20,6 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
@@ -28,20 +27,20 @@ import org.jetbrains.annotations.Contract;
 import org.joml.Matrix3x2fStack;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.Wizardry;
-import top.begonia.wizardry.client.util.ClientHelper;
-import top.begonia.wizardry.client.util.DrawingUtils;
-import top.begonia.wizardry.client.util.GlyphGenerator;
-import top.begonia.wizardry.core.config.ClientConfig;
-import top.begonia.wizardry.client.gui.widget.SpellSortButton;
 import top.begonia.wizardry.api.core.constants.ControlType;
 import top.begonia.wizardry.api.core.constants.ElementEnum;
 import top.begonia.wizardry.api.core.constants.TierEnum;
-import top.begonia.wizardry.core.config.SyncedConfig;
-import top.begonia.wizardry.core.inventory.menu.ArcaneWorkbenchMenu;
-import top.begonia.wizardry.client.util.ISpellSortable;
 import top.begonia.wizardry.api.core.item.IManaStoringItem;
 import top.begonia.wizardry.api.core.item.ISpellCastingItem;
 import top.begonia.wizardry.api.core.item.IWorkbenchItem;
+import top.begonia.wizardry.client.gui.widget.SpellSortButton;
+import top.begonia.wizardry.client.util.ClientHelper;
+import top.begonia.wizardry.client.util.DrawingUtils;
+import top.begonia.wizardry.client.util.GlyphGenerator;
+import top.begonia.wizardry.client.util.ISpellSortable;
+import top.begonia.wizardry.core.config.ClientConfig;
+import top.begonia.wizardry.core.config.SyncedConfig;
+import top.begonia.wizardry.core.inventory.menu.ArcaneWorkbenchMenu;
 import top.begonia.wizardry.core.item.SpellBookItem;
 import top.begonia.wizardry.core.item.WandItem;
 import top.begonia.wizardry.core.network.data.ControlInputPayload;
@@ -134,7 +133,7 @@ public class ArcaneWorkbenchScreen extends AbstractContainerScreen<ArcaneWorkben
                     ControlInputPayload payload = new ControlInputPayload(ControlType.CLEAR_BUTTON);
                     ClientPacketDistributor.sendToServer(payload);
                     Minecraft.getInstance().getSoundManager().play(
-                            SimpleSoundInstance.forUI(WizardrySounds.BLOCK_ARCANE_WORKBENCH_SPELLBIND.get(), 0.8f)
+                            SimpleSoundInstance.forUI(WizardrySounds.BLOCK_ARCANE_WORKBENCH_SPELLBIND, 0.8f, 0.8f)
                     );
                     this.animationTimer = 20;
                 }
@@ -147,7 +146,7 @@ public class ArcaneWorkbenchScreen extends AbstractContainerScreen<ArcaneWorkben
                     ControlInputPayload payload = new ControlInputPayload(ControlType.APPLY_BUTTON);
                     ClientPacketDistributor.sendToServer(payload);
                     Minecraft.getInstance().getSoundManager().play(
-                            SimpleSoundInstance.forUI(WizardrySounds.BLOCK_ARCANE_WORKBENCH_SPELLBIND.get(), 0.8f)
+                            SimpleSoundInstance.forUI(WizardrySounds.BLOCK_ARCANE_WORKBENCH_SPELLBIND, 0.8f, 0.8f)
                     );
                     this.animationTimer = 20;
                 }
@@ -200,54 +199,44 @@ public class ArcaneWorkbenchScreen extends AbstractContainerScreen<ArcaneWorkben
         this.tooltipElements.add(new TooltipElementUpgradeList(this.getFont(), LINE_SPACING_WIDE));
     }
 
-    protected void extractLabels(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractLabels(graphics, mouseX, mouseY);
+    @Override
+    protected void extractLabels(@NonNull GuiGraphicsExtractor graphics) {
+        super.extractLabels(graphics);
         if (this.menu.hasBookshelves()) {
             graphics.text(this.font, this.bookshelfTitle, this.bookshelfLabelX, this.bookshelfLabelY, -12566464, false);
         }
     }
 
-    public int rightExtensionWidth() {
-        return this.menu.hasBookshelves() ? BOOKSHELF_UI_WIDTH : 0;
-    }
-
-    public int leftExtensionWidth() {
-        return this.menu.slots.get(ArcaneWorkbenchMenu.CENTRE_SLOT).hasItem() ? TOOLTIP_WIDTH : 0;
-    }
-
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
         this.updateModuleState();
-        this.extractBackground(graphics, mouseX, mouseY, partialTicks);
-        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        this.extractBackground(graphics);
+        super.extractRenderState(graphics);
     }
 
     public void updateModuleState() {
         //更新排序按钮位置
         for (Button button : this.sortButtons) {
-            button.visible = this.menu.hasBookshelves();
+            button.setVisible(this.menu.hasBookshelves());
         }
         this.clearBtn.active = this.applyBtn.active = this.menu.getSlot(ArcaneWorkbenchMenu.CENTRE_SLOT).hasItem();
     }
 
-    protected void extractSlots(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    @Override
+    protected void extractSlots(@NonNull GuiGraphicsExtractor graphics) {
         this.menu.inventoryInfoIterator(ArcaneWorkbenchMenu.EmbeddedSlot.SPELL_SLOT, (_, slot) ->
                 graphics.blit(
-                        RenderPipelines.GUI_TEXTURED, texture,
+                        GuiPipeline.TEXTURED, texture,
                         slot.x - 8, slot.y - 8,
                         2, 222,
                         32, 32,
                         TEXTURE_WIDTH, TEXTURE_HEIGHT
                 ));
-        for (Slot slot : this.menu.slots) {
-            if (slot.isActive()) {
-                this.extractSlot(graphics, slot, mouseX, mouseY);
-            }
-        }
+        super.extractSlots(graphics);
     }
 
     @Override
-    public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractBackground(@NonNull GuiGraphicsExtractor graphics) {
         graphics.fillGradient(0, 0, this.width, this.height, -1072689136, -804253680);
         int leftXOffset = this.menu.hasBookshelves() ? -BOOKSHELF_UI_WIDTH : 0;
         if (this.menu.hasBookshelves()) {
@@ -284,7 +273,7 @@ public class ArcaneWorkbenchScreen extends AbstractContainerScreen<ArcaneWorkben
             int x = this.leftPos + RUNE_LEFT + RUNE_WIDTH / 2;
             int y = this.topPos + RUNE_TOP + RUNE_HEIGHT / 2;
 
-            float scale = (animationTimer + partialTicks) / ANIMATION_DURATION;
+            float scale = (animationTimer + graphics.partialTicks()) / ANIMATION_DURATION;
             scale = (float) (1 - Math.pow(1 - scale, 1.4f)); // Makes it slower at the start and speed up
             poseStack.scale(scale, scale);
             poseStack.translate(x / scale, y / scale);
@@ -319,16 +308,16 @@ public class ArcaneWorkbenchScreen extends AbstractContainerScreen<ArcaneWorkben
                 int x = this.leftPos + MAIN_GUI_WIDTH + TOOLTIP_BORDER;
                 int y = this.topPos + TOOLTIP_BORDER;
                 for (AbstractTooltipElement element : this.tooltipElements) {
-                    y = element.drawBackgroundLayer(graphics, x, y, stack, partialTicks, mouseX, mouseY);
+                    y = element.drawBackgroundLayer(graphics, x, y, stack, graphics.partialTicks(), graphics.mouseX(), graphics.mouseY());
                 }
             }
         }
     }
 
     @Override
-    public void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        searchEditBox.visible = this.menu.hasBookshelves();
-        super.extractContents(graphics, mouseX, mouseY, partialTicks);
+    public void extractContents(@NonNull GuiGraphicsExtractor graphics) {
+        searchEditBox.setVisible(this.menu.hasBookshelves());
+        super.extractContents(graphics);
         if (this.menu.slots.get(ArcaneWorkbenchMenu.CENTRE_SLOT).hasItem()) {
             ItemStack stack = this.menu.slots.get(ArcaneWorkbenchMenu.CENTRE_SLOT).getItem();
             if (!(stack.getItem() instanceof IWorkbenchItem)) {
@@ -339,12 +328,12 @@ public class ArcaneWorkbenchScreen extends AbstractContainerScreen<ArcaneWorkben
                 int x = leftPos + MAIN_GUI_WIDTH + TOOLTIP_BORDER;
                 int y = TOOLTIP_BORDER + this.topPos;
                 for (AbstractTooltipElement element : this.tooltipElements) {
-                    y = element.drawForegroundLayer(graphics, x, y, stack, partialTicks, mouseX, mouseY);
+                    y = element.drawForegroundLayer(graphics, x, y, stack, graphics.partialTicks(), graphics.mouseX(), graphics.mouseY());
                 }
             }
         }
         //绘制搜索编辑框提示
-        this.isSearchBarHover = searchEditBox.isMouseOver(mouseX, mouseY);
+        this.isSearchBarHover = searchEditBox.isMouseOver(graphics.mouseX(), graphics.mouseY());
         if (isSearchBarHover) {
             if (searchBarHoverTime == SEARCH_TOOLTIP_HOVER_TIME) {
                 graphics.setTooltipForNextFrame(
@@ -355,8 +344,8 @@ public class ArcaneWorkbenchScreen extends AbstractContainerScreen<ArcaneWorkben
                                 TOOLTIP_BODY
                         ),
                         Optional.empty(),
-                        mouseX,
-                        mouseY
+                        graphics.mouseX(),
+                        graphics.mouseY()
                 );
             }
         }
@@ -407,7 +396,7 @@ public class ArcaneWorkbenchScreen extends AbstractContainerScreen<ArcaneWorkben
         }
 
         @Override
-        protected void extractContents(@NonNull GuiGraphicsExtractor guiGraphicsExtractor, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(@NonNull GuiGraphicsExtractor guiGraphicsExtractor) {
             int u = 72;
             int v = 220 + extraOffsetX;
             if (this.isActive()) {
@@ -419,7 +408,7 @@ public class ArcaneWorkbenchScreen extends AbstractContainerScreen<ArcaneWorkben
             }
 
             guiGraphicsExtractor.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     texture,
                     this.getX(), this.getY(),
                     u, v,
@@ -441,7 +430,9 @@ public class ArcaneWorkbenchScreen extends AbstractContainerScreen<ArcaneWorkben
         }
 
         public int getTotalHeight(ItemStack stack) {
-            if (!this.isVisible(stack)) return 0;
+            if (!this.isVisible(stack)) {
+                return 0;
+            }
             int height = this.getHeight(stack);
             for (AbstractTooltipElement child : children) {
                 height += child.getTotalHeight(stack);
@@ -462,7 +453,9 @@ public class ArcaneWorkbenchScreen extends AbstractContainerScreen<ArcaneWorkben
         }
 
         public int drawForegroundLayer(GuiGraphicsExtractor guiGraphicsExtractor, int x, int y, ItemStack stack, float partialTicks, int mouseX, int mouseY) {
-            if (!this.isVisible(stack)) return y;
+            if (!this.isVisible(stack)) {
+                return y;
+            }
             this.drawForeground(guiGraphicsExtractor, x, y, stack, partialTicks, mouseX, mouseY);
             y += this.getHeight(stack);
             for (AbstractTooltipElement child : children) {
@@ -718,7 +711,7 @@ public class ArcaneWorkbenchScreen extends AbstractContainerScreen<ArcaneWorkben
             AbstractSpell spell = this.getSpell(stack);
             Identifier texture = ClientHelper.shouldDisplayDiscovered(spell, stack) ? spell.getElement().getIcon() : ElementEnum.MAGIC.getIcon();
             guiGraphicsExtractor.blit(
-                    RenderPipelines.GUI_TEXTURED, texture,
+                    GuiPipeline.TEXTURED, texture,
                     x, y,
                     0, 0,
                     8, 8,

@@ -17,7 +17,7 @@ public class ItemListSlot extends ResourceHandlerSlot {
             int x, int y,
             int stackLimit, Predicate<Item> validator
     ) {
-        super(itemStacksResourceHandler, itemStacksResourceHandler::set, slotIndex, x, y);
+        super(itemStacksResourceHandler, itemStacksResourceHandler::set, slotIndex, x, y, Section.INVENTORY);
         this.validator = validator;
         this.stackLimit = stackLimit;
     }

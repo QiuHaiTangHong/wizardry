@@ -36,12 +36,12 @@ public class BookshelfMenu extends AbstractContainerMenu {
         }
 
         for (int x = 0; x < 9; x++) {
-            this.addSlot(new Slot(playerInventory, x, 8 + x * 18, 124));
+            this.addSlot(new Slot(playerInventory, x, 8 + x * 18, 124, Slot.Section.INVENTORY));
         }
 
         for (int y = 0; y < 3; y++) {
             for (int x = 0; x < 9; x++) {
-                this.addSlot(new Slot(playerInventory, 9 + x + y * 9, 8 + x * 18, 66 + y * 18));
+                this.addSlot(new Slot(playerInventory, 9 + x + y * 9, 8 + x * 18, 66 + y * 18, Slot.Section.HOTBAR));
             }
         }
     }

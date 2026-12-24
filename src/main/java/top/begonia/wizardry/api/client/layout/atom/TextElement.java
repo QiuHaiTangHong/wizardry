@@ -20,8 +20,6 @@ import top.begonia.wizardry.api.client.layout.util.Context;
  *
  * @author 秋海棠红
  * @version 1.0.0
- * @email mailto:2981263417@qq.com
- * @date 2026.05.03
  * @since 1.0.0
  */
 public class TextElement extends AbstractAtomElement {
@@ -46,7 +44,7 @@ public class TextElement extends AbstractAtomElement {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphicsExtractor, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphicsExtractor) {
         guiGraphicsExtractor.text(this.getFont(), this.line, this.getXOffset(), this.getYOffset(), color, false);
     }
 

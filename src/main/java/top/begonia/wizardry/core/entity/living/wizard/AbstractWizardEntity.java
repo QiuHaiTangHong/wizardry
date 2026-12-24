@@ -27,8 +27,8 @@ import top.begonia.wizardry.Wizardry;
 import top.begonia.wizardry.api.client.WizardryClientApi;
 import top.begonia.wizardry.api.core.constants.ElementEnum;
 import top.begonia.wizardry.api.core.constants.TierEnum;
-import top.begonia.wizardry.api.core.entity.atom.ISpellCaster;
 import top.begonia.wizardry.api.core.entity.ai.goal.RestrictOpenDoor;
+import top.begonia.wizardry.api.core.entity.atom.ISpellCaster;
 import top.begonia.wizardry.core.item.SpellBookItem;
 import top.begonia.wizardry.core.registry.*;
 import top.begonia.wizardry.core.spell.AbstractSpell;
@@ -82,6 +82,7 @@ public abstract class AbstractWizardEntity extends PathfinderMob implements ISpe
         this.goalSelector.addGoal(7, new RandomStrollGoal(this, 0.6D));
     }
 
+    @Override
     protected void defineSynchedData(SynchedEntityData.@NonNull Builder entityData) {
         super.defineSynchedData(entityData);
         entityData.define(HEAL_COOLDOWN, -1)
@@ -148,7 +149,7 @@ public abstract class AbstractWizardEntity extends PathfinderMob implements ISpe
         spellsInput.forEach(spell -> this.spells.add(spell.value()));
     }
 
-    @SuppressWarnings("deprecation")
+    @Override
     public @Nullable SpawnGroupData finalizeSpawn(
             @NonNull ServerLevelAccessor level,
             @NonNull DifficultyInstance difficulty,
@@ -197,6 +198,7 @@ public abstract class AbstractWizardEntity extends PathfinderMob implements ISpe
     }
 
     // 替代 processInteract
+    @Override
     protected @NonNull InteractionResult mobInteract(@NonNull Player player, @NonNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (player.isCreative()

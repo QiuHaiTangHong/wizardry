@@ -1,19 +1,19 @@
 package top.begonia.wizardry.client.gui;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import org.jspecify.annotations.NonNull;
-import top.begonia.wizardry.client.gui.widget.InvisibleButton;
-import top.begonia.wizardry.client.gui.widget.TurnPageButton;
 import top.begonia.wizardry.api.client.layout.container.handbook.HandbookElement;
 import top.begonia.wizardry.api.client.layout.util.Context;
+import top.begonia.wizardry.client.gui.widget.InvisibleButton;
+import top.begonia.wizardry.client.gui.widget.TurnPageButton;
 import top.begonia.wizardry.core.registry.WizardrySounds;
 
 public class HandbookScreen extends Screen {
@@ -92,20 +92,20 @@ public class HandbookScreen extends Screen {
         ) {
             @Override
             public void playDownSound(@NonNull SoundManager soundManager) {
-                soundManager.play(SimpleSoundInstance.forUI(WizardrySounds.MISC_PAGE_TURN.get(), 1.0F));
+                soundManager.play(SimpleSoundInstance.forUI(WizardrySounds.MISC_PAGE_TURN, 1.0F, 1.0F));
             }
         });
-        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(WizardrySounds.MISC_BOOK_OPEN.get(), 1.0F));
+        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(WizardrySounds.MISC_BOOK_OPEN, 1.0F, 1.0F));
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphicsExtractor, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphicsExtractor) {
         int left = (this.width - Context.GUI_WIDTH) / 2;
         int top = (this.height - Context.GUI_HEIGHT) / 2;
 
         //绘制背景
         guiGraphicsExtractor.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 Context.TEXTURE,
                 left, top,
                 0, 0,
@@ -119,31 +119,31 @@ public class HandbookScreen extends Screen {
         //特殊的背景
         if (currentPage == 1) {
             guiGraphicsExtractor.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     Context.TEXTURE,
                     left, top,
                     368.0F, 0.0F,
                     Context.GUI_WIDTH / 2, Context.GUI_HEIGHT,
                     Context.TEXTURE_WIDTH, Context.TEXTURE_HEIGHT
             );
-            previous.visible = false;
-            previousSection.visible = false;
-            menu.visible = false;
+            previous.setVisible(false);
+            previousSection.setVisible(false);
+            menu.setVisible(false);
         } else if (isEnd) {
             guiGraphicsExtractor.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     Context.TEXTURE,
                     left + 144, top,
                     368.0F, 0.0F,
                     Context.GUI_WIDTH / 2, Context.GUI_HEIGHT,
                     Context.TEXTURE_WIDTH, Context.TEXTURE_HEIGHT
             );
-            next.visible = false;
-            nextSection.visible = false;
+            next.setVisible(false);
+            nextSection.setVisible(false);
         } else {
-            previous.visible = true;
-            previousSection.visible = true;
-            menu.visible = true;
+            previous.setVisible(true);
+            previousSection.setVisible(true);
+            menu.setVisible(true);
         }
 
         int color = ARGB.color(255, 0, 0, 0);
@@ -175,9 +175,10 @@ public class HandbookScreen extends Screen {
         }
 
         //绘制书签
-        bookmark.visible = false;
+        bookmark.setVisible(false);
+        ;
         guiGraphicsExtractor.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 Context.TEXTURE,
                 left + 138, top,
                 299, 0,
@@ -189,7 +190,7 @@ public class HandbookScreen extends Screen {
         this.handbookElement.setYOffset(top);
 
         //绘制按钮
-        super.extractRenderState(guiGraphicsExtractor, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphicsExtractor);
     }
 
     public static int doubleToSinglePage(int doublePageIndex, boolean rightHandPage) {

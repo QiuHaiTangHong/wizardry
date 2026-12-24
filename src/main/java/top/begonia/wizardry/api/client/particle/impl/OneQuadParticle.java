@@ -2,6 +2,7 @@ package top.begonia.wizardry.api.client.particle.impl;
 
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.util.RandomSource;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -11,7 +12,7 @@ import top.begonia.wizardry.api.client.particle.extension.Layer;
 import top.begonia.wizardry.api.client.particle.extension.MutableDoubleSpriteSet;
 import top.begonia.wizardry.api.client.particle.extension.TextureParticle;
 import top.begonia.wizardry.api.client.particle.extension.extract.ExtractFlow;
-import top.begonia.wizardry.api.client.particle.options.impl.QuadParticleOptions;
+import top.begonia.wizardry.api.client.particle.options.QuadParticleOptions;
 
 public class OneQuadParticle extends CompositeParticle<QuadParticleOptions> implements TextureParticle {
     /**
@@ -28,11 +29,13 @@ public class OneQuadParticle extends CompositeParticle<QuadParticleOptions> impl
     protected int textureRowIndex = 0;
 
     public OneQuadParticle(
-            ClientLevel level,
             @NonNull QuadParticleOptions options,
-            double x, double y, double z
+            ClientLevel level,
+            double x, double y, double z,
+            double xa, double ya, double za,
+            RandomSource randomSource
     ) {
-        super(level, options, x, y, z);
+        super(options, level, x, y, z, xa, ya, za, randomSource);
         this.spriteSet = options.getSpriteSet();
         this.setSpriteFromAge();
     }

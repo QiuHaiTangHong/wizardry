@@ -5,7 +5,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.api.client.particle.CompositeParticle;
-import top.begonia.wizardry.api.client.particle.manager.WizardryParticleManager;
 
 /**
  * 粒子配置访问器接口。

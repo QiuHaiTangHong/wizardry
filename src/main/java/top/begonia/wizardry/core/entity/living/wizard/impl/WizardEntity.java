@@ -155,6 +155,7 @@ public class WizardEntity extends AbstractWizardEntity implements Merchant {
         blocksInput.forEach(blockPos -> this.towerBlocks.add(blockPos));
     }
 
+    @Override
     public @Nullable SpawnGroupData finalizeSpawn(
             @NonNull ServerLevelAccessor level,
             @NonNull DifficultyInstance difficulty,
@@ -167,6 +168,7 @@ public class WizardEntity extends AbstractWizardEntity implements Merchant {
     }
 
     // 替代 processInteract
+    @Override
     protected @NonNull InteractionResult mobInteract(@NonNull Player player, @NonNull InteractionHand hand) {
         super.mobInteract(player, hand);
         // Won't trade with a player that has attacked them.
@@ -240,6 +242,7 @@ public class WizardEntity extends AbstractWizardEntity implements Merchant {
         super.customServerAiStep(level);
     }
 
+    @Override
     public boolean stillValid(@NonNull Player player) {
         return this.getTradingPlayer() != null && this.isAlive() && player.isWithinEntityInteractionRange(this, LOOK_DISTANCE);
     }

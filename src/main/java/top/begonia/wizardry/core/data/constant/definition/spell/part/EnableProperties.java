@@ -14,7 +14,7 @@ public record EnableProperties(
     public static final Codec<EnableProperties> CODEC = Codec.unboundedMap(EnabledEnum.CODEC, Codec.BOOL)
             .xmap(EnableProperties::new, EnableProperties::enableProperties);
     public static final StreamCodec<FriendlyByteBuf, EnableProperties> STREAM_CODEC =
-            ByteBufCodecs.fromCodec(CODEC).cast();
+            ByteBufCodecs.fromCodecTrusted(CODEC).cast();
     public static final EnableProperties DEFAULT = new EnableProperties(Collections.emptyMap());
 
     public boolean isEnabled(EnabledEnum context) {
