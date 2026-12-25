@@ -127,7 +127,7 @@ public class ImbuementAltarBlockEntity extends BlockEntity {
                                 0.1,
                                 false
                         ).ifPresent(p -> p.speed(centre.subtract(vec).scale(0.02))
-                                .scaleValue(0.02f)
+                                .setScale(0.02f)
                                 .color(colours[1])
                                 .endColor(colours[2])
                                 .time(50)

@@ -51,7 +51,7 @@ public class PoisonBombEntity extends BombEntity {
                 level,
                 WizardryParticles.FLASH.get(),
                 hitPos.x, hitPos.y, hitPos.z
-        ).ifPresent(p -> p.scaleValue(5 * blastMultiplier)
+        ).ifPresent(p -> p.setScale(5 * blastMultiplier)
                 .color(0.2f + this.random.nextFloat() * 0.3f, 0.6f, 0.0f)
                 .spawn()
         );
@@ -65,7 +65,7 @@ public class PoisonBombEntity extends BombEntity {
                     2 * blastMultiplier,
                     false
             ).ifPresent(p -> p.time(35)
-                    .scaleValue(2.0f)
+                    .setScale(2.0f)
                     .color(0.2f + this.random.nextFloat() * 0.3f, 0.6f, 0.0f)
                     .spawn()
             );

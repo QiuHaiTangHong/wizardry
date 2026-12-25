@@ -80,12 +80,13 @@ public class BlizzardEntity extends ScaledConstructEntity {
                 // All entities are slowed, even the caster (except those immune to frost effects)
                 if (!this.level().isClientSide()
                         && !EntityUtils.isEntityImmune(WizardryDamageTypes.FROST.apply(this.registryAccess()), target)
-                )
+                ) {
                     target.addEffect(new MobEffectInstance(
                             WizardryMobEffects.FROST,
                             20,
                             0
                     ));
+                }
             }
 
         } else {
@@ -98,7 +99,7 @@ public class BlizzardEntity extends ScaledConstructEntity {
                         this.getX(), this.getY() + this.getRandom().nextDouble() * this.getBbHeight(), this.getZ()
                 ).ifPresent(p -> p.speed(0, 0, 0)
                         .time(100)
-                        .scaleValue(2)
+                        .setScale(2)
                         .spin(this.getRandom().nextDouble() * (radius - 0.5) + 0.5, speed)
                         .shaded(true)
                         .spawn()

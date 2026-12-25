@@ -1,7 +1,9 @@
 package top.begonia.wizardry.api.client.particle.impl;
 
+import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.RandomSource;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
@@ -11,8 +13,8 @@ import top.begonia.wizardry.api.client.particle.CompositeParticle;
 import top.begonia.wizardry.api.client.particle.extension.Layer;
 import top.begonia.wizardry.api.client.particle.extension.MutableDoubleSpriteSet;
 import top.begonia.wizardry.api.client.particle.extension.TextureParticle;
-import top.begonia.wizardry.api.client.particle.extension.extract.ExtractFlow;
 import top.begonia.wizardry.api.client.particle.options.QuadParticleOptions;
+import top.begonia.wizardry.api.client.particle.renderer.CompositeParticleRenderState;
 
 public class OneQuadParticle extends CompositeParticle<QuadParticleOptions> implements TextureParticle {
     /**
@@ -41,45 +43,53 @@ public class OneQuadParticle extends CompositeParticle<QuadParticleOptions> impl
     }
 
     @Override
-    protected void extractSurface(@NonNull ExtractFlow extractFlow) {
-        Quaternionf rotation = extractFlow.getRotate();
-        Layer layer = extractFlow.getLayer();
+    protected void extractSurface(@NonNull CompositeParticleRenderState state, @NonNull Camera camera, float partialTick, @NonNull RenderData renderData) {
+        Layer layer = this.getLayer();
         Vector3f scratch = new Vector3f();
-        float scale = extractFlow.getScale();
-        float lerpX = (float) extractFlow.getX();
-        float lerpY = (float) extractFlow.getY();
-        float lerpZ = (float) extractFlow.getZ();
-        float u0 = extractFlow.getU0();
-        float u1 = extractFlow.getU1();
-        float v0 = extractFlow.getV0();
-        float v1 = extractFlow.getV1();
+        Quaternionf rotation = renderData.rotation();
+        float scale = this.scale;
 
-        scratch.set(1.0F, -1.0F, 0.0F).rotate(rotation).mul(scale).add(lerpX, lerpY, lerpZ);
+        float renderRed = (float) renderData.renderRed();
+        float renderGreen = (float) renderData.renderGreen();
+        float renderBlue = (float) renderData.renderBlue();
+        int renderColor = ARGB.colorFromFloat(this.alpha, renderRed, renderGreen, renderBlue);
+
+        float renderX = (float) renderData.renderX();
+        float renderY = (float) renderData.renderY();
+        float renderZ = (float) renderData.renderZ();
+
+        float u0 = this.getU0();
+        float u1 = this.getU1();
+        float v0 = this.getV0();
+        float v1 = this.getV1();
+
+        scratch.set(1.0F, -1.0F, 0.0F).rotate(rotation).mul(scale).add(renderX, renderY, renderZ);
         float x0 = scratch.x();
         float y0 = scratch.y();
         float z0 = scratch.z();
 
-        scratch.set(1.0F, 1.0F, 0.0F).rotate(rotation).mul(scale).add(lerpX, lerpY, lerpZ);
+        scratch.set(1.0F, 1.0F, 0.0F).rotate(rotation).mul(scale).add(renderX, renderY, renderZ);
         float x1 = scratch.x();
         float y1 = scratch.y();
         float z1 = scratch.z();
 
-        scratch.set(-1.0F, 1.0F, 0.0F).rotate(rotation).mul(scale).add(lerpX, lerpY, lerpZ);
+        scratch.set(-1.0F, 1.0F, 0.0F).rotate(rotation).mul(scale).add(renderX, renderY, renderZ);
         float x2 = scratch.x();
         float y2 = scratch.y();
         float z2 = scratch.z();
 
-        scratch.set(-1.0F, -1.0F, 0.0F).rotate(rotation).mul(scale).add(lerpX, lerpY, lerpZ);
+        scratch.set(-1.0F, -1.0F, 0.0F).rotate(rotation).mul(scale).add(renderX, renderY, renderZ);
         float x3 = scratch.x();
         float y3 = scratch.y();
         float z3 = scratch.z();
 
-        extractFlow.getState().addQuad(layer,
+        state.addQuad(
+                layer,
                 x0, y0, z0, u1, v1,
                 x1, y1, z1, u1, v0,
                 x2, y2, z2, u0, v0,
                 x3, y3, z3, u0, v1,
-                extractFlow.getHEXColor(), extractFlow.getLightCoords()
+                renderColor, this.getLightCoords(partialTick)
         );
     }
 

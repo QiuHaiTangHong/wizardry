@@ -89,7 +89,7 @@ public class StormcloudEntity extends ScaledConstructEntity {
                             clientLevel,
                             WizardryParticles.LIGHTNING.get(),
                             target.getX(), getY() + this.getBbHeight() / 2, target.getZ()
-                    ).ifPresent(p -> p.targetEntity(target).scaleValue(2.0F).spawn());
+                    ).ifPresent(p -> p.targetEntity(target).setScale(2.0F).spawn());
                     WizardryClientApi.getInstance().spawnShockParticles(
                             clientLevel,
                             target.getX(),

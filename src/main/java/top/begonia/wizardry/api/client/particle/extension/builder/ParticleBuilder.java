@@ -10,21 +10,12 @@ import top.begonia.wizardry.api.client.particle.CompositeParticle;
  * 粒子配置访问器接口。
  * <p>
  * 提供链式调用 API，用于在粒子添加到世界前配置其属性（如颜色、速度、生命周期等）。
- * 实现此接口的类通常由 {@link WizardryParticleManager} 创建并返回。
  * </p>
  *
  * @see CompositeParticle
  */
 @SuppressWarnings("UnusedReturnValue")
 public interface ParticleBuilder {
-    /**
-     * 设置粒子的缩放比例。
-     *
-     * @param scale 缩放因子
-     * @return 当前访问器实例
-     */
-    @NonNull ParticleBuilder scaleValue(float scale);
-
     /**
      * 设置粒子的生命周期（tick 数）。
      *
@@ -43,6 +34,8 @@ public interface ParticleBuilder {
      */
     ParticleBuilder speed(double xd, double yd, double zd);
 
+    ParticleBuilder setScale(float scale);
+
     /**
      * 设置粒子的初始速度向量。
      *
@@ -59,7 +52,6 @@ public interface ParticleBuilder {
      * 该默认实现会将提供的颜色同时应用于以下三个方法：
      * <ul>
      *     <li>{@link #startColor(float, float, float)}</li>
-     *     <li>{@link #currentColor(float, float, float)}</li>
      *     <li>{@link #endColor(float, float, float)}</li>
      * </ul>
      * </p>
@@ -72,7 +64,6 @@ public interface ParticleBuilder {
         float g = ((hex & 0xFF00) >> 8) / 255.0F;
         float b = ((hex & 0xFF)) / 255.0F;
         this.startColor(r, g, b);
-        this.currentColor(r, g, b);
         this.endColor(r, g, b);
         return this;
     }
@@ -83,7 +74,6 @@ public interface ParticleBuilder {
      * 该默认实现会将提供的颜色同时应用于以下三个方法：
      * <ul>
      *     <li>{@link #startColor(float, float, float)}</li>
-     *     <li>{@link #currentColor(float, float, float)}</li>
      *     <li>{@link #endColor(float, float, float)}</li>
      * </ul>
      * </p>
@@ -95,7 +85,6 @@ public interface ParticleBuilder {
      */
     default ParticleBuilder color(float red, float green, float blue) {
         this.startColor(red, green, blue);
-        this.currentColor(red, green, blue);
         this.endColor(red, green, blue);
         return this;
     }
@@ -109,19 +98,6 @@ public interface ParticleBuilder {
      * @return 当前访问器实例
      */
     ParticleBuilder startColor(float red, float green, float blue);
-
-    /**
-     * 设置粒子的当前颜色。
-     * <p>
-     * 注意：许多粒子类型会在 tick() 中自动插值计算当前颜色，直接设置可能仅作为初始值或覆盖值。
-     * </p>
-     *
-     * @param red   红色分量 (0.0-1.0)
-     * @param green 绿色分量 (0.0-1.0)
-     * @param blue  蓝色分量 (0.0-1.0)
-     * @return 当前访问器实例
-     */
-    ParticleBuilder currentColor(float red, float green, float blue);
 
     /**
      * 设置粒子的结束颜色。

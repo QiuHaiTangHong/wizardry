@@ -47,7 +47,7 @@ public class SmokeBombEntity extends BombEntity {
                 level,
                 WizardryParticles.FLASH.get(),
                 hitPos.x, hitPos.y, hitPos.z
-        ).ifPresent(p -> p.scaleValue(5 * blastMultiplier)
+        ).ifPresent(p -> p.setScale(5 * blastMultiplier)
                 .color(0.0f, 0.0f, 0.0f)
                 .spawn()
         );
@@ -64,7 +64,7 @@ public class SmokeBombEntity extends BombEntity {
                     false
             ).ifPresent(p -> {
                         float brightness = this.random.nextFloat() * 0.1f + 0.1f;
-                        p.scaleValue(5 * blastMultiplier)
+                        p.setScale(5 * blastMultiplier)
                                 .color(brightness, brightness, brightness)
                                 .time(80 + this.random.nextInt(12))
                                 .shaded(true)

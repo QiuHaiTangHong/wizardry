@@ -14,7 +14,10 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -149,7 +152,7 @@ public class ReceptacleBlock extends BaseEntityBlock {
                             WizardryParticles.FLASH.get(),
                             centre.x, centre.y, centre.z
                     ).ifPresent(p -> p
-                            .scaleValue(0.35f)
+                            .setScale(0.35f)
                             .time(48)
                             .color(colours[0])
                             .spawn()

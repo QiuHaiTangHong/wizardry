@@ -18,7 +18,6 @@ public class DustParticle extends OneQuadParticle {
         this.setSize(0.01F, 0.01F);
         this.quadSize *= (this.random.nextFloat() + 0.2F) * 0.1F;
         this.lifetime = (int) (16.0D / (Math.random() * 0.8D + 0.2D));
-        this.currentColor(1.0f, 1.0f, 1.0f);
         this.startColor(1.0f, 1.0f, 1.0f);
         this.endColor(1.0f, 1.0f, 1.0f);
     }

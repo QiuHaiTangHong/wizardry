@@ -52,7 +52,7 @@ public class CelestialSmiteRaySpell extends AbstractRaySpell {
                     WizardryParticles.BEAM.get(),
                     hit.x, level.getHeight(), hit.z
             ).ifPresent(p -> p.targetPosition(hit.x, hit.y, hit.z)
-                    .scaleValue(8)
+                    .setScale(8)
                     .color(0xffbf00)
                     .time(10)
                     .spawn()
@@ -62,7 +62,7 @@ public class CelestialSmiteRaySpell extends AbstractRaySpell {
                     clientLevel,
                     WizardryParticles.SPHERE.get(),
                     hit.x, hit.y, hit.z
-            ).ifPresent(p -> p.scaleValue(4)
+            ).ifPresent(p -> p.setScale(4)
                     .color(0xfff098)
                     .spawn()
             );
@@ -73,7 +73,7 @@ public class CelestialSmiteRaySpell extends AbstractRaySpell {
                         WizardryParticles.SCORCH.get(),
                         vec.x, vec.y, vec.z
                 ).ifPresent(p -> p.facing(side)
-                        .scaleValue(3)
+                        .setScale(3)
                         .spawn()
                 );
             }

@@ -22,10 +22,10 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.api.client.WizardryClientApi;
-import top.begonia.wizardry.core.block.ReceptacleBlock;
 import top.begonia.wizardry.api.core.constants.ElementEnum;
-import top.begonia.wizardry.api.core.entity.atom.IAttachedEntity;
 import top.begonia.wizardry.api.core.entity.ai.control.VexMoveControl;
+import top.begonia.wizardry.api.core.entity.atom.IAttachedEntity;
+import top.begonia.wizardry.core.block.ReceptacleBlock;
 import top.begonia.wizardry.core.entity.living.vex.AbstractVexFlavorEntity;
 import top.begonia.wizardry.core.registry.WizardryParticles;
 import top.begonia.wizardry.core.registry.WizardrySounds;
@@ -78,7 +78,7 @@ public class RemnantEntity extends AbstractVexFlavorEntity implements IAttachedE
                         clientLevel,
                         WizardryParticles.FLASH.get(),
                         0, this.getBbHeight() / 2, 0
-                ).ifPresent(p -> p.scaleValue(this.getBbWidth())
+                ).ifPresent(p -> p.setScale(this.getBbWidth())
                         .linkEntity(this)
                         .time(48)
                         .color(colours[0])

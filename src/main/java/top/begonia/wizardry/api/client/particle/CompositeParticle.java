@@ -14,13 +14,11 @@ import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
-import org.joml.Vector3f;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.api.client.particle.extension.FacingCameraMode;
 import top.begonia.wizardry.api.client.particle.extension.Layer;
 import top.begonia.wizardry.api.client.particle.extension.TextureParticle;
 import top.begonia.wizardry.api.client.particle.extension.builder.ParticleBuilder;
-import top.begonia.wizardry.api.client.particle.extension.extract.*;
 import top.begonia.wizardry.api.client.particle.renderer.CompositeParticleRenderState;
 import top.begonia.wizardry.api.core.entity.atom.ICustomHitbox;
 
@@ -32,8 +30,10 @@ public abstract class CompositeParticle<T extends ParticleOptions> extends Parti
     private static final double SPREAD_FACTOR = 0.2;
     private static final double IMPACT_FRICTION = 0.2;
     protected ParticleOptions options;
-    protected RandomSource randomSource;
-    protected ExtractFlow extractFlow = new ExtractFlow();
+    protected float alpha = 1.0F;
+    protected float startRed = 1.0F, startGreen = 1.0F, startBlue = 1.0F;
+    protected float endRed = 1.0F, endGreen = 1.0F, endBlue = 1.0F;
+    protected float scale;
     /**
      * 是否启用阴影
      */
@@ -77,9 +77,9 @@ public abstract class CompositeParticle<T extends ParticleOptions> extends Parti
         this.xd = 0;
         this.yd = 0;
         this.zd = 0;
+        this.options = options;
         this.friction = 0.9800000190734863F;
         this.quadSize = 0.1F * (this.random.nextFloat() * 0.5F + 0.5F) * 2.0F;
-        this.randomSource = randomSource;
     }
 
     public double x() {
@@ -94,10 +94,14 @@ public abstract class CompositeParticle<T extends ParticleOptions> extends Parti
         return this.z;
     }
 
+    public void setSeed(long seed) {
+        this.random.setSeed(seed);
+    }
+
     @Override
-    public @NonNull ParticleBuilder scaleValue(float scale) {
-        this.quadSize *= scale;
-        this.setSize(0.2F * scale, 0.2F * scale);
+    public ParticleBuilder setScale(float scale) {
+        this.scale = scale;
+        super.scale(scale);
         return this;
     }
 
@@ -117,25 +121,23 @@ public abstract class CompositeParticle<T extends ParticleOptions> extends Parti
 
     @Override
     public ParticleBuilder startColor(float red, float green, float blue) {
-        this.extractFlow.setStartColor(red, green, blue);
-        return this;
-    }
-
-    @Override
-    public ParticleBuilder currentColor(float red, float green, float blue) {
-        this.extractFlow.setColor(red, green, blue);
+        this.startRed = red;
+        this.startGreen = green;
+        this.startBlue = blue;
         return this;
     }
 
     @Override
     public ParticleBuilder endColor(float red, float green, float blue) {
-        this.extractFlow.setEndColor(red, green, blue);
+        this.endRed = red;
+        this.endGreen = green;
+        this.endBlue = blue;
         return this;
     }
 
     @Override
     public ParticleBuilder alpha(float alpha) {
-        this.extractFlow.setAlpha(alpha);
+        this.alpha = alpha;
         return this;
     }
 
@@ -216,8 +218,6 @@ public abstract class CompositeParticle<T extends ParticleOptions> extends Parti
         this.xo = this.x;
         this.yo = this.y;
         this.zo = this.z;
-        // 因为 tick 和 extract 没有先后关系，所以需要在这里收集oldPos, 保证位置插值的正确。
-        this.extractFlow.setOldPosition(this.xo, this.yo, this.zo);
 
         if (this.age++ >= this.lifetime) {
             this.remove();
@@ -340,91 +340,86 @@ public abstract class CompositeParticle<T extends ParticleOptions> extends Parti
     }
 
     /**
-     * 渲染提交的入口，实际上现在的实现并不是性能最好的，但是为了可读性，采用现在的设计。
-     * 如果你不想使用 extractFlow 可以直接在这里完成所有的数据抽取和计算，
-     * 但是，除非你在有把握实现正确的效果，不然请继续使用现有设计。
+     * 渲染提交的入口
      *
      * @param state       渲染状态
      * @param camera      摄像机
      * @param partialTick 帧间时差
      */
     public void extract(CompositeParticleRenderState state, @NonNull Camera camera, float partialTick) {
-        this.extractFlow.beginExtraction(
-                state,
-                this.getLayer(),
-                camera,
-                this.getLinkEntity(),
-                this.x, this.y, this.z,
-                this.getQuadSize(partialTick),
-                partialTick,
-                this.age,
-                this.lifetime,
-                this.getLightCoords(partialTick)
-        );
-        this.extractGlobalAdditionalData(extractFlow);
-        this.extractPosition(extractFlow);
-        this.extractRotation(extractFlow);
-        this.extractSize(extractFlow);
-        this.extractColor(extractFlow);
-        this.extractUv(extractFlow);
-        this.extractSurface(extractFlow);
-    }
+        // 计算粒子的渲染位置
+        Vec3 cameraPos = camera.position();
+        double oldX = this.xo;
+        double oldY = this.yo;
+        double oldZ = this.zo;
 
-    /**
-     * 在每一帧开始抽取时，向 extractFlow 注入不在标准流数据中的数据。
-     * 这个方法必须在其它extract*之前。
-     *
-     * @param extractFlow 拥有全部当前渲染数据的流
-     */
-    protected void extractGlobalAdditionalData(ExtractFlow extractFlow) {
-    }
+        double x = this.x;
+        double y = this.y;
+        double z = this.z;
 
-    protected void extractPosition(@NonNull IPositionFlowOperation positionOperation) {
-        Vec3 cameraPos = positionOperation.getCamera().position();
-        Vec3 oldPos = positionOperation.getVec3OldPos();
-        Vec3 pos = positionOperation.getVec3Position();
-        positionOperation.setPosition(pos.subtract(oldPos)
-                .scale(positionOperation.getPartialTick())
-                .add(oldPos)
-                .subtract(cameraPos)
-        );
-    }
+        double renderX = ((x - oldX) * partialTick + oldX) - cameraPos.x();
+        double renderY = ((y - oldY) * partialTick + oldY) - cameraPos.y();
+        double renderZ = ((z - oldZ) * partialTick + oldZ) - cameraPos.z();
 
-    protected void extractRotation(@NonNull IRotateFlowOperation rotateOperation) {
-        Quaternionf rotation = rotateOperation.getRotate();
-        this.getFacingCameraMode().setRotation(rotation, rotateOperation.getCamera(), rotateOperation.getPartialTick());
+        // 计算粒子旋转
+        Quaternionf rotation = new Quaternionf();
+        this.getFacingCameraMode().setRotation(rotation, camera, partialTick);
         if (this.roll != 0.0F) {
-            rotation.rotateZ(Mth.lerp(rotateOperation.getPartialTick(), this.oRoll, this.roll));
+            rotation.rotateZ(Mth.lerp(partialTick, this.oRoll, this.roll));
         }
-        rotateOperation.setRotate(rotation);
+
+        // 计算粒子颜色
+        float ageFraction = (float) this.age / this.lifetime;
+        float startRed = this.startRed;
+        float startGreen = this.startGreen;
+        float startBlue = this.startBlue;
+
+        float endRed = this.endRed;
+        float endGreen = this.endGreen;
+        float endBlue = this.endBlue;
+
+        float renderRed = (endRed - startRed) * ageFraction + startRed;
+        float renderGreen = (endGreen - startGreen) * ageFraction + startGreen;
+        float renderBlue = (endBlue - startBlue) * ageFraction + startBlue;
+
+        this.extractSurface(
+                state,
+                camera,
+                partialTick,
+                new RenderData(
+                        renderX,
+                        renderY,
+                        renderZ,
+                        renderRed,
+                        renderGreen,
+                        renderBlue,
+                        rotation
+                )
+        );
     }
 
-    protected void extractSize(ISizeFlowOperation sizeFlowOperation) {
-    }
+    protected abstract void extractSurface(
+            @NonNull CompositeParticleRenderState state,
+            @NonNull Camera camera,
+            float partialTick,
+            @NonNull RenderData renderData
+    );
 
-    protected void extractColor(@NonNull IColorFlowOperation colorFlowOperation) {
-        // 计算当前的颜色
-        float ageFraction = colorFlowOperation.getAge() / colorFlowOperation.getLifetime();
-        Vector3f startColor = colorFlowOperation.getStartColor();
-        Vector3f endColor = colorFlowOperation.getEndColor();
-        colorFlowOperation.setVecColor(endColor.sub(startColor).mul(ageFraction).add(startColor));
+    public record RenderData(
+            double renderX,
+            double renderY,
+            double renderZ,
+            double renderRed,
+            double renderGreen,
+            double renderBlue,
+            Quaternionf rotation
+    ) {
     }
-
-    public void extractUv(IUvFlowOperation uvOperation) {
-        if (this instanceof TextureParticle textureParticle) {
-            uvOperation.setU0(textureParticle.getU0())
-                    .setU1(textureParticle.getU1())
-                    .setV0(textureParticle.getV0())
-                    .setV1(textureParticle.getV1());
-        }
-    }
-
-    protected abstract void extractSurface(ExtractFlow extractFlow);
 
     protected Layer getLayer() {
         if (this instanceof TextureParticle textureParticle) {
             return Layer.bySprite(textureParticle.getCurrentAtlasSprite(textureParticle.getCurrentRawIndex()));
         }
-        return Layer.DEFAULT_QUAD;
+        return Layer.NO_TEX_QUAD;
     }
 }

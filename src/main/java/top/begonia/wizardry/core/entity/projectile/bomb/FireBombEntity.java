@@ -94,7 +94,7 @@ public class FireBombEntity extends BombEntity {
                 level,
                 WizardryParticles.FLASH.get(),
                 hitPos.x, hitPos.y, hitPos.z
-        ).ifPresent(p -> p.scaleValue(5 * blastMultiplier)
+        ).ifPresent(p -> p.setScale(5 * blastMultiplier)
                 .color(1.0f, 0.6f, 0.0f)
                 .spawn()
         );
@@ -107,7 +107,7 @@ public class FireBombEntity extends BombEntity {
                     2 * blastMultiplier,
                     false
             ).ifPresent(p -> p.time(10 + this.random.nextInt(4))
-                    .scaleValue(2 + this.random.nextFloat())
+                    .setScale(2 + this.random.nextFloat())
                     .spawn()
             );
 

@@ -1,7 +1,7 @@
 package top.begonia.wizardry.api.client.particle.renderer;
 
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
@@ -60,9 +60,9 @@ public class CompositeParticleRenderState implements ParticleGroupRenderState {
 
     public NoTexTriangleStripBuilder addNoTexTriangleStrip(
             @NonNull Layer layer,
-            Vec3 vertex0,
-            Vec3 vertex1,
-            Vec3 vertex2,
+            @NonNull Vec3 vertex0,
+            @NonNull Vec3 vertex1,
+            @NonNull Vec3 vertex2,
             int color,
             int lightCoords
     ) {

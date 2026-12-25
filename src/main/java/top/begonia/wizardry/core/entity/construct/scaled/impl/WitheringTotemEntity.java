@@ -241,7 +241,7 @@ public class WitheringTotemEntity extends ScaledConstructEntity {
                     (ClientLevel) this.level(),
                     WizardryParticles.SPHERE.get(),
                     pos.x, pos.y, pos.z
-            ).ifPresent(p -> p.scaleValue((float) radius)
+            ).ifPresent(p -> p.setScale((float) radius)
                     .color(0xbe1a53)
                     .endColor(0x210f4a)
                     .spawn()

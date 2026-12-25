@@ -4,6 +4,7 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.renderpearl.api.pipeline.*;
+import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.oit.OitStage;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -34,21 +35,6 @@ public record Layer(
         PrimitiveTopology primitiveTopology,
         VertexFormat vertexFormat
 ) {
-    /**
-     * 默认的半透明四边形渲染层, 使用位置颜色顶点格式, 不包含纹理图集
-     */
-    public static final Layer DEFAULT_QUAD = new Layer(
-            true,
-            Optional.empty(),
-            PrimitiveTopology.QUADS,
-            DefaultVertexFormat.PARTICLE
-    );
-    public static final Layer DEFAULT_TRIANGLE = new Layer(
-            true,
-            Optional.empty(),
-            PrimitiveTopology.TRIANGLE_STRIP,
-            DefaultVertexFormat.PARTICLE
-    );
     public static final Layer OPAQUE_QUAD = new Layer(
             false,
             Optional.of(TextureAtlas.LOCATION_PARTICLES),
@@ -79,27 +65,50 @@ public record Layer(
             PrimitiveTopology.TRIANGLE_STRIP,
             WizardryVertexFormat.NO_TEX_PARTICLE
     );
+    /**
+     * 默认的半透明四边形渲染层, 使用位置颜色顶点格式, 不包含纹理图集
+     */
+    public static final Layer NO_TEX_QUAD = new Layer(
+            true,
+            Optional.empty(),
+            PrimitiveTopology.QUADS,
+            WizardryVertexFormat.NO_TEX_PARTICLE
+    );
+    public static final Layer NO_TEX_TRIANGLE = new Layer(
+            true,
+            Optional.empty(),
+            PrimitiveTopology.TRIANGLE_STRIP,
+            WizardryVertexFormat.NO_TEX_PARTICLE
+    );
+
+    public static final Identifier TRANSLUCENT_ID = Identifier.fromNamespaceAndPath(Wizardry.MODID, "pipeline/translucent_particle");
+    public static final Identifier OPAQUE_ID = Identifier.fromNamespaceAndPath(Wizardry.MODID, "pipeline/opaque_particle");
+
 
     public @NonNull RenderPipeline getRenderPipeline(OitStage oitStage) {
+        RenderPipeline.Builder builder = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+                .withPrimitiveTopology(this.primitiveTopology)
+                .withVertexBinding(0, this.vertexFormat)
+                .withCull(false);
         if (this.translucent) {
-            return RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-                    .withLocation(Identifier.fromNamespaceAndPath(Wizardry.MODID, "pipeline/translucent_particle"))
-                    .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-                    .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
-                    .withPrimitiveTopology(this.primitiveTopology)
-                    .withVertexBinding(0, this.vertexFormat)
-                    .withCull(false)
-                    .build();
+            builder.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+                    .withLocation(TRANSLUCENT_ID)
+                    .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false));
         } else {
-            return RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-                    .withLocation(Identifier.fromNamespaceAndPath(Wizardry.MODID, "pipeline/opaque_particle"))
-                    .withColorTargetState(ColorTargetState.DEFAULT)
-                    .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true))
-                    .withPrimitiveTopology(this.primitiveTopology)
-                    .withVertexBinding(0, this.vertexFormat)
-                    .withCull(false)
-                    .build();
+            builder.withColorTargetState(ColorTargetState.DEFAULT)
+                    .withLocation(OPAQUE_ID)
+                    .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true));
         }
+        if (this.vertexFormat != WizardryVertexFormat.NO_TEX_PARTICLE) {
+            builder.withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER2)
+                    .withVertexShader("core/particle")
+                    .withFragmentShader("core/particle");
+        } else {
+            builder.withBindGroupLayout(BindGroupLayouts.SAMPLER2)
+                    .withVertexShader(Identifier.fromNamespaceAndPath(Wizardry.MODID, "core/no_tex_particle"))
+                    .withFragmentShader(Identifier.fromNamespaceAndPath(Wizardry.MODID, "core/no_tex_particle"));
+        }
+        return builder.build();
     }
 
     public static Layer bySprite(@NonNull TextureAtlasSprite sprite) {
