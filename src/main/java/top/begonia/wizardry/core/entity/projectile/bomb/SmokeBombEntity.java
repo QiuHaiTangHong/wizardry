@@ -43,7 +43,7 @@ public class SmokeBombEntity extends BombEntity {
     @Override
     protected void createParticles(ClientLevel level) {
         Vec3 hitPos = this.position();
-        WizardryClientApi.getInstance().getParticle(
+        WizardryClientApi.getParticle(
                 level,
                 WizardryParticles.FLASH.get(),
                 hitPos.x, hitPos.y, hitPos.z
@@ -55,7 +55,7 @@ public class SmokeBombEntity extends BombEntity {
         this.level().addParticle(ParticleTypes.EXPLOSION, hitPos.x(), hitPos.y(), hitPos.z(), 0, 0, 0);
 
         for (int i = 0; i < 60 * blastMultiplier; i++) {
-            WizardryClientApi.getInstance().getParticle(
+            WizardryClientApi.getParticle(
                     level,
                     this.random,
                     WizardryParticles.FLASH.get(),
@@ -72,7 +72,7 @@ public class SmokeBombEntity extends BombEntity {
                     }
             );
 
-            WizardryClientApi.getInstance().getParticle(
+            WizardryClientApi.getParticle(
                     level,
                     this.random,
                     WizardryParticles.DARK_MAGIC.get(),

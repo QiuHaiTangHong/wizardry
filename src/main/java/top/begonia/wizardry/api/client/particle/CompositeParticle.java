@@ -1,7 +1,6 @@
 package top.begonia.wizardry.api.client.particle;
 
 import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleRenderType;
@@ -78,7 +77,7 @@ public abstract class CompositeParticle<T extends ParticleOptions> extends Parti
         this.yd = 0;
         this.zd = 0;
         this.options = options;
-        this.friction = 0.9800000190734863F;
+        this.friction = 0.98F;
         this.quadSize = 0.1F * (this.random.nextFloat() * 0.5F + 0.5F) * 2.0F;
     }
 
@@ -210,7 +209,6 @@ public abstract class CompositeParticle<T extends ParticleOptions> extends Parti
 
     @Override
     public void spawn() {
-        Minecraft.getInstance().particleEngine.add(this);
     }
 
     @Override
@@ -263,10 +261,6 @@ public abstract class CompositeParticle<T extends ParticleOptions> extends Parti
             this.relativeX += this.relativeMotionX;
             this.relativeY += this.relativeMotionY;
             this.relativeZ += this.relativeMotionZ;
-        }
-
-        if (this instanceof TextureParticle textureParticle) {
-            textureParticle.setSpriteFromAge();
         }
 
         if (this.hasPhysics) {
@@ -330,11 +324,6 @@ public abstract class CompositeParticle<T extends ParticleOptions> extends Parti
         return null;
     }
 
-    @SuppressWarnings("unused")
-    public float getQuadSize(float partialTick) {
-        return this.quadSize;
-    }
-
     public FacingCameraMode getFacingCameraMode() {
         return FacingCameraMode.LOOK_AT_XYZ;
     }
@@ -347,78 +336,95 @@ public abstract class CompositeParticle<T extends ParticleOptions> extends Parti
      * @param partialTick 帧间时差
      */
     public void extract(CompositeParticleRenderState state, @NonNull Camera camera, float partialTick) {
+        Vec3 renderPosition = extractPosition(state, camera, partialTick);
+        Vec3 renderColor = extractColor(state, camera, partialTick);
+        Quaternionf renderRotation = extractRotation(state, camera, partialTick);
+        float alpha = extractAlpha(state, camera, partialTick);
+        float size = extractSize(state, camera, partialTick);
+        this.extractSurface(
+                state,
+                camera,
+                renderPosition,
+                renderColor,
+                renderRotation,
+                partialTick,
+                alpha,
+                size
+        );
+    }
+
+    protected Vec3 extractColor(
+            CompositeParticleRenderState state,
+            @NonNull Camera camera,
+            float partialTick
+    ) {
+        // 计算粒子颜色
+        float ageFraction = (float) this.age / this.lifetime;
+        float renderRed = (this.endRed - this.startRed) * ageFraction + this.startRed;
+        float renderGreen = (this.endGreen - this.startGreen) * ageFraction + this.startGreen;
+        float renderBlue = (this.endBlue - this.startBlue) * ageFraction + this.startBlue;
+
+        return new Vec3(renderRed, renderGreen, renderBlue);
+    }
+
+    protected float extractAlpha(
+            CompositeParticleRenderState state,
+            @NonNull Camera camera,
+            float partialTick
+    ) {
+        return this.alpha;
+    }
+
+    public float extractSize(
+            CompositeParticleRenderState state,
+            @NonNull Camera camera,
+            float partialTick
+    ) {
+        return this.scale * 0.1F;
+    }
+
+    protected Vec3 extractPosition(
+            CompositeParticleRenderState state,
+            @NonNull Camera camera,
+            float partialTick
+    ) {
         // 计算粒子的渲染位置
         Vec3 cameraPos = camera.position();
-        double oldX = this.xo;
-        double oldY = this.yo;
-        double oldZ = this.zo;
+        double renderX = ((this.x - this.xo) * partialTick + this.xo) - cameraPos.x();
+        double renderY = ((this.y - this.yo) * partialTick + this.yo) - cameraPos.y();
+        double renderZ = ((this.z - this.zo) * partialTick + this.zo) - cameraPos.z();
 
-        double x = this.x;
-        double y = this.y;
-        double z = this.z;
+        return new Vec3(renderX, renderY, renderZ);
+    }
 
-        double renderX = ((x - oldX) * partialTick + oldX) - cameraPos.x();
-        double renderY = ((y - oldY) * partialTick + oldY) - cameraPos.y();
-        double renderZ = ((z - oldZ) * partialTick + oldZ) - cameraPos.z();
-
+    protected Quaternionf extractRotation(
+            CompositeParticleRenderState state,
+            @NonNull Camera camera,
+            float partialTick
+    ) {
         // 计算粒子旋转
         Quaternionf rotation = new Quaternionf();
         this.getFacingCameraMode().setRotation(rotation, camera, partialTick);
         if (this.roll != 0.0F) {
             rotation.rotateZ(Mth.lerp(partialTick, this.oRoll, this.roll));
         }
-
-        // 计算粒子颜色
-        float ageFraction = (float) this.age / this.lifetime;
-        float startRed = this.startRed;
-        float startGreen = this.startGreen;
-        float startBlue = this.startBlue;
-
-        float endRed = this.endRed;
-        float endGreen = this.endGreen;
-        float endBlue = this.endBlue;
-
-        float renderRed = (endRed - startRed) * ageFraction + startRed;
-        float renderGreen = (endGreen - startGreen) * ageFraction + startGreen;
-        float renderBlue = (endBlue - startBlue) * ageFraction + startBlue;
-
-        this.extractSurface(
-                state,
-                camera,
-                partialTick,
-                new RenderData(
-                        renderX,
-                        renderY,
-                        renderZ,
-                        renderRed,
-                        renderGreen,
-                        renderBlue,
-                        rotation
-                )
-        );
+        return rotation;
     }
 
     protected abstract void extractSurface(
             @NonNull CompositeParticleRenderState state,
             @NonNull Camera camera,
+            @NonNull Vec3 renderPosition,
+            @NonNull Vec3 renderColor,
+            Quaternionf renderRotation,
             float partialTick,
-            @NonNull RenderData renderData
+            float alpha,
+            float size
     );
-
-    public record RenderData(
-            double renderX,
-            double renderY,
-            double renderZ,
-            double renderRed,
-            double renderGreen,
-            double renderBlue,
-            Quaternionf rotation
-    ) {
-    }
 
     protected Layer getLayer() {
         if (this instanceof TextureParticle textureParticle) {
-            return Layer.bySprite(textureParticle.getCurrentAtlasSprite(textureParticle.getCurrentRawIndex()));
+            return Layer.bySprite(textureParticle.getCurrentAtlasSprite());
         }
         return Layer.NO_TEX_QUAD;
     }

@@ -5,6 +5,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -22,10 +23,6 @@ public class OneQuadParticle extends CompositeParticle<QuadParticleOptions> impl
      */
     protected MutableDoubleSpriteSet spriteSet;
     /**
-     * 当前使用的精灵图片
-     */
-    protected TextureAtlasSprite currentSprite;
-    /**
      * 二维纹理组中当前的行索引
      */
     protected int textureRowIndex = 0;
@@ -39,49 +36,60 @@ public class OneQuadParticle extends CompositeParticle<QuadParticleOptions> impl
     ) {
         super(options, level, x, y, z, xa, ya, za, randomSource);
         this.spriteSet = options.getSpriteSet();
-        this.setSpriteFromAge();
     }
 
     @Override
-    protected void extractSurface(@NonNull CompositeParticleRenderState state, @NonNull Camera camera, float partialTick, @NonNull RenderData renderData) {
+    protected void extractSurface(
+            @NonNull CompositeParticleRenderState state,
+            @NonNull Camera camera,
+            @NonNull Vec3 renderPosition,
+            @NonNull Vec3 renderColor,
+            Quaternionf renderRotation,
+            float partialTick,
+            float alpha,
+            float size
+    ) {
         Layer layer = this.getLayer();
         Vector3f scratch = new Vector3f();
-        Quaternionf rotation = renderData.rotation();
-        float scale = this.scale;
-
-        float renderRed = (float) renderData.renderRed();
-        float renderGreen = (float) renderData.renderGreen();
-        float renderBlue = (float) renderData.renderBlue();
-        int renderColor = ARGB.colorFromFloat(this.alpha, renderRed, renderGreen, renderBlue);
-
-        float renderX = (float) renderData.renderX();
-        float renderY = (float) renderData.renderY();
-        float renderZ = (float) renderData.renderZ();
 
         float u0 = this.getU0();
         float u1 = this.getU1();
         float v0 = this.getV0();
         float v1 = this.getV1();
 
-        scratch.set(1.0F, -1.0F, 0.0F).rotate(rotation).mul(scale).add(renderX, renderY, renderZ);
+        float renderX = (float) renderPosition.x();
+        float renderY = (float) renderPosition.y();
+        float renderZ = (float) renderPosition.z();
+
+        scratch.set(size, -size, 0.0F)
+                .rotate(renderRotation)
+                .add(renderX, renderY, renderZ);
         float x0 = scratch.x();
         float y0 = scratch.y();
         float z0 = scratch.z();
 
-        scratch.set(1.0F, 1.0F, 0.0F).rotate(rotation).mul(scale).add(renderX, renderY, renderZ);
+        scratch.set(size, size, 0.0F)
+                .rotate(renderRotation)
+                .add(renderX, renderY, renderZ);
         float x1 = scratch.x();
         float y1 = scratch.y();
         float z1 = scratch.z();
 
-        scratch.set(-1.0F, 1.0F, 0.0F).rotate(rotation).mul(scale).add(renderX, renderY, renderZ);
+        scratch.set(-size, size, 0.0F)
+                .rotate(renderRotation)
+                .add(renderX, renderY, renderZ);
         float x2 = scratch.x();
         float y2 = scratch.y();
         float z2 = scratch.z();
 
-        scratch.set(-1.0F, -1.0F, 0.0F).rotate(rotation).mul(scale).add(renderX, renderY, renderZ);
+        scratch.set(-size, -size, 0.0F)
+                .rotate(renderRotation)
+                .add(renderX, renderY, renderZ);
         float x3 = scratch.x();
         float y3 = scratch.y();
         float z3 = scratch.z();
+
+        int finalColor = ARGB.colorFromFloat(alpha, (float) renderColor.x(), (float) renderColor.y(), (float) renderColor.z());
 
         state.addQuad(
                 layer,
@@ -89,13 +97,13 @@ public class OneQuadParticle extends CompositeParticle<QuadParticleOptions> impl
                 x1, y1, z1, u1, v0,
                 x2, y2, z2, u0, v0,
                 x3, y3, z3, u0, v1,
-                renderColor, this.getLightCoords(partialTick)
+                finalColor, this.getLightCoords(partialTick)
         );
     }
 
     @Override
-    public void setCurrentSprite(@NotNull TextureAtlasSprite sprite) {
-        this.currentSprite = sprite;
+    public void setCurrentRawIndex(int rawIndex) {
+        this.textureRowIndex = rawIndex;
     }
 
     @Override
@@ -104,32 +112,7 @@ public class OneQuadParticle extends CompositeParticle<QuadParticleOptions> impl
     }
 
     @Override
-    public @NotNull TextureAtlasSprite getCurrentAtlasSprite(int index) {
-        return this.spriteSet.getSprite(index, this.age, this.lifetime);
-    }
-
-    @Override
-    public void setSpriteFromAge() {
-        this.currentSprite = this.getCurrentAtlasSprite(this.getCurrentRawIndex());
-    }
-
-    @Override
-    public float getU0() {
-        return this.currentSprite.getU0();
-    }
-
-    @Override
-    public float getU1() {
-        return this.currentSprite.getU1();
-    }
-
-    @Override
-    public float getV0() {
-        return this.currentSprite.getV0();
-    }
-
-    @Override
-    public float getV1() {
-        return this.currentSprite.getV1();
+    public @NotNull TextureAtlasSprite getCurrentAtlasSprite() {
+        return this.spriteSet.getSprite(this.getCurrentRawIndex(), this.age, this.lifetime);
     }
 }

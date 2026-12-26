@@ -5,6 +5,8 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityReference;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.api.client.particle.CompositeParticle;
 import top.begonia.wizardry.api.client.particle.extension.builder.ParticleBuilder;
@@ -105,5 +107,14 @@ public abstract class CompositeTargetedParticle<T extends TargetParticleOptions>
 //    }
 
     @Override
-    protected abstract void extractSurface(@NonNull CompositeParticleRenderState state, @NonNull Camera camera, float partialTick, @NonNull RenderData renderData);
+    protected abstract void extractSurface(
+            @NonNull CompositeParticleRenderState state,
+            @NonNull Camera camera,
+            @NonNull Vec3 renderPosition,
+            @NonNull Vec3 renderColor,
+            Quaternionf renderRotation,
+            float partialTick,
+            float alpha,
+            float scale
+    );
 }

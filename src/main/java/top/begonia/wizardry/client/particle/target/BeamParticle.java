@@ -3,6 +3,8 @@ package top.begonia.wizardry.client.particle.target;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.api.client.particle.impl.CompositeTargetedParticle;
 import top.begonia.wizardry.api.client.particle.options.TargetParticleOptions;
@@ -28,8 +30,12 @@ public class BeamParticle extends CompositeTargetedParticle<TargetParticleOption
     protected void extractSurface(
             @NonNull CompositeParticleRenderState state,
             @NonNull Camera camera,
+            @NonNull Vec3 renderPosition,
+            @NonNull Vec3 renderColor,
+            Quaternionf renderRotation,
             float partialTick,
-            @NonNull RenderData renderData
+            float alpha,
+            float scale
     ) {
 //        float scale = this.scale;
 //        if (this.lifetime > 0) {

@@ -25,10 +25,6 @@ public class PoisonBombEntity extends BombEntity {
         super(type, owner, level, itemStack);
     }
 
-    public PoisonBombEntity(EntityType<? extends BombEntity> type, double x, double y, double z, Level level, ItemStack itemStack) {
-        super(type, x, y, z, level, itemStack);
-    }
-
     @Override
     public int getLifetime() {
         return -1;
@@ -47,7 +43,7 @@ public class PoisonBombEntity extends BombEntity {
     @Override
     protected void createParticles(ClientLevel level) {
         Vec3 hitPos = this.position();
-        WizardryClientApi.getInstance().getParticle(
+        WizardryClientApi.getParticle(
                 level,
                 WizardryParticles.FLASH.get(),
                 hitPos.x, hitPos.y, hitPos.z
@@ -57,7 +53,7 @@ public class PoisonBombEntity extends BombEntity {
         );
 
         for (int i = 0; i < 60 * blastMultiplier; i++) {
-            WizardryClientApi.getInstance().getParticle(
+            WizardryClientApi.getParticle(
                     level,
                     this.random,
                     WizardryParticles.SPARKLE.get(),
@@ -70,7 +66,7 @@ public class PoisonBombEntity extends BombEntity {
                     .spawn()
             );
 
-            WizardryClientApi.getInstance().getParticle(
+            WizardryClientApi.getParticle(
                     level,
                     this.random,
                     WizardryParticles.DARK_MAGIC.get(),

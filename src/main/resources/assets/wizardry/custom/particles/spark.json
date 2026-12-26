@@ -1,5 +1,6 @@
 {
   "parser": "wizardry:particle",
+  "rowCount": 4,
   "textures": [
     "wizardry:lightning_0_0",
     "wizardry:lightning_0_1",

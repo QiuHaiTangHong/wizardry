@@ -4,20 +4,26 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import org.jetbrains.annotations.NotNull;
 
 public interface TextureParticle {
-    void setCurrentSprite(@NotNull TextureAtlasSprite sprite);
+    void setCurrentRawIndex(int rawIndex);
 
     int getCurrentRawIndex();
 
     @NotNull
-    TextureAtlasSprite getCurrentAtlasSprite(int index);
+    TextureAtlasSprite getCurrentAtlasSprite();
 
-    void setSpriteFromAge();
+    default float getU0() {
+        return this.getCurrentAtlasSprite().getU0();
+    }
 
-    float getU0();
+    default float getU1() {
+        return this.getCurrentAtlasSprite().getU1();
+    }
 
-    float getU1();
+    default float getV0() {
+        return this.getCurrentAtlasSprite().getV0();
+    }
 
-    float getV0();
-
-    float getV1();
+    default float getV1() {
+        return this.getCurrentAtlasSprite().getV0();
+    }
 }

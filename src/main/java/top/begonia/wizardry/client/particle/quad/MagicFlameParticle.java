@@ -15,5 +15,11 @@ public class MagicFlameParticle extends OneQuadParticle {
             RandomSource randomSource
     ) {
         super(options, level, x, y, z, xa, ya, za, randomSource);
+        this.setCurrentRawIndex(this.spriteSet.getRandomVariantIndex(this.random));
+        this.color(1, 1, 1);
+        this.alpha = 1;
+        this.lifetime = 12 + this.random.nextInt(4);
+        this.shaded = false;
+        this.physics(true);
     }
 }

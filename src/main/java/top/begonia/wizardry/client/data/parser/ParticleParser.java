@@ -49,16 +49,12 @@ public class ParticleParser implements IDataParser<ParticleDescriptionData, IPar
     ) {
         AtlasManager atlasManager = Minecraft.getInstance().getAtlasManager();
         TextureAtlas textureAtlas = atlasManager.getAtlasOrThrow(PARTICLE_PATH);
-        List<List<TextureAtlasSprite>> tempResult = new ArrayList<>();
-        for (List<Identifier> texture : data.textures()) {
-            List<TextureAtlasSprite> parts = new ArrayList<>();
-            for (Identifier identifier : texture) {
-                TextureAtlasSprite atlasSprite = textureAtlas.getSprite(identifier);
-                parts.add(atlasSprite);
-            }
-            tempResult.add(parts);
+        List<TextureAtlasSprite> textureAtlasSprites = new ArrayList<>();
+        for (Identifier texture : data.textures()) {
+            TextureAtlasSprite atlasSprite = textureAtlas.getSprite(texture);
+            textureAtlasSprites.add(atlasSprite);
         }
-        MutableDoubleSpriteSet result = new MutableDoubleSpriteSet(tempResult);
+        MutableDoubleSpriteSet result = new MutableDoubleSpriteSet(textureAtlasSprites, data.rowCount());
         Registry<ParticleType<?>> registry = BuiltInRegistries.PARTICLE_TYPE;
         if (registry.get(id).isPresent() && registry.get(id).get().value() instanceof QuadParticleOptions quadParticleOptions) {
             quadParticleOptions.setSpriteSet(result);

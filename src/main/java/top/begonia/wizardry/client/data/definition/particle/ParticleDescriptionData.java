@@ -1,6 +1,5 @@
 package top.begonia.wizardry.client.data.definition.particle;
 
-import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.Identifier;
@@ -11,21 +10,13 @@ import top.begonia.wizardry.api.core.data.IResultData;
 import java.util.List;
 
 public record ParticleDescriptionData(
-        List<List<Identifier>> textures
+        List<Identifier> textures,
+        int rowCount
 ) implements IResultData {
-    private static final Codec<List<List<Identifier>>> SMART_MATRIX_CODEC = Codec.either(
-            Codec.list(Identifier.CODEC),
-            Codec.list(Codec.list(Identifier.CODEC))
-    ).xmap(
-            either -> either.map(
-                    List::of,
-                    twoDim -> twoDim
-            ),
-            Either::right
-    );
     public static final Codec<ParticleDescriptionData> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
-                    SMART_MATRIX_CODEC.fieldOf("textures").forGetter(ParticleDescriptionData::textures)
+                    Codec.list(Identifier.CODEC).fieldOf("textures").forGetter(ParticleDescriptionData::textures),
+                    Codec.INT.optionalFieldOf("rowCount", 1).forGetter(ParticleDescriptionData::rowCount)
             ).apply(instance, ParticleDescriptionData::new)
     );
 

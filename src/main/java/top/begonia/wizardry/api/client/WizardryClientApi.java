@@ -64,26 +64,39 @@ public class WizardryClientApi {
     }
 
     @NotNull
-    public <T extends ParticleOptions> Optional<CompositeParticle<T>> getParticle(
+    public static <T extends ParticleOptions> Optional<CompositeParticle<T>> getParticle(
             Level level,
             @NonNull T options,
             double x, double y, double z
     ) {
         Particle particle = Minecraft.getInstance().particleEngine.createParticle(options, x, y, z, 0, 0, 0);
         if (particle instanceof CompositeParticle<?> compositeParticle) {
-            return Optional.of((CompositeParticle<T>) compositeParticle);
+            @SuppressWarnings("unchecked")
+            CompositeParticle<T> typed = (CompositeParticle<T>) compositeParticle;
+            return Optional.of(typed);
         }
         return Optional.empty();
     }
 
     @NotNull
-    public <T extends ParticleOptions> Optional<CompositeParticle<T>> getParticle(
-            Level clientLevel,
+    public static <T extends ParticleOptions> Optional<CompositeParticle<T>> getParticle(
+            Level level,
             @NonNull RandomSource random,
             @NonNull T options,
             double x, double y, double z,
             double radius, boolean move
     ) {
-        return Optional.empty();
+        double px = x + (random.nextDouble() * 2 - 1) * radius;
+        double py = y + (random.nextDouble() * 2 - 1) * radius;
+        double pz = z + (random.nextDouble() * 2 - 1) * radius;
+
+        Optional<CompositeParticle<T>> compositeParticle = getParticle(level, options, px, px, px);
+
+        if (move && compositeParticle.isPresent()) {
+            compositeParticle.get().speed(px - x, py - y, pz - z);
+            return compositeParticle;
+        }
+
+        return compositeParticle;
     }
 }

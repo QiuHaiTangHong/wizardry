@@ -83,13 +83,17 @@ public record Layer(
 
     public static final Identifier TRANSLUCENT_ID = Identifier.fromNamespaceAndPath(Wizardry.MODID, "pipeline/translucent_particle");
     public static final Identifier OPAQUE_ID = Identifier.fromNamespaceAndPath(Wizardry.MODID, "pipeline/opaque_particle");
+    public static final Identifier VSH_PATH = Identifier.fromNamespaceAndPath(Wizardry.MODID, "core/particle");
+    public static final Identifier FSH_PATH = Identifier.fromNamespaceAndPath(Wizardry.MODID, "core/particle");
+    public static final Identifier NO_TEXT_VSH_PATH = Identifier.fromNamespaceAndPath(Wizardry.MODID, "core/no_tex_particle");
+    public static final Identifier NO_TEXT_FSH_PATH = Identifier.fromNamespaceAndPath(Wizardry.MODID, "core/no_tex_particle");
 
 
     public @NonNull RenderPipeline getRenderPipeline(OitStage oitStage) {
         RenderPipeline.Builder builder = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
                 .withPrimitiveTopology(this.primitiveTopology)
                 .withVertexBinding(0, this.vertexFormat)
-                .withCull(false);
+                .withCull(true);
         if (this.translucent) {
             builder.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
                     .withLocation(TRANSLUCENT_ID)
@@ -101,18 +105,18 @@ public record Layer(
         }
         if (this.vertexFormat != WizardryVertexFormat.NO_TEX_PARTICLE) {
             builder.withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER2)
-                    .withVertexShader("core/particle")
-                    .withFragmentShader("core/particle");
+                    .withVertexShader(VSH_PATH)
+                    .withFragmentShader(FSH_PATH);
         } else {
             builder.withBindGroupLayout(BindGroupLayouts.SAMPLER2)
-                    .withVertexShader(Identifier.fromNamespaceAndPath(Wizardry.MODID, "core/no_tex_particle"))
-                    .withFragmentShader(Identifier.fromNamespaceAndPath(Wizardry.MODID, "core/no_tex_particle"));
+                    .withVertexShader(NO_TEXT_VSH_PATH)
+                    .withFragmentShader(NO_TEXT_FSH_PATH);
         }
         return builder.build();
     }
 
     public static Layer bySprite(@NonNull TextureAtlasSprite sprite) {
-        boolean translucent = sprite.transparency().hasTranslucent();
+        boolean translucent = sprite.transparency().hasTransparent();
         return translucent ? TRANSLUCENT_QUAD : OPAQUE_QUAD;
     }
 

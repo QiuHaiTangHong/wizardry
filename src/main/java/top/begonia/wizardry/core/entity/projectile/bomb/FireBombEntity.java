@@ -1,7 +1,6 @@
 package top.begonia.wizardry.core.entity.projectile.bomb;
 
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -33,10 +32,6 @@ public class FireBombEntity extends BombEntity {
 
     public FireBombEntity(EntityType<? extends BombEntity> type, LivingEntity owner, Level level, ItemStack itemStack) {
         super(type, owner, level, itemStack);
-    }
-
-    public FireBombEntity(EntityType<? extends BombEntity> type, double x, double y, double z, Level level, ItemStack itemStack) {
-        super(type, x, y, z, level, itemStack);
     }
 
     @Override
@@ -90,7 +85,7 @@ public class FireBombEntity extends BombEntity {
     @Override
     protected void createParticles(ClientLevel level) {
         Vec3 hitPos = this.position();
-        WizardryClientApi.getInstance().getParticle(
+        WizardryClientApi.getParticle(
                 level,
                 WizardryParticles.FLASH.get(),
                 hitPos.x, hitPos.y, hitPos.z
@@ -98,36 +93,33 @@ public class FireBombEntity extends BombEntity {
                 .color(1.0f, 0.6f, 0.0f)
                 .spawn()
         );
-        for (int i = 0; i < 60 * this.blastMultiplier; i++) {
-            WizardryClientApi.getInstance().getParticle(
-                    level,
-                    this.random,
-                    WizardryParticles.MAGIC_FIRE.get(),
-                    hitPos.x, hitPos.y, hitPos.z,
-                    2 * blastMultiplier,
-                    false
-            ).ifPresent(p -> p.time(10 + this.random.nextInt(4))
-                    .setScale(2 + this.random.nextFloat())
-                    .spawn()
-            );
-
-            WizardryClientApi.getInstance().getParticle(
-                    level,
-                    this.random,
-                    WizardryParticles.DARK_MAGIC.get(),
-                    hitPos.x, hitPos.y, hitPos.z,
-                    2 * blastMultiplier,
-                    false
-            ).ifPresent(p -> p.color(1.0f, 0.2f + this.getRandom().nextFloat() * 0.4f, 0.0f)
-                    .spawn()
-            );
-        }
-
-        this.level().addParticle(
-                ParticleTypes.EXPLOSION,
-                hitPos.x(), hitPos.y(), hitPos.z(),
-                0, 0, 0
-        );
+//        for (int i = 0; i < 60 * this.blastMultiplier; i++) {
+//            WizardryClientApi.getParticle(
+//                    level,
+//                    WizardryParticles.MAGIC_FIRE.get(),
+//                    hitPos.x, hitPos.y, hitPos.z
+//            ).ifPresent(p -> p.time(10 + this.random.nextInt(4))
+//                    .setScale(2 + this.random.nextFloat())
+//                    .spawn()
+//            );
+//
+//            WizardryClientApi.getParticle(
+//                    level,
+//                    this.random,
+//                    WizardryParticles.DARK_MAGIC.get(),
+//                    hitPos.x, hitPos.y, hitPos.z,
+//                    2 * blastMultiplier,
+//                    false
+//            ).ifPresent(p -> p.color(1.0f, 0.2f + this.getRandom().nextFloat() * 0.4f, 0.0f)
+//                    .spawn()
+//            );
+//        }
+//
+//        this.level().addParticle(
+//                ParticleTypes.EXPLOSION,
+//                hitPos.x(), hitPos.y(), hitPos.z(),
+//                0, 0, 0
+//        );
     }
 
     @Override
