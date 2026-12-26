@@ -1,6 +1,7 @@
 package top.begonia.wizardry.core.entity.projectile.bomb;
 
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -93,33 +94,35 @@ public class FireBombEntity extends BombEntity {
                 .color(1.0f, 0.6f, 0.0f)
                 .spawn()
         );
-//        for (int i = 0; i < 60 * this.blastMultiplier; i++) {
-//            WizardryClientApi.getParticle(
-//                    level,
-//                    WizardryParticles.MAGIC_FIRE.get(),
-//                    hitPos.x, hitPos.y, hitPos.z
-//            ).ifPresent(p -> p.time(10 + this.random.nextInt(4))
-//                    .setScale(2 + this.random.nextFloat())
-//                    .spawn()
-//            );
-//
-//            WizardryClientApi.getParticle(
-//                    level,
-//                    this.random,
-//                    WizardryParticles.DARK_MAGIC.get(),
-//                    hitPos.x, hitPos.y, hitPos.z,
-//                    2 * blastMultiplier,
-//                    false
-//            ).ifPresent(p -> p.color(1.0f, 0.2f + this.getRandom().nextFloat() * 0.4f, 0.0f)
-//                    .spawn()
-//            );
-//        }
-//
-//        this.level().addParticle(
-//                ParticleTypes.EXPLOSION,
-//                hitPos.x(), hitPos.y(), hitPos.z(),
-//                0, 0, 0
-//        );
+        for (int i = 0; i < 60 * this.blastMultiplier; i++) {
+            WizardryClientApi.getParticle(
+                    level,
+                    this.random,
+                    WizardryParticles.MAGIC_FIRE.get(),
+                    hitPos.x, hitPos.y, hitPos.z,
+                    2 * blastMultiplier, false
+            ).ifPresent(p -> p.time(10 + this.random.nextInt(4))
+                    .setScale(2 + this.random.nextFloat())
+                    .spawn()
+            );
+
+            WizardryClientApi.getParticle(
+                    level,
+                    this.random,
+                    WizardryParticles.DARK_MAGIC.get(),
+                    hitPos.x, hitPos.y, hitPos.z,
+                    2 * blastMultiplier,
+                    false
+            ).ifPresent(p -> p.color(1.0f, 0.2f + this.getRandom().nextFloat() * 0.4f, 0.0f)
+                    .spawn()
+            );
+        }
+
+        this.level().addParticle(
+                ParticleTypes.EXPLOSION,
+                hitPos.x(), hitPos.y(), hitPos.z(),
+                0, 0, 0
+        );
     }
 
     @Override

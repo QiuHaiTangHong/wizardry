@@ -24,6 +24,6 @@ public interface TextureParticle {
     }
 
     default float getV1() {
-        return this.getCurrentAtlasSprite().getV0();
+        return this.getCurrentAtlasSprite().getV1();
     }
 }

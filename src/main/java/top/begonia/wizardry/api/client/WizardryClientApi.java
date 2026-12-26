@@ -63,6 +63,7 @@ public class WizardryClientApi {
         ParticleBuilder.spawnShockParticles(level, x, y, z);
     }
 
+    @SuppressWarnings("unchecked")
     @NotNull
     public static <T extends ParticleOptions> Optional<CompositeParticle<T>> getParticle(
             Level level,
@@ -71,13 +72,13 @@ public class WizardryClientApi {
     ) {
         Particle particle = Minecraft.getInstance().particleEngine.createParticle(options, x, y, z, 0, 0, 0);
         if (particle instanceof CompositeParticle<?> compositeParticle) {
-            @SuppressWarnings("unchecked")
-            CompositeParticle<T> typed = (CompositeParticle<T>) compositeParticle;
-            return Optional.of(typed);
+            CompositeParticle<T> result = (CompositeParticle<T>) compositeParticle;
+            return Optional.of(result);
         }
         return Optional.empty();
     }
 
+    @SuppressWarnings("unchecked")
     @NotNull
     public static <T extends ParticleOptions> Optional<CompositeParticle<T>> getParticle(
             Level level,
@@ -90,13 +91,13 @@ public class WizardryClientApi {
         double py = y + (random.nextDouble() * 2 - 1) * radius;
         double pz = z + (random.nextDouble() * 2 - 1) * radius;
 
-        Optional<CompositeParticle<T>> compositeParticle = getParticle(level, options, px, px, px);
-
-        if (move && compositeParticle.isPresent()) {
-            compositeParticle.get().speed(px - x, py - y, pz - z);
-            return compositeParticle;
+        Particle particle = Minecraft.getInstance().particleEngine.createParticle(options, px, py, pz, 0, 0, 0);
+        if (particle instanceof CompositeParticle<?> compositeParticle) {
+            if (move) {
+                compositeParticle.speed(px - x, py - y, pz - z);
+            }
+            return Optional.of((CompositeParticle<T>) compositeParticle);
         }
-
-        return compositeParticle;
+        return Optional.empty();
     }
 }
