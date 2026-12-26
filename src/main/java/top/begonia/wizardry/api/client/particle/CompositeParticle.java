@@ -12,6 +12,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import org.joml.Quaternionf;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.api.client.particle.extension.FacingCameraMode;
@@ -39,10 +40,6 @@ public abstract class CompositeParticle<T extends ParticleOptions> extends Parti
     protected boolean shaded = false;
     protected float roll;
     protected float oRoll;
-    /**
-     * 组成粒子的面片大小
-     */
-    protected float quadSize;
     /**
      * 粒子的速度
      */
@@ -78,7 +75,7 @@ public abstract class CompositeParticle<T extends ParticleOptions> extends Parti
         this.zd = 0;
         this.options = options;
         this.friction = 0.98F;
-        this.quadSize = 0.1F * (this.random.nextFloat() * 0.5F + 0.5F) * 2.0F;
+        this.scale = (this.random.nextFloat() * 0.5F + 0.5F) * 2.0F;
     }
 
     public double x() {
@@ -301,6 +298,43 @@ public abstract class CompositeParticle<T extends ParticleOptions> extends Parti
         this.prevVelX = this.xd;
         this.prevVelY = this.yd;
         this.prevVelZ = this.zd;
+    }
+
+    @Override
+    public void move(double x, double y, double z) {
+        double origX = x;
+        double origY = y;
+        double origZ = z;
+
+        if (this.hasPhysics && (x != 0.0D || y != 0.0D || z != 0.0D)) {
+            Vec3 movement = Entity.collideBoundingBox(
+                    CollisionContext.positionContext(this.y),
+                    new Vec3(x, y, z),
+                    this.getBoundingBox(),
+                    this.level,
+                    List.of()
+            );
+            x = movement.x;
+            y = movement.y;
+            z = movement.z;
+        }
+
+        if (x != 0.0D || y != 0.0D || z != 0.0D) {
+            this.setBoundingBox(this.getBoundingBox().move(x, y, z));
+            this.setLocationFromBoundingbox();
+        }
+
+        this.onGround = origY != y && origY < 0.0D;
+
+        if (origX != x) {
+            this.xd = 0.0D;
+        }
+        if (origY != y) {
+            this.yd = 0.0D;
+        }
+        if (origZ != z) {
+            this.zd = 0.0D;
+        }
     }
 
     @Override

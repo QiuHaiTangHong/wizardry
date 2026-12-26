@@ -22,7 +22,7 @@ public class BeamParticle extends CompositeTargetedParticle<TargetParticleOption
     ) {
         super(options, level, x, y, z, xa, ya, za, randomSource);
         this.lifetime = 0;
-        this.quadSize = 1.0f;
+        this.scale = 1.0f;
         this.length = 5f;
     }
 
