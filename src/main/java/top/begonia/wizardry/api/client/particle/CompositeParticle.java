@@ -368,4 +368,8 @@ public abstract class CompositeParticle<T extends ParticleOptions> extends Parti
 
     @NotNull
     protected abstract Layer getLayer();
+
+    public boolean shouldCullByFrustumPoint() {
+        return true;
+    }
 }

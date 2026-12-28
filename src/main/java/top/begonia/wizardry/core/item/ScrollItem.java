@@ -2,6 +2,7 @@ package top.begonia.wizardry.core.item;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -11,7 +12,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.api.client.WizardryClientApi;
@@ -51,22 +56,41 @@ public class ScrollItem extends Item implements ISpellCastingItem, IWorkbenchIte
         AbstractSpell spell = this.getCurrentSpell(handItem);
         SpellContextFlow spellContextFlow = SpellContextFlow.create();
         if (level instanceof ClientLevel clientLevel) {
-            WizardryClientApi.getParticle(
-                    clientLevel,
-                    WizardryParticles.BEAM.get(),
-                    player.getX(), player.getY(), player.getZ()
-            ).ifPresent(p -> p.time(10000)
-                    .linkEntity(player)
-            );
-        }
-        if (this.canCast(handItem, spell, player, hand, 0, spellContextFlow)) {
-            if (spell.isContinuous) {
+            Vec3 start = player.getEyePosition();
+            Vec3 direction = player.getViewVector(0);
+            double range = 100.0D;
+            Vec3 end = start.add(direction.scale(range));
 
-            } else if (this.cast(handItem, spell, player, hand, 0, spellContextFlow.packing())) {
-                return InteractionResult.SUCCESS;
+            BlockHitResult hit = level.clip(new ClipContext(
+                    start,
+                    end,
+                    ClipContext.Block.OUTLINE,   // 按方块轮廓检测（也可用 COLLIDER 按碰撞箱）
+                    ClipContext.Fluid.NONE,      // 忽略流体；若要检测水/岩浆用 ANY
+                    player                       // 用于碰撞上下文（实体自身）
+            ));
+
+            if (hit.getType() == HitResult.Type.BLOCK) {
+                BlockPos pos = hit.getBlockPos();
+                WizardryClientApi.getParticle(
+                        clientLevel,
+                        WizardryParticles.BEAM.get(),
+                        pos.getX(), level.getMaxY(), pos.getZ()
+                ).ifPresent(p -> p.virtualTargetPosition(pos.getX(), pos.getY(), pos.getZ())
+                        .setScale(8)
+                        .color(0xffbf00)
+                        .time(200)
+                );
             }
         }
-        return InteractionResult.PASS;
+        return InteractionResult.SUCCESS;
+//        if (this.canCast(handItem, spell, player, hand, 0, spellContextFlow)) {
+//            if (spell.isContinuous) {
+//
+//            } else if (this.cast(handItem, spell, player, hand, 0, spellContextFlow.packing())) {
+//                return InteractionResult.SUCCESS;
+//            }
+//        }
+//        return InteractionResult.PASS;
     }
 
     @Override
@@ -99,7 +123,7 @@ public class ScrollItem extends Item implements ISpellCastingItem, IWorkbenchIte
     }
 
     @Override
-    public boolean cast(ItemStack stack, AbstractSpell spell, @NonNull Player caster, InteractionHand hand, int castingTick, SpellContext spellContext) {
+    public boolean cast(ItemStack stack, @NonNull AbstractSpell spell, @NonNull Player caster, InteractionHand hand, int castingTick, SpellContext spellContext) {
         Level level = caster.level();
 
         if (level.isClientSide() && !spell.isContinuous && spell.requiresPacket()) {

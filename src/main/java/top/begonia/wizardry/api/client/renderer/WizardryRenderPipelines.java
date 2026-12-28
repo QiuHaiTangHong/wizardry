@@ -9,20 +9,6 @@ import net.minecraft.resources.Identifier;
 import top.begonia.wizardry.Wizardry;
 
 public final class WizardryRenderPipelines {
-    public static final RenderPipeline.Snippet NO_TEX_PARTICLE_SNIPPET = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-            .withVertexShader(Identifier.fromNamespaceAndPath(Wizardry.MODID, "core/no_tex_particle"))
-            .withFragmentShader(Identifier.fromNamespaceAndPath(Wizardry.MODID, "core/no_tex_particle"))
-            .withLocation(Identifier.fromNamespaceAndPath(Wizardry.MODID, "pipeline/no_tex_particle"))
-            .withBindGroupLayout(BindGroupLayouts.SAMPLER2)
-            .buildSnippet();
-    public static final RenderPipeline.Snippet NO_TEX_OID_PARTICLE_SNIPPET = RenderPipeline.builder()
-            .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
-            .withBindGroupLayout(BindGroupLayouts.FOG)
-            .withVertexShader(Identifier.fromNamespaceAndPath(Wizardry.MODID, "core/no_tex_particle"))
-            .withFragmentShader(Identifier.fromNamespaceAndPath(Wizardry.MODID, "core/no_tex_particle"))
-            .withLocation(Identifier.fromNamespaceAndPath(Wizardry.MODID, "pipeline/no_tex_particle"))
-            .withBindGroupLayout(BindGroupLayouts.SAMPLER2)
-            .buildSnippet();
     public static final RenderPipeline.Snippet ITEM_SNIPPET = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
             .withVertexShader(Identifier.fromNamespaceAndPath(Wizardry.MODID, "core/item"))
             .withFragmentShader(Identifier.fromNamespaceAndPath(Wizardry.MODID, "core/item"))

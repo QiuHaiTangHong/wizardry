@@ -23,7 +23,7 @@ public class CompositeParticleGroup extends ParticleGroup<CompositeParticle<?>> 
     @Override
     public @NonNull ParticleGroupRenderState extractRenderState(@NonNull Frustum frustum, @NonNull Camera camera, float partialTickTime) {
         for (CompositeParticle<?> particle : this.particles) {
-            if (frustum.pointInFrustum(particle.x(), particle.y(), particle.z())) {
+            if (!particle.shouldCullByFrustumPoint() || frustum.pointInFrustum(particle.x(), particle.y(), particle.z())) {
                 try {
                     particle.extract(this.particleTypeRenderState, camera, partialTickTime);
                 } catch (Throwable throwable) {

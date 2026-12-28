@@ -4,16 +4,16 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
-import top.begonia.wizardry.api.client.particle.renderer.recorder.ILightRecorder;
-import top.begonia.wizardry.api.client.particle.renderer.recorder.IUvRecorder;
-import top.begonia.wizardry.api.client.particle.renderer.recorder.IVertexColorRecorder;
-import top.begonia.wizardry.api.client.particle.renderer.recorder.IVertexRecorder;
+import top.begonia.wizardry.api.client.particle.renderer.recorder.ILightAttribute;
+import top.begonia.wizardry.api.client.particle.renderer.recorder.IUvAttribute;
+import top.begonia.wizardry.api.client.particle.renderer.recorder.IVertexAttribute;
+import top.begonia.wizardry.api.client.particle.renderer.recorder.IVertexColorAttribute;
 
 public class VertexAttributeBuffer extends AbstractVertexAttributeBuffer implements
-        IVertexRecorder,
-        IUvRecorder,
-        IVertexColorRecorder,
-        ILightRecorder {
+        IVertexAttribute,
+        IUvAttribute,
+        IVertexColorAttribute,
+        ILightAttribute {
 
     @Contract(pure = true)
     public VertexAttributeBuffer(@NonNull PrimitiveTopology primitiveTopology, int capacity) {
@@ -31,7 +31,7 @@ public class VertexAttributeBuffer extends AbstractVertexAttributeBuffer impleme
     }
 
     @Override
-    public IUvRecorder addVertex(
+    public IUvAttribute addVertex(
             float x,
             float y,
             float z
@@ -79,7 +79,7 @@ public class VertexAttributeBuffer extends AbstractVertexAttributeBuffer impleme
     }
 
     @Override
-    public IVertexColorRecorder setUv(float u, float v) {
+    public IVertexColorAttribute setUv(float u, float v) {
         int floatIndex = this.vertexCount * this.getFloatSize();
         float[] floatData = this.floatData;
         floatData[floatIndex + 3] = u;
@@ -88,7 +88,7 @@ public class VertexAttributeBuffer extends AbstractVertexAttributeBuffer impleme
     }
 
     @Override
-    public ILightRecorder setVertexColor(int color) {
+    public ILightAttribute setVertexColor(int color) {
         int[] intData = this.intData;
         int intIndex = this.vertexCount * this.getIntSize();
         intData[intIndex] = color;

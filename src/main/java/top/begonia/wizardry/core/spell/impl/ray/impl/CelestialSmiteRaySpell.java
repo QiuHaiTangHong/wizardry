@@ -53,7 +53,7 @@ public class CelestialSmiteRaySpell extends AbstractRaySpell {
             ).ifPresent(p -> p.virtualTargetPosition(hit.x, hit.y, hit.z)
                     .setScale(8)
                     .color(0xffbf00)
-                    .time(100000)
+                    .time(10)
             );
 
 //            WizardryClientApi.getParticle(

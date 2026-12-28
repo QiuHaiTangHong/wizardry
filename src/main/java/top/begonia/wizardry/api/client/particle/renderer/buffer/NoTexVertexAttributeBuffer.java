@@ -1,15 +1,15 @@
 package top.begonia.wizardry.api.client.particle.renderer.buffer;
 
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import top.begonia.wizardry.api.client.particle.renderer.recorder.ILightRecorder;
-import top.begonia.wizardry.api.client.particle.renderer.recorder.INoTexVertexRecorder;
-import top.begonia.wizardry.api.client.particle.renderer.recorder.IVertexColorRecorder;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import top.begonia.wizardry.api.client.particle.renderer.recorder.ILightAttribute;
+import top.begonia.wizardry.api.client.particle.renderer.recorder.INoTexVertexAttribute;
+import top.begonia.wizardry.api.client.particle.renderer.recorder.IVertexColorAttribute;
 
 public class NoTexVertexAttributeBuffer extends AbstractVertexAttributeBuffer implements
-        INoTexVertexRecorder,
-        IVertexColorRecorder,
-        ILightRecorder {
+        INoTexVertexAttribute,
+        IVertexColorAttribute,
+        ILightAttribute {
 
     public NoTexVertexAttributeBuffer(PrimitiveTopology primitiveTopology, int capacity) {
         super(primitiveTopology, capacity);
@@ -53,7 +53,7 @@ public class NoTexVertexAttributeBuffer extends AbstractVertexAttributeBuffer im
     }
 
     @Override
-    public ILightRecorder setVertexColor(int color) {
+    public ILightAttribute setVertexColor(int color) {
         int[] intData = this.intData;
         int intIndex = this.vertexCount * this.getIntSize();
         intData[intIndex] = color;
@@ -61,7 +61,7 @@ public class NoTexVertexAttributeBuffer extends AbstractVertexAttributeBuffer im
     }
 
     @Override
-    public IVertexColorRecorder addVertex(float x, float y, float z) {
+    public IVertexColorAttribute addVertex(float x, float y, float z) {
         if (this.vertexCount >= this.capacity * this.primitiveTopology.primitiveLength) {
             this.grow();
         }

@@ -184,20 +184,20 @@ public abstract class AbstractRaySpell extends AbstractSpell {
         );
 
         boolean flag = false;
-        if (rayTrace != null) {
-            if (rayTrace instanceof EntityHitResult entityHit) {
-                flag = onEntityHit(level, entityHit.getEntity(), entityHit.getLocation(), caster, origin, ticksInUse, context);
-                if (flag) {
-                    range = origin.distanceTo(entityHit.getLocation());
-                }
-
-            } else if (rayTrace instanceof BlockHitResult blockHit) {
-                flag = onBlockHit(level, blockHit.getBlockPos(), blockHit.getDirection(), blockHit.getLocation(), caster, origin, ticksInUse, context);
-                range = origin.distanceTo(blockHit.getLocation());
+        if (rayTrace instanceof EntityHitResult entityHit) {
+            flag = onEntityHit(level, entityHit.getEntity(), entityHit.getLocation(), caster, origin, ticksInUse, context);
+            if (flag) {
+                range = origin.distanceTo(entityHit.getLocation());
             }
+
+        } else if (rayTrace instanceof BlockHitResult blockHit) {
+            flag = onBlockHit(level, blockHit.getBlockPos(), blockHit.getDirection(), blockHit.getLocation(), caster, origin, ticksInUse, context);
+            range = origin.distanceTo(blockHit.getLocation());
         }
 
-        if (!flag && !onMiss(level, caster, origin, direction, ticksInUse, context)) return false;
+        if (!flag && !onMiss(level, caster, origin, direction, ticksInUse, context)) {
+            return false;
+        }
 
         if (level.isClientSide()) {
             spawnParticleRay(level, origin, direction, caster, range);

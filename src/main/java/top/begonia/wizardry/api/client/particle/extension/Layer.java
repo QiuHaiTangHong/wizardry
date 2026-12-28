@@ -135,6 +135,10 @@ public record Layer(
      */
     public static final int T_DGT_NDW_C_STATE = encodeState(BLEND_TRANSLUCENT, DEPTH_GREATER_THAN, false, true);
     /**
+     * 半透明 + 深度 Greater + 不写深度 + 剔除关闭。
+     */
+    public static final int T_DGT_NDW_NC_STATE = encodeState(BLEND_TRANSLUCENT, DEPTH_GREATER_THAN, false, false);
+    /**
      * 不透明 + 深度 Greater + 写深度 + 剔除开启。
      */
     public static final int O_DGT_DW_C_STATE = encodeState(BLEND_OPAQUE, DEPTH_GREATER_THAN, true, true);
@@ -351,6 +355,19 @@ public record Layer(
             PrimitiveTopology.TRIANGLE_STRIP,
             WizardryVertexFormat.NO_TEX_PARTICLE,
             T_DGT_NDW_C_STATE
+    );
+    /**
+     * 半透明混合<br>
+     * 深度测试 Greater<br>
+     * 不写深度<br>
+     * 剔除关闭
+     */
+    public static final Layer TRANSLUCENT_NO_TEX_TRIANGLE_NC_NO_DEPTH_WRITE = new Layer(
+            true,
+            Optional.empty(),
+            PrimitiveTopology.TRIANGLE_STRIP,
+            WizardryVertexFormat.NO_TEX_PARTICLE,
+            T_DGT_NDW_NC_STATE
     );
 
     /**
