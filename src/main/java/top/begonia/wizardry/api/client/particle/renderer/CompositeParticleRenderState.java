@@ -15,14 +15,33 @@ import top.begonia.wizardry.api.client.particle.renderer.buffer.AbstractVertexAt
 import top.begonia.wizardry.api.client.particle.renderer.buffer.NoTexVertexAttributeBuffer;
 import top.begonia.wizardry.api.client.particle.renderer.buffer.VertexAttributeBuffer;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 public class CompositeParticleRenderState implements ParticleGroupRenderState {
     public static final int INITIAL_PARTICLE_CAPACITY = 1024;
-    private final Map<Layer, AbstractVertexAttributeBuffer> buffers = new HashMap<>();
+    private static final int DEFAULT_SEGMENT = 0;
+
+    private final Map<Layer, List<Segment>> buffers = new LinkedHashMap<>();
     private int primitiveCount;
+    private int nextSegmentId = 1;
+
+    public static final class Segment {
+        private final int id;
+        private final AbstractVertexAttributeBuffer buffer;
+
+        Segment(int id, AbstractVertexAttributeBuffer buffer) {
+            this.id = id;
+            this.buffer = buffer;
+        }
+
+        public int id() {
+            return this.id;
+        }
+
+        public AbstractVertexAttributeBuffer buffer() {
+            return this.buffer;
+        }
+    }
 
     @Override
     public void submit(@NonNull SubmitNodeCollector submitNodeCollector, @NonNull CameraRenderState cameraRenderState) {
@@ -34,12 +53,55 @@ public class CompositeParticleRenderState implements ParticleGroupRenderState {
 
     @Override
     public void clear() {
-        this.buffers.values().forEach(AbstractVertexAttributeBuffer::clear);
+        for (List<Segment> segments : this.buffers.values()) {
+            for (Segment segment : segments) {
+                segment.buffer.clear();
+            }
+        }
         this.primitiveCount = 0;
+        this.nextSegmentId = 1;
+    }
+
+    public int beginSegment(@NonNull Layer layer) {
+        int id = this.nextSegmentId++;
+        this.getOrCreateSegment(layer, id);
+        return id;
+    }
+
+    private Segment getOrCreateSegment(@NonNull Layer layer, int segmentId) {
+        List<Segment> segments = this.buffers.computeIfAbsent(layer, ignored -> new ArrayList<>());
+        for (Segment segment : segments) {
+            if (segment.id == segmentId) {
+                return segment;
+            }
+        }
+
+        AbstractVertexAttributeBuffer buffer = this.createBuffer(layer);
+        Segment segment = new Segment(segmentId, buffer);
+        segments.add(segment);
+        return segment;
+    }
+
+    private AbstractVertexAttributeBuffer createBuffer(@NonNull Layer layer) {
+        if (layer.vertexFormat() == top.begonia.wizardry.api.client.renderer.WizardryVertexFormat.NO_TEX_PARTICLE) {
+            return new NoTexVertexAttributeBuffer(layer.primitiveTopology(), INITIAL_PARTICLE_CAPACITY);
+        }
+        return new VertexAttributeBuffer(layer.primitiveTopology(), INITIAL_PARTICLE_CAPACITY);
     }
 
     public void addQuad(
             @NonNull Layer layer,
+            float x, float y, float z,
+            float u0, float u1, float v0, float v1,
+            float size, Quaternionf rotation,
+            int color, int lightCoords
+    ) {
+        this.addQuad(layer, DEFAULT_SEGMENT, x, y, z, u0, u1, v0, v1, size, rotation, color, lightCoords);
+    }
+
+    public void addQuad(
+            @NonNull Layer layer,
+            int segmentId,
             float x, float y, float z,
             float u0, float u1, float v0, float v1,
             float size, Quaternionf rotation,
@@ -51,12 +113,8 @@ public class CompositeParticleRenderState implements ParticleGroupRenderState {
             );
         }
 
-        AbstractVertexAttributeBuffer buffer = this.buffers.computeIfAbsent(
-                layer,
-                tempLayer -> new VertexAttributeBuffer(tempLayer.primitiveTopology(), INITIAL_PARTICLE_CAPACITY)
-        );
-
-        if (!(buffer instanceof VertexAttributeBuffer vertexAttributeBuffer)) {
+        Segment segment = this.getOrCreateSegment(layer, segmentId);
+        if (!(segment.buffer instanceof VertexAttributeBuffer vertexAttributeBuffer)) {
             throw new IllegalArgumentException(
                     "Layer " + layer + " does not use VertexAttributeBuffer"
             );
@@ -98,20 +156,31 @@ public class CompositeParticleRenderState implements ParticleGroupRenderState {
             int color,
             int lightCoords
     ) {
+        return this.addNoTexTriangleStrip(layer, DEFAULT_SEGMENT, x0, y0, z0, x1, y1, z1, x2, y2, z2, color, lightCoords);
+    }
+
+    public NoTexTriangleStripBuilder addNoTexTriangleStrip(
+            @NonNull Layer layer,
+            int segmentId,
+            float x0, float y0, float z0,
+            float x1, float y1, float z1,
+            float x2, float y2, float z2,
+            int color,
+            int lightCoords
+    ) {
         if (layer.primitiveTopology() != PrimitiveTopology.TRIANGLE_STRIP) {
             throw new IllegalArgumentException(
                     "Layer " + layer + " does not support TRIANGLE_STRIP primitive topology"
             );
         }
-        AbstractVertexAttributeBuffer buffer = this.buffers.computeIfAbsent(
-                layer,
-                tempLayer -> new NoTexVertexAttributeBuffer(tempLayer.primitiveTopology(), INITIAL_PARTICLE_CAPACITY)
-        );
-        if (!(buffer instanceof NoTexVertexAttributeBuffer noTexVertexAttributeBuffer)) {
+
+        Segment segment = this.getOrCreateSegment(layer, segmentId);
+        if (!(segment.buffer instanceof NoTexVertexAttributeBuffer noTexVertexAttributeBuffer)) {
             throw new IllegalArgumentException(
-                    "Layer " + layer + " does not use VertexAttributeBuffer"
+                    "Layer " + layer + " does not use NoTexVertexAttributeBuffer"
             );
         }
+
         noTexVertexAttributeBuffer.addVertex(x0, y0, z0).setVertexColor(color).setLight(lightCoords);
         noTexVertexAttributeBuffer.addVertex(x1, y1, z1).setVertexColor(color).setLight(lightCoords);
         noTexVertexAttributeBuffer.addVertex(x2, y2, z2).setVertexColor(color).setLight(lightCoords);
@@ -119,19 +188,54 @@ public class CompositeParticleRenderState implements ParticleGroupRenderState {
         return new NoTexTriangleStripBuilder(noTexVertexAttributeBuffer, this);
     }
 
+    public NoTexTriangleStripBuilder addNoTexTriangleStrip(
+            @NonNull Layer layer,
+            @NonNull Vec3 vertex0,
+            @NonNull Vec3 vertex1,
+            @NonNull Vec3 vertex2,
+            int color,
+            int lightCoords
+    ) {
+        return this.addNoTexTriangleStrip(
+                layer,
+                (float) vertex0.x, (float) vertex0.y, (float) vertex0.z,
+                (float) vertex1.x, (float) vertex1.y, (float) vertex1.z,
+                (float) vertex2.x, (float) vertex2.y, (float) vertex2.z,
+                color, lightCoords
+        );
+    }
+
     public boolean isEmpty() {
         return this.primitiveCount == 0;
     }
 
     public void buildLayer(Layer layer, VertexConsumer bufferBuilder) {
-        AbstractVertexAttributeBuffer data = this.buffers.get(layer);
-        if (data != null) {
-            data.forEachVertex(bufferBuilder);
+        List<Segment> segments = this.buffers.get(layer);
+        if (segments != null) {
+            for (Segment segment : segments) {
+                segment.buffer.forEachVertex(bufferBuilder);
+            }
+        }
+    }
+
+    public void buildSegment(Layer layer, int segmentId, VertexConsumer bufferBuilder) {
+        List<Segment> segments = this.buffers.get(layer);
+        if (segments != null) {
+            for (Segment segment : segments) {
+                if (segment.id == segmentId) {
+                    segment.buffer.forEachVertex(bufferBuilder);
+                    return;
+                }
+            }
         }
     }
 
     public Set<Layer> layers() {
         return this.buffers.keySet();
+    }
+
+    public Map<Layer, List<Segment>> segmentsByLayer() {
+        return this.buffers;
     }
 
     public static class NoTexTriangleStripBuilder {

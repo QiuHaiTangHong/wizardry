@@ -30,18 +30,32 @@ public class CompositeParticleFeatureRenderer implements FeatureRenderer<Composi
             boolean strictlyOrdered) {
         if (!submits.isEmpty()) {
             StagedVertexBuffer stagedVertexBuffer = context.stagedVertexBuffer();
-            Map<Layer, StagedVertexBuffer.Draw> drawByLayer = new IdentityHashMap<>();
+            Map<SubDrawKey, StagedVertexBuffer.Draw> drawByKey = new LinkedHashMap<>();
             Map<Layer, TextureHandle> textures = new IdentityHashMap<>();
 
             for (CompositeParticleFeatureRenderer.Submit submit : submits) {
                 CompositeParticleRenderState particles = submit.particles();
                 if (!particles.isEmpty()) {
-                    for (Layer layer : particles.layers()) {
-                        if (layer.translucent() == submit.translucent()) {
-                            StagedVertexBuffer.Draw draw = drawByLayer.computeIfAbsent(layer, (tempLayer) -> stagedVertexBuffer.appendDraw(tempLayer.vertexFormat(), tempLayer.primitiveTopology(), null));
-                            particles.buildLayer(layer, stagedVertexBuffer.getVertexBuilder(draw));
-                            Optional<Identifier> textureAtlasOptional = layer.textureAtlasLocation();
-                            textureAtlasOptional.ifPresent(identifier -> textures.put(layer, context.textureManager().getTexture(identifier)));
+                    for (Map.Entry<Layer, List<CompositeParticleRenderState.Segment>> entry : particles.segmentsByLayer().entrySet()) {
+                        Layer layer = entry.getKey();
+                        if (layer.translucent() != submit.translucent()) {
+                            continue;
+                        }
+
+                        Optional<Identifier> textureAtlasOptional = layer.textureAtlasLocation();
+                        textureAtlasOptional.ifPresent(identifier -> textures.put(layer, context.textureManager().getTexture(identifier)));
+
+                        for (CompositeParticleRenderState.Segment segment : entry.getValue()) {
+                            SubDrawKey key = new SubDrawKey(layer, segment.id());
+                            StagedVertexBuffer.Draw draw = drawByKey.computeIfAbsent(
+                                    key,
+                                    ignored -> stagedVertexBuffer.appendDraw(
+                                            layer.vertexFormat(),
+                                            layer.primitiveTopology(),
+                                            null
+                                    )
+                            );
+                            particles.buildSegment(layer, segment.id(), stagedVertexBuffer.getVertexBuilder(draw));
                             stagedVertexBuffer.requestIndexCount(draw);
                         }
                     }
@@ -49,9 +63,8 @@ public class CompositeParticleFeatureRenderer implements FeatureRenderer<Composi
             }
 
             boolean translucent = submits.getFirst().translucent();
-            this.groups.add(new CompositeParticleFeatureRenderer.PreparedGroup(drawByLayer, textures, translucent));
+            this.groups.add(new CompositeParticleFeatureRenderer.PreparedGroup(drawByKey, textures, translucent));
         }
-
     }
 
     @Override
@@ -83,24 +96,29 @@ public class CompositeParticleFeatureRenderer implements FeatureRenderer<Composi
             RenderPass renderPass,
             @Nullable OitStage oitStage
     ) {
-        for (Map.Entry<Layer, StagedVertexBuffer.Draw> entry : group.layers.entrySet()) {
-            StagedVertexBuffer.ExecuteInfo executeInfo = stagedBuffer.getExecuteInfo(entry.getValue());
-            if (executeInfo != null) {
-                renderPass.setPipeline(RenderSystem.getCompiledPipeline(
-                        entry.getKey().getRenderPipeline(oitStage),
-                        renderPass.activeSubpass()
-                ));
-                renderPass.setVertexBuffer(0, executeInfo.vertexBuffer().slice());
-                renderPass.setIndexBuffer(executeInfo.indexBuffer(), executeInfo.indexType());
-                Optional<Identifier> textureOptional = entry.getKey().textureAtlasLocation();
-                if (textureOptional.isPresent()) {
-                    TextureHandle texture = group.textures.get(entry.getKey());
-                    renderPass.setUniform("Sampler0", texture.textureView(), texture.sampler());
-                }
-                renderPass.drawIndexed(executeInfo.indexCount(), 1, executeInfo.firstIndex(), executeInfo.baseVertex(), 0);
-            }
-        }
+        for (Map.Entry<SubDrawKey, StagedVertexBuffer.Draw> entry : group.layers.entrySet()) {
+            SubDrawKey key = entry.getKey();
+            Layer layer = key.layer();
 
+            StagedVertexBuffer.ExecuteInfo executeInfo = stagedBuffer.getExecuteInfo(entry.getValue());
+            if (executeInfo == null) {
+                continue;
+            }
+
+            renderPass.setPipeline(RenderSystem.getCompiledPipeline(
+                    layer.getRenderPipeline(oitStage),
+                    renderPass.activeSubpass()
+            ));
+            renderPass.setVertexBuffer(0, executeInfo.vertexBuffer().slice());
+            renderPass.setIndexBuffer(executeInfo.indexBuffer(), executeInfo.indexType());
+
+            if (layer.textureAtlasLocation().isPresent()) {
+                TextureHandle texture = group.textures.get(layer);
+                renderPass.setUniform("Sampler0", texture.textureView(), texture.sampler());
+            }
+
+            renderPass.drawIndexed(executeInfo.indexCount(), 1, executeInfo.firstIndex(), executeInfo.baseVertex(), 0);
+        }
     }
 
     @Override
@@ -109,8 +127,26 @@ public class CompositeParticleFeatureRenderer implements FeatureRenderer<Composi
         this.dynamicTransforms = null;
     }
 
+    private record SubDrawKey(Layer layer, int segmentId) {
+        @Override
+        public boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (!(obj instanceof SubDrawKey(Layer layer1, int id))) {
+                return false;
+            }
+            return this.segmentId == id && this.layer == layer1;
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * System.identityHashCode(this.layer) + this.segmentId;
+        }
+    }
+
     private record PreparedGroup(
-            Map<Layer, StagedVertexBuffer.Draw> layers,
+            Map<SubDrawKey, StagedVertexBuffer.Draw> layers,
             Map<Layer, TextureHandle> textures,
             boolean translucent
     ) {
