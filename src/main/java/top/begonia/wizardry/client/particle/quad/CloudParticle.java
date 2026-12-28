@@ -5,6 +5,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import org.jspecify.annotations.NonNull;
+import top.begonia.wizardry.api.client.particle.extension.Layer;
 import top.begonia.wizardry.api.client.particle.impl.OneQuadParticle;
 import top.begonia.wizardry.api.client.particle.options.QuadParticleOptions;
 import top.begonia.wizardry.api.client.particle.renderer.CompositeParticleRenderState;
@@ -35,5 +36,10 @@ public class CloudParticle extends OneQuadParticle {
         // Fading
         float fadeTime = this.age * 0.3f;
         return Mth.clampedLerp(Math.min(this.age / fadeTime, (this.lifetime - this.age) / fadeTime), 0, 1);
+    }
+
+    @Override
+    protected @NonNull Layer getLayer() {
+        return Layer.TRANSLUCENT_QUAD_NO_DEPTH_WRITE;
     }
 }

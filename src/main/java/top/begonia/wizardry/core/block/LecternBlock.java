@@ -100,11 +100,11 @@ public class LecternBlock extends BaseEntityBlock {
         );
 
         if (entityplayer != null && level instanceof ClientLevel clientLevel) {
-            WizardryClientApi.getInstance().getParticle(
+            WizardryClientApi.getParticle(
                     clientLevel,
                     WizardryParticles.DUST.get(),
                     pos.getX() + random.nextFloat(), pos.getY() + 1, pos.getZ() + random.nextFloat()
-            ).ifPresent(p -> p.speed(0.0f, 0.03f, 0.0f)
+            ).ifPresent(p -> p.speed(0.0f, 0.0f, 0.0f)
                     .color(1.0f, 1.0f, 0.65f)
                     .endColor(0.7f, 0.0f, 1.0f)
                     .shaded(false)

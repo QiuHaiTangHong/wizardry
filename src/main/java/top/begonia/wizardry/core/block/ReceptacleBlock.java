@@ -147,7 +147,7 @@ public class ReceptacleBlock extends BaseEntityBlock {
                 }
                 int[] colours = PARTICLE_COLOURS.get(element);
                 if (level instanceof ClientLevel clientLevel) {
-                    WizardryClientApi.getInstance().getParticle(
+                    WizardryClientApi.getParticle(
                             clientLevel,
                             WizardryParticles.FLASH.get(),
                             centre.x, centre.y, centre.z
@@ -162,7 +162,7 @@ public class ReceptacleBlock extends BaseEntityBlock {
                         double x = r * (rand.nextDouble() * 2 - 1);
                         double y = r * (rand.nextDouble() * 2 - 1);
                         double z = r * (rand.nextDouble() * 2 - 1);
-                        WizardryClientApi.getInstance().getParticle(
+                        WizardryClientApi.getParticle(
                                 clientLevel,
                                 WizardryParticles.DUST.get(),
                                 centre.x + x, centre.y + y, centre.z + z

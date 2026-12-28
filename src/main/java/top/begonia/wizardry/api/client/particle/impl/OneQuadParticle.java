@@ -61,29 +61,33 @@ public class OneQuadParticle extends CompositeParticle<QuadParticleOptions> impl
         float renderY = (float) renderPosition.y();
         float renderZ = (float) renderPosition.z();
 
-        scratch.set(size, -size, 0.0F)
+        scratch.set(1.0F, -1.0F, 0.0F)
                 .rotate(renderRotation)
+                .mul(size)
                 .add(renderX, renderY, renderZ);
         float x0 = scratch.x();
         float y0 = scratch.y();
         float z0 = scratch.z();
 
-        scratch.set(size, size, 0.0F)
+        scratch.set(1.0F, 1.0F, 0.0F)
                 .rotate(renderRotation)
+                .mul(size)
                 .add(renderX, renderY, renderZ);
         float x1 = scratch.x();
         float y1 = scratch.y();
         float z1 = scratch.z();
 
-        scratch.set(-size, size, 0.0F)
+        scratch.set(-1.0F, 1.0F, 0.0F)
                 .rotate(renderRotation)
+                .mul(size)
                 .add(renderX, renderY, renderZ);
         float x2 = scratch.x();
         float y2 = scratch.y();
         float z2 = scratch.z();
 
-        scratch.set(-size, -size, 0.0F)
+        scratch.set(-1.0F, -1.0F, 0.0F)
                 .rotate(renderRotation)
+                .mul(size)
                 .add(renderX, renderY, renderZ);
         float x3 = scratch.x();
         float y3 = scratch.y();
@@ -99,6 +103,11 @@ public class OneQuadParticle extends CompositeParticle<QuadParticleOptions> impl
                 x3, y3, z3, u0, v1,
                 finalColor, this.getLightCoords(partialTick)
         );
+    }
+
+    @Override
+    protected @NonNull Layer getLayer() {
+        return Layer.TRANSLUCENT_QUAD_DEPTH_WRITE;
     }
 
     @Override

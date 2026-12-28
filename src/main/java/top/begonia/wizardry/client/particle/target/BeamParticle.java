@@ -6,11 +6,12 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.jspecify.annotations.NonNull;
-import top.begonia.wizardry.api.client.particle.impl.CompositeTargetedParticle;
+import top.begonia.wizardry.api.client.particle.extension.Layer;
+import top.begonia.wizardry.api.client.particle.impl.TargetedParticle;
 import top.begonia.wizardry.api.client.particle.options.TargetParticleOptions;
 import top.begonia.wizardry.api.client.particle.renderer.CompositeParticleRenderState;
 
-public class BeamParticle extends CompositeTargetedParticle<TargetParticleOptions> {
+public class BeamParticle extends TargetedParticle<TargetParticleOptions> {
     private static final float THICKNESS = 0.1f;
 
     public BeamParticle(
@@ -54,6 +55,11 @@ public class BeamParticle extends CompositeTargetedParticle<TargetParticleOption
 //                    scale * THICKNESS
 //            );
 //        }
+    }
+
+    @Override
+    protected @NonNull Layer getLayer() {
+        return Layer.TRANSLUCENT_TRIANGLE_DEPTH_WRITE;
     }
 
 //    private void drawSegment(

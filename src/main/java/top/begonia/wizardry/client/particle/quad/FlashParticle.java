@@ -5,6 +5,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import org.jspecify.annotations.NonNull;
+import top.begonia.wizardry.api.client.particle.extension.Layer;
 import top.begonia.wizardry.api.client.particle.impl.OneQuadParticle;
 import top.begonia.wizardry.api.client.particle.options.QuadParticleOptions;
 import top.begonia.wizardry.api.client.particle.renderer.CompositeParticleRenderState;
@@ -40,5 +41,10 @@ public class FlashParticle extends OneQuadParticle {
             float partialTick
     ) {
         return 0.6F - ((float) this.age + partialTick - 1.0F) / lifetime * 0.5F;
+    }
+
+    @Override
+    protected @NonNull Layer getLayer() {
+        return Layer.TRANSLUCENT_QUAD_NO_DEPTH_WRITE;
     }
 }

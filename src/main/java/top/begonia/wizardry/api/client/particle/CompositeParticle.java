@@ -13,11 +13,11 @@ import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.api.client.particle.extension.FacingCameraMode;
 import top.begonia.wizardry.api.client.particle.extension.Layer;
-import top.begonia.wizardry.api.client.particle.extension.TextureParticle;
 import top.begonia.wizardry.api.client.particle.extension.builder.ParticleBuilder;
 import top.begonia.wizardry.api.client.particle.renderer.CompositeParticleRenderState;
 import top.begonia.wizardry.api.core.entity.atom.ICustomHitbox;
@@ -424,9 +424,9 @@ public abstract class CompositeParticle<T extends ParticleOptions> extends Parti
     ) {
         // 计算粒子的渲染位置
         Vec3 cameraPos = camera.position();
-        double renderX = ((this.x - this.xo) * partialTick + this.xo) - cameraPos.x();
-        double renderY = ((this.y - this.yo) * partialTick + this.yo) - cameraPos.y();
-        double renderZ = ((this.z - this.zo) * partialTick + this.zo) - cameraPos.z();
+        double renderX = this.xo + (this.x - this.xo) * partialTick - cameraPos.x();
+        double renderY = this.yo + (this.y - this.yo) * partialTick - cameraPos.y();
+        double renderZ = this.zo + (this.z - this.zo) * partialTick - cameraPos.z();
 
         return new Vec3(renderX, renderY, renderZ);
     }
@@ -456,10 +456,6 @@ public abstract class CompositeParticle<T extends ParticleOptions> extends Parti
             float size
     );
 
-    protected Layer getLayer() {
-        if (this instanceof TextureParticle textureParticle) {
-            return Layer.bySprite(textureParticle.getCurrentAtlasSprite());
-        }
-        return Layer.NO_TEX_QUAD;
-    }
+    @NotNull
+    protected abstract Layer getLayer();
 }

@@ -47,7 +47,7 @@ public class CelestialSmiteRaySpell extends AbstractRaySpell {
                 target.setRemainingFireTicks((int) this.getBaseProperty(BURN_DURATION));
             }
         } else if (level instanceof ClientLevel clientLevel) {
-            WizardryClientApi.getInstance().getParticle(
+            WizardryClientApi.getParticle(
                     clientLevel,
                     WizardryParticles.BEAM.get(),
                     hit.x, level.getHeight(), hit.z
@@ -58,7 +58,7 @@ public class CelestialSmiteRaySpell extends AbstractRaySpell {
                     .spawn()
             );
 
-            WizardryClientApi.getInstance().getParticle(
+            WizardryClientApi.getParticle(
                     clientLevel,
                     WizardryParticles.SPHERE.get(),
                     hit.x, hit.y, hit.z
@@ -68,7 +68,7 @@ public class CelestialSmiteRaySpell extends AbstractRaySpell {
             );
             if (side == Direction.UP) {
                 Vec3 vec = hit.add(new Vec3(side.getUnitVec3f()).scale(GeometryUtils.ANTI_Z_FIGHTING_OFFSET));
-                WizardryClientApi.getInstance().getParticle(
+                WizardryClientApi.getParticle(
                         clientLevel,
                         WizardryParticles.SCORCH.get(),
                         vec.x, vec.y, vec.z

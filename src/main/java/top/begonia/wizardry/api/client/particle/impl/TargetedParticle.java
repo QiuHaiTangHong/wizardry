@@ -15,7 +15,7 @@ import top.begonia.wizardry.api.client.particle.renderer.CompositeParticleRender
 
 import javax.annotation.Nullable;
 
-public abstract class CompositeTargetedParticle<T extends TargetParticleOptions> extends CompositeParticle<T> {
+public abstract class TargetedParticle<T extends TargetParticleOptions> extends CompositeParticle<T> {
     private static final double THIRD_PERSON_AXIAL_OFFSET = 1.2;
     protected double targetX;
     protected double targetY;
@@ -25,7 +25,7 @@ public abstract class CompositeTargetedParticle<T extends TargetParticleOptions>
     @Nullable
     protected EntityReference<Entity> target = null;
 
-    public CompositeTargetedParticle(
+    public TargetedParticle(
             @NonNull T options,
             ClientLevel level,
             double x, double y, double z,
