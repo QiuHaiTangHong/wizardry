@@ -48,11 +48,11 @@ public class StormcloudEntity extends ScaledConstructEntity {
 
             for (int i = 0; i < 2 * areaFactor; i++) {
                 ClientLevel clientLevel = (ClientLevel) this.level();
-                WizardryClientApi.getInstance().getParticle(
+                WizardryClientApi.getParticle(
                         clientLevel,
                         WizardryParticles.CLOUD.get(),
                         0, 0, 0
-                ).ifPresent(p -> p.color(0.3f, 0.3f, 0.3f).shaded(true).spawn());
+                ).ifPresent(p -> p.color(0.3f, 0.3f, 0.3f).shaded(true));
             }
         }
 
@@ -85,11 +85,11 @@ public class StormcloudEntity extends ScaledConstructEntity {
                     );
                 } else {
                     ClientLevel clientLevel = (ClientLevel) this.level();
-                    WizardryClientApi.getInstance().getParticle(
+                    WizardryClientApi.getParticle(
                             clientLevel,
                             WizardryParticles.LIGHTNING.get(),
                             target.getX(), getY() + this.getBbHeight() / 2, target.getZ()
-                    ).ifPresent(p -> p.targetEntity(target).setScale(2.0F).spawn());
+                    ).ifPresent(p -> p.targetEntity(target).setScale(2.0F));
                     WizardryClientApi.getInstance().spawnShockParticles(
                             clientLevel,
                             target.getX(),

@@ -269,13 +269,13 @@ public class TornadoEntity extends ScaledConstructEntity {
 
                         if (options != null) {
                             double yPos1 = this.random.nextDouble() * 8;
-                            WizardryClientApi.getInstance().getParticle(
+                            WizardryClientApi.getParticle(
                                     this.level(),
                                     options,
                                     this.getX() + (this.random.nextDouble() * 2 - 1) * (yPos1 / 3 + 0.5d),
                                     this.getY() + yPos1,
                                     this.getZ() + (this.random.nextDouble() * 2 - 1) * (yPos1 / 3 + 0.5d)
-                            ).ifPresent(p -> p.time(40 + this.random.nextInt(10)).spawn());
+                            ).ifPresent(p -> p.time(40 + this.random.nextInt(10)));
                         }
                     }
                 }

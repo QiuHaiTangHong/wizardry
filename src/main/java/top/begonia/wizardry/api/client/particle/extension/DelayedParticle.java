@@ -1,4 +1,4 @@
-package top.begonia.wizardry.api.client.particle.extension.builder;
+package top.begonia.wizardry.api.client.particle.extension;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
@@ -15,14 +15,14 @@ import top.begonia.wizardry.api.client.particle.CompositeParticle;
  * @see CompositeParticle
  */
 @SuppressWarnings("UnusedReturnValue")
-public interface ParticleBuilder {
+public interface DelayedParticle {
     /**
      * 设置粒子的生命周期（tick 数）。
      *
      * @param time 生命周期时长
      * @return 当前访问器实例
      */
-    ParticleBuilder time(int time);
+    DelayedParticle time(int time);
 
     /**
      * 设置粒子的初始速度向量。
@@ -32,9 +32,9 @@ public interface ParticleBuilder {
      * @param zd Z 轴速度
      * @return 当前访问器实例
      */
-    ParticleBuilder speed(double xd, double yd, double zd);
+    DelayedParticle speed(double xd, double yd, double zd);
 
-    ParticleBuilder setScale(float scale);
+    DelayedParticle setScale(float scale);
 
     /**
      * 设置粒子的初始速度向量。
@@ -42,7 +42,7 @@ public interface ParticleBuilder {
      * @param vel 速度向量
      * @return 当前访问器实例
      */
-    default ParticleBuilder speed(@NonNull Vec3 vel) {
+    default DelayedParticle speed(@NonNull Vec3 vel) {
         return this.speed(vel.x, vel.y, vel.z);
     }
 
@@ -59,7 +59,7 @@ public interface ParticleBuilder {
      * @param hex ARGB 颜色值 (例如 {@code 0xFF0000FF} 表示不透明的红色)
      * @return 当前访问器实例
      */
-    default ParticleBuilder color(int hex) {
+    default DelayedParticle color(int hex) {
         float r = ((hex & 0xFF0000) >> 16) / 255.0F;
         float g = ((hex & 0xFF00) >> 8) / 255.0F;
         float b = ((hex & 0xFF)) / 255.0F;
@@ -83,7 +83,7 @@ public interface ParticleBuilder {
      * @param blue  蓝色分量
      * @return 当前访问器实例
      */
-    default ParticleBuilder color(float red, float green, float blue) {
+    default DelayedParticle color(float red, float green, float blue) {
         this.startColor(red, green, blue);
         this.endColor(red, green, blue);
         return this;
@@ -97,7 +97,7 @@ public interface ParticleBuilder {
      * @param blue  蓝色分量 (0.0-1.0)
      * @return 当前访问器实例
      */
-    ParticleBuilder startColor(float red, float green, float blue);
+    DelayedParticle startColor(float red, float green, float blue);
 
     /**
      * 设置粒子的结束颜色。
@@ -107,7 +107,7 @@ public interface ParticleBuilder {
      * @param blue  蓝色分量 (0.0-1.0)
      * @return 当前访问器实例
      */
-    ParticleBuilder endColor(float red, float green, float blue);
+    DelayedParticle endColor(float red, float green, float blue);
 
     /**
      * 设置粒子的结束颜色（ARGB Hex 格式）。
@@ -115,7 +115,7 @@ public interface ParticleBuilder {
      * @param hex ARGB 颜色值
      * @return 当前访问器实例
      */
-    default ParticleBuilder endColor(int hex) {
+    default DelayedParticle endColor(int hex) {
         float r = ((hex & 0xFF0000) >> 16) / 255.0F;
         float g = ((hex & 0xFF00) >> 8) / 255.0F;
         float b = ((hex & 0xFF)) / 255.0F;
@@ -128,7 +128,7 @@ public interface ParticleBuilder {
      * @param alpha 透明度 (0.0-1.0)，0.0 为完全透明，1.0 为完全不透明
      * @return 当前访问器实例
      */
-    ParticleBuilder alpha(float alpha);
+    DelayedParticle alpha(float alpha);
 
     /**
      * 设置粒子是否启用阴影效果。
@@ -136,7 +136,7 @@ public interface ParticleBuilder {
      * @param shaded true 如果粒子应根据光照产生阴影，false 否则
      * @return 当前访问器实例
      */
-    ParticleBuilder shaded(boolean shaded);
+    DelayedParticle shaded(boolean shaded);
 
     /**
      * 设置粒子是否受重力影响。
@@ -144,7 +144,7 @@ public interface ParticleBuilder {
      * @param gravity true 如果粒子应受重力向下加速，false 否则
      * @return 当前访问器实例
      */
-    ParticleBuilder gravity(boolean gravity);
+    DelayedParticle gravity(boolean gravity);
 
     /**
      * 设置粒子绕自身轴旋转的效果。
@@ -153,7 +153,7 @@ public interface ParticleBuilder {
      * @param speed  旋转角速度
      * @return 当前访问器实例
      */
-    ParticleBuilder spin(double radius, double speed);
+    DelayedParticle spin(double radius, double speed);
 
     /**
      * 设置粒子的朝向（偏航角和俯仰角）。
@@ -162,7 +162,7 @@ public interface ParticleBuilder {
      * @param pitch 俯仰角 (X 轴旋转角度)
      * @return 当前访问器实例
      */
-    ParticleBuilder facing(float yaw, float pitch);
+    DelayedParticle facing(float yaw, float pitch);
 
     /**
      * 根据方向设置粒子的朝向。
@@ -170,11 +170,11 @@ public interface ParticleBuilder {
      * @param direction 目标方向
      * @return 当前访问器实例
      */
-    default ParticleBuilder facing(@NonNull Direction direction) {
+    default DelayedParticle facing(@NonNull Direction direction) {
         return this.facing(direction.toYRot(), direction.getAxis().isVertical() ? direction.getAxisDirection().getStep() * -90.0F : 0.0F);
     }
 
-    ParticleBuilder linkEntity(Entity entity);
+    DelayedParticle linkEntity(Entity entity);
 
     /**
      * 设置粒子的目标位置。
@@ -187,7 +187,7 @@ public interface ParticleBuilder {
      * @param z 目标 Z 坐标
      * @return 当前访问器实例
      */
-    ParticleBuilder targetPosition(double x, double y, double z);
+    DelayedParticle virtualTargetPosition(double x, double y, double z);
 
     /**
      * 设置粒子的目标速度。
@@ -200,7 +200,7 @@ public interface ParticleBuilder {
      * @param vz 目标 Z 速度
      * @return 当前访问器实例
      */
-    ParticleBuilder targetVelocity(double vx, double vy, double vz);
+    DelayedParticle virtualTargetVelocity(double vx, double vy, double vz);
 
     /**
      * 设置粒子的目标实体。
@@ -211,7 +211,7 @@ public interface ParticleBuilder {
      * @param target 目标实体
      * @return 当前访问器实例
      */
-    ParticleBuilder targetEntity(Entity target);
+    DelayedParticle targetEntity(Entity target);
 
     /**
      * 设置粒子的长度或拉伸程度。
@@ -222,7 +222,7 @@ public interface ParticleBuilder {
      * @param length 长度值
      * @return 当前访问器实例
      */
-    ParticleBuilder length(double length);
+    DelayedParticle length(double length);
 
     /**
      * 设置粒子是否启用物理碰撞检测。
@@ -230,13 +230,5 @@ public interface ParticleBuilder {
      * @param hasPhysics true 如果粒子应与世界发生物理交互（如碰撞反弹），否则 false
      * @return 当前访问器实例
      */
-    ParticleBuilder physics(boolean hasPhysics);
-
-    /**
-     * 将配置好的粒子添加到粒子引擎中进行渲染。
-     * <p>
-     * 调用此方法后，粒子将被提交到客户端渲染队列，无法再修改其配置。
-     * </p>
-     */
-    void spawn();
+    DelayedParticle physics(boolean hasPhysics);
 }

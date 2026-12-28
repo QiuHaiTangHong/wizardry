@@ -116,13 +116,11 @@ public interface ISummonedCreature extends IOwnableEntity, ILifeTicksEntity, ISu
                 && thisEntity.level() instanceof ClientLevel clientLevel
                 && thisEntity.getRandom().nextInt(8) == 0
         ) {
-            WizardryClientApi.getInstance().getParticle(
+            WizardryClientApi.getParticle(
                     clientLevel,
                     WizardryParticles.DARK_MAGIC.get(),
                     thisEntity.getX(), thisEntity.getY() + thisEntity.getRandom().nextDouble() * 1.5, thisEntity.getZ()
-            ).ifPresent(p -> p.color(0.1f, 0.0f, 0.0f)
-                    .spawn()
-            );
+            ).ifPresent(p -> p.color(0.1f, 0.0f, 0.0f));
         }
     }
 

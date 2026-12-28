@@ -13,13 +13,13 @@ import top.begonia.wizardry.api.client.particle.renderer.buffer.AbstractVertexAt
 import top.begonia.wizardry.api.client.particle.renderer.buffer.NoTexVertexAttributeBuffer;
 import top.begonia.wizardry.api.client.particle.renderer.buffer.VertexAttributeBuffer;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
 public class CompositeParticleRenderState implements ParticleGroupRenderState {
     public static final int INITIAL_PARTICLE_CAPACITY = 1024;
-    private final Map<Layer, AbstractVertexAttributeBuffer> buffers = new HashMap<>();
+    private final Map<Layer, AbstractVertexAttributeBuffer> buffers = new LinkedHashMap<>();
     private int primitiveCount;
 
     @Override
@@ -55,7 +55,7 @@ public class CompositeParticleRenderState implements ParticleGroupRenderState {
         instance.addVertex(x1, y1, z1).setUv(u1, v1).setVertexColor(color).setLight(lightCoords);
         instance.addVertex(x2, y2, z2).setUv(u2, v2).setVertexColor(color).setLight(lightCoords);
         instance.addVertex(x3, y3, z3).setUv(u3, v3).setVertexColor(color).setLight(lightCoords);
-        ++this.primitiveCount;
+        this.primitiveCount += 1;
     }
 
     public NoTexTriangleStripBuilder addNoTexTriangleStrip(
@@ -92,7 +92,7 @@ public class CompositeParticleRenderState implements ParticleGroupRenderState {
         instance.addVertex(x0, y0, z0).setVertexColor(color).setLight(lightCoords);
         instance.addVertex(x1, y1, z1).setVertexColor(color).setLight(lightCoords);
         instance.addVertex(x2, y2, z2).setVertexColor(color).setLight(lightCoords);
-        ++this.primitiveCount;
+        this.primitiveCount += 1;
         return new NoTexTriangleStripBuilder(instance, this);
     }
 
@@ -122,7 +122,7 @@ public class CompositeParticleRenderState implements ParticleGroupRenderState {
 
         public NoTexTriangleStripBuilder addNoTexVertexAttribute(float x, float y, float z, int color, int lightCoords) {
             vertexAttributeBuffer.addVertex(x, y, z).setVertexColor(color).setLight(lightCoords);
-            this.state.primitiveCount++;
+            this.state.primitiveCount += 1;
             return this;
         }
 

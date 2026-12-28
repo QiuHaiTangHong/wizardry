@@ -119,7 +119,7 @@ public class ImbuementAltarBlockEntity extends BlockEntity {
 
                         int[] colours = ReceptacleBlock.PARTICLE_COLOURS.get(elements[i]);
 
-                        WizardryClientApi.getInstance().getParticle(
+                        WizardryClientApi.getParticle(
                                 clientLevel,
                                 clientLevel.getRandom(),
                                 WizardryParticles.DUST.get(),
@@ -131,7 +131,6 @@ public class ImbuementAltarBlockEntity extends BlockEntity {
                                 .color(colours[1])
                                 .endColor(colours[2])
                                 .time(50)
-                                .spawn()
                         );
                     }
                 }

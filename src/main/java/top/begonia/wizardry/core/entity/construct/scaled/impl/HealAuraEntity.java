@@ -90,7 +90,7 @@ public class HealAuraEntity extends ScaledConstructEntity {
                 double radius = this.random.nextDouble() * (this.getBbWidth() / 2);
                 float angle = this.random.nextFloat() * (float) Math.PI * 2;
                 ClientLevel clientLevel = (ClientLevel) this.level();
-                WizardryClientApi.getInstance().getParticle(
+                WizardryClientApi.getParticle(
                         clientLevel,
                         WizardryParticles.SPARKLE.get(),
                         this.getX() + radius * Mth.cos(angle),
@@ -99,7 +99,6 @@ public class HealAuraEntity extends ScaledConstructEntity {
                 ).ifPresent(p -> p.speed(0.0F, 0.05F, 0.0F)
                         .time(48 + this.random.nextInt(12))
                         .color(1.0f, 1.0f, brightness)
-                        .spawn()
                 );
             }
         }

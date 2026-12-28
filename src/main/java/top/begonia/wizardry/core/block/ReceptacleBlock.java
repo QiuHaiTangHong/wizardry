@@ -134,10 +134,12 @@ public class ReceptacleBlock extends BaseEntityBlock {
         return super.useWithoutItem(state, level, pos, player, hitResult);
     }
 
+    private static boolean os = false;
+
     @Override
     public void animateTick(@NonNull BlockState state, @NonNull Level level, @NonNull BlockPos pos, @NonNull RandomSource rand) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (blockEntity instanceof ReceptacleBlockEntity receptacleBlockEntity) {
+        if (blockEntity instanceof ReceptacleBlockEntity receptacleBlockEntity && !os) {
             ElementEnum element = receptacleBlockEntity.getElement();
             if (element != null) {
                 Direction facing = state.getValue(BlockStateProperties.FACING).getOpposite();
@@ -153,27 +155,25 @@ public class ReceptacleBlock extends BaseEntityBlock {
                             centre.x, centre.y, centre.z
                     ).ifPresent(p -> p
                             .setScale(0.35f)
-                            .time(48)
+                            .time(10000)
                             .color(colours[0])
-                            .spawn()
                     );
-                    double r = 0.12;
-                    for (int i = 0; i < 3; i++) {
-                        double x = r * (rand.nextDouble() * 2 - 1);
-                        double y = r * (rand.nextDouble() * 2 - 1);
-                        double z = r * (rand.nextDouble() * 2 - 1);
-                        WizardryClientApi.getParticle(
-                                clientLevel,
-                                WizardryParticles.DUST.get(),
-                                centre.x + x, centre.y + y, centre.z + z
-                        ).ifPresent(p -> p
-                                .speed(x * -0.03, 0.02, z * -0.03)
-                                .time(24 + rand.nextInt(8))
-                                .color(colours[1])
-                                .endColor(colours[2])
-                                .spawn()
-                        );
-                    }
+                    os = true;
+//                    for (int i = 0; i < 3; i++) {
+//                        double x = 0.12 * (rand.nextDouble() * 2 - 1);
+//                        double y = 0.12 * (rand.nextDouble() * 2 - 1);
+//                        double z = 0.12 * (rand.nextDouble() * 2 - 1);
+//                        WizardryClientApi.getParticle(
+//                                clientLevel,
+//                                WizardryParticles.DUST.get(),
+//                                centre.x + x, centre.y + y, centre.z + z
+//                        ).ifPresent(p -> p
+//                                .speed(x * -0.03, 0.02, z * -0.03)
+//                                .time(24 + rand.nextInt(8))
+//                                .color(colours[1])
+//                                .endColor(colours[2])
+//                        );
+//                    }
                 }
             }
         }

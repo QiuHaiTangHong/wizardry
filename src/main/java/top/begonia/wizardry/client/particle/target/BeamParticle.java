@@ -2,9 +2,12 @@ package top.begonia.wizardry.client.particle.target;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.api.client.particle.extension.Layer;
 import top.begonia.wizardry.api.client.particle.impl.TargetedParticle;
@@ -31,114 +34,117 @@ public class BeamParticle extends TargetedParticle<TargetParticleOptions> {
     protected void extractSurface(
             @NonNull CompositeParticleRenderState state,
             @NonNull Camera camera,
-            @NonNull Vec3 renderPosition,
-            @NonNull Vec3 renderColor,
+            @NonNull Vec3 startPosition,
+            @NonNull Vec3 endPosition,
             Quaternionf renderRotation,
             float partialTick,
-            float alpha,
-            float scale
+            double length
     ) {
-//        float scale = this.scale;
+        float scale = this.scale;
 //        if (this.lifetime > 0) {
-//            float ageFraction = (this.age + partialTick - 1) / this.lifetime;
-//            // Squaring this makes it look smoother than a linear shrinking effect
-//            scale = scale * (1 - ageFraction * ageFraction);
+//            float ageFraction = ((float) this.age + partialTick - 1.0F) / (float) this.lifetime;
+//            scale = this.scale * (1.0F - ageFraction * ageFraction);
 //        }
-//        double length = extractFlow.getAdditionalData("length", Double.class);
-//        Vec3 startPos = extractFlow.getVec3Position();
-//        Vec3 targetDirectionVec = extractFlow.getAdditionalData("targetDirectionVec", Vec3.class);
-//        Vec3 endPos = targetDirectionVec.scale(length).add(startPos);
-//        for (int layer = 0; layer < 3; layer++) {
-//            drawSegment(extractFlow, layer,
-//                    startPos,
-//                    endPos,
-//                    scale * THICKNESS
-//            );
-//        }
+        float thickness = THICKNESS * scale;
+        Vec3 localStart = new Vec3(0.0D, 0.0D, 0.0D);
+        Vec3 localEnd = new Vec3(0.0D, 0.0D, length);
+        this.addShearedBox(
+                state, startPosition, renderRotation,
+                localStart, localEnd,
+                0.25F * thickness,
+                1.0F, 1.0F, 1.0F, 1.0F
+        );
+
+        this.addShearedBox(
+                state, startPosition, renderRotation,
+                localStart, localEnd,
+                0.6F * thickness,
+                (this.startRed + 1.0F) * 0.5F,
+                (this.startGreen + 1.0F) * 0.5F,
+                (this.startBlue + 1.0F) * 0.5F,
+                0.65F
+        );
+
+        this.addShearedBox(
+                state, startPosition, renderRotation,
+                localStart, localEnd,
+                thickness,
+                this.startRed,
+                this.startGreen,
+                this.startBlue,
+                0.3F
+        );
+    }
+
+    private void addShearedBox(
+            @NonNull CompositeParticleRenderState state,
+            @NonNull Vec3 origin,
+            @NonNull Quaternionf rotation,
+            @NonNull Vec3 localStart,
+            @NonNull Vec3 localEnd,
+            float width,
+            float r, float g, float b, float a
+    ) {
+        float[] signs = {
+                -1, -1,
+                -1, -1,
+                -1, +1,
+                -1, +1,
+                +1, +1,
+                +1, +1,
+                +1, -1,
+                +1, -1,
+                -1, -1,
+                -1, -1
+        };
+
+        int vertexCount = signs.length / 2;
+        int color = ARGB.colorFromFloat(a, r, g, b);
+        int light = LightCoordsUtil.FULL_BRIGHT;
+
+        // 第一个顶点
+        float sx0 = signs[0] * width;
+        float sy0 = signs[1] * width;
+        Vec3 p0 = transform(origin, rotation, localStart.x + sx0, localStart.y + sy0, localStart.z);
+        float x0 = (float) p0.x, y0 = (float) p0.y, z0 = (float) p0.z;
+
+        float sx1 = signs[2] * width;
+        float sy1 = signs[3] * width;
+        Vec3 p1 = transform(origin, rotation, localEnd.x + sx1, localEnd.y + sy1, localEnd.z);
+        float x1 = (float) p1.x, y1 = (float) p1.y, z1 = (float) p1.z;
+
+        float sx2 = signs[4] * width;
+        float sy2 = signs[5] * width;
+        Vec3 p2 = transform(origin, rotation, localStart.x + sx2, localStart.y + sy2, localStart.z);
+        float x2 = (float) p2.x, y2 = (float) p2.y, z2 = (float) p2.z;
+
+        CompositeParticleRenderState.NoTexTriangleStripBuilder builder = state.addNoTexTriangleStrip(
+                this.getLayer(),
+                x0, y0, z0,
+                x1, y1, z1,
+                x2, y2, z2,
+                color, light
+        );
+
+        // 追加剩余顶点
+        for (int i = 3; i < vertexCount; i++) {
+            float sx = signs[i * 2] * width;
+            float sy = signs[i * 2 + 1] * width;
+            boolean atStart = (i % 2 == 0);
+            float lz = atStart ? (float) localStart.z : (float) localEnd.z;
+            Vec3 p = transform(origin, rotation, (atStart ? (float) localStart.x : (float) localEnd.x) + sx,
+                    (atStart ? (float) localStart.y : (float) localEnd.y) + sy, lz);
+            builder.addNoTexVertexAttribute((float) p.x, (float) p.y, (float) p.z, color, light);
+        }
+    }
+
+    private static @NonNull Vec3 transform(@NonNull Vec3 origin, Quaternionf rotation, double lx, double ly, double lz) {
+        Vector3f v = new Vector3f((float) lx, (float) ly, (float) lz).rotate(rotation);
+        return new Vec3(origin.x + v.x, origin.y + v.y, origin.z + v.z);
     }
 
     @Override
     protected @NonNull Layer getLayer() {
-        return Layer.TRANSLUCENT_TRIANGLE_DEPTH_WRITE;
+        return Layer.TRANSLUCENT_NO_TEX_TRIANGLE_NO_DEPTH_WRITE;
     }
-
-//    private void drawSegment(
-//            @NonNull ExtractFlow extractFlow,
-//            int layer,
-//            Vec3 startPos,
-//            Vec3 endPos,
-//            float thickness
-//    ) {
-//        float red = extractFlow.getRed();
-//        float green = extractFlow.getGreen();
-//        float blue = extractFlow.getBlue();
-//        switch (layer) {
-//            case 0:
-//                drawShearedBox(extractFlow, startPos, endPos, 0.25f * thickness, 1, 1, 1, 1);
-//                break;
-//            case 1:
-//                drawShearedBox(extractFlow, startPos, endPos, 0.6f * thickness, (red + 1) / 2, (green + 1) / 2,
-//                        (blue + 1) / 2, 0.65f);
-//                break;
-//            case 2:
-//                drawShearedBox(extractFlow, startPos, endPos, thickness, red, green, blue, 0.3f);
-//                break;
-//        }
-//    }
-//
-//    private void drawShearedBox(
-//            @NonNull ExtractFlow extractFlow,
-//            Vec3 startPos,
-//            @NonNull Vec3 endPos,
-//            float width,
-//            float r, float g, float b, float a
-//    ) {
-//        int color = ARGB.colorFromFloat(a, r, g, b);
-//        int light = LightCoordsUtil.FULL_BRIGHT;
-//        Vec3 direction = endPos.subtract(startPos).normalize();
-//        Vec3 up = new Vec3(0, 1, 0);
-//        if (Math.abs(direction.dot(up)) > 0.999) {
-//            up = new Vec3(1, 0, 0);
-//        }
-//        Vec3 right = direction.cross(up).normalize();
-//        up = right.cross(direction).normalize();
-//        Vec3 s1 = startPos
-//                .subtract(right.scale(width))
-//                .subtract(up.scale(width));
-//        Vec3 e1 = endPos
-//                .subtract(right.scale(width))
-//                .subtract(up.scale(width));
-//        Vec3 s2 = startPos
-//                .subtract(right.scale(width))
-//                .add(up.scale(width));
-//        Vec3 e2 = endPos
-//                .subtract(right.scale(width))
-//                .add(up.scale(width));
-//        Vec3 s3 = startPos
-//                .add(right.scale(width))
-//                .add(up.scale(width));
-//        Vec3 e3 = endPos
-//                .add(right.scale(width))
-//                .add(up.scale(width));
-//        Vec3 s4 = startPos
-//                .add(right.scale(width))
-//                .subtract(up.scale(width));
-//        Vec3 e4 = endPos
-//                .add(right.scale(width))
-//                .subtract(up.scale(width));
-//        CompositeParticleRenderState state = extractFlow.getState();
-//        state.addNoTexTriangleStrip(
-//                        Layer.NO_TEX_TRANSLUCENT_TRIANGLE,
-//                        s1, e1, s2,
-//                        color,
-//                        light
-//                )
-//                .addNoTexVertexAttribute(e2, color, light)
-//                .addNoTexVertexAttribute(s3, color, light)
-//                .addNoTexVertexAttribute(e3, color, light)
-//                .addNoTexVertexAttribute(s4, color, light)
-//                .addNoTexVertexAttribute(e4, color, light)
-//                .addNoTexVertexAttribute(s1, color, light)
-//                .addNoTexVertexAttribute(e1, color, light);
-//    }
 }

@@ -61,13 +61,11 @@ public class DecayEntity extends MagicConstructEntity {
             float angle = this.random.nextFloat() * (float) Math.PI * 2;
             float brightness = this.random.nextFloat() * 0.4f;
 
-            WizardryClientApi.getInstance().getParticle(
+            WizardryClientApi.getParticle(
                     clientLevel,
                     WizardryParticles.DARK_MAGIC.get(),
                     this.getX() + radius * Mth.cos(angle), this.getY(), this.getZ() + radius * Mth.sin(angle)
-            ).ifPresent(p -> p.color(brightness, 0, brightness + 0.1f)
-                    .spawn()
-            );
+            ).ifPresent(p -> p.color(brightness, 0, brightness + 0.1f));
         }
     }
 }

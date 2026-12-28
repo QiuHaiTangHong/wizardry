@@ -108,7 +108,6 @@ public class LecternBlock extends BaseEntityBlock {
                     .color(1.0f, 1.0f, 0.65f)
                     .endColor(0.7f, 0.0f, 1.0f)
                     .shaded(false)
-                    .spawn()
             );
         }
     }

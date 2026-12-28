@@ -93,7 +93,7 @@ public class BlizzardEntity extends ScaledConstructEntity {
             ClientLevel clientLevel = (ClientLevel) this.level();
             for (int i = 0; i < 6; i++) {
                 double speed = (this.getRandom().nextBoolean() ? 1 : -1) * (0.1 + 0.05 * this.getRandom().nextDouble());
-                WizardryClientApi.getInstance().getParticle(
+                WizardryClientApi.getParticle(
                         clientLevel,
                         WizardryParticles.SNOW.get(),
                         this.getX(), this.getY() + this.getRandom().nextDouble() * this.getBbHeight(), this.getZ()
@@ -102,13 +102,12 @@ public class BlizzardEntity extends ScaledConstructEntity {
                         .setScale(2)
                         .spin(this.getRandom().nextDouble() * (radius - 0.5) + 0.5, speed)
                         .shaded(true)
-                        .spawn()
                 );
             }
 
             for (int i = 0; i < 3; i++) {
                 double speed = (this.getRandom().nextBoolean() ? 1 : -1) * (0.05 + 0.02 * this.getRandom().nextDouble());
-                WizardryClientApi.getInstance().getParticle(
+                WizardryClientApi.getParticle(
                         clientLevel,
                         WizardryParticles.CLOUD.get(),
                         this.getX(), this.getY() + this.getRandom().nextDouble() * (this.getBbHeight() - 0.5), this.getZ()
@@ -116,7 +115,6 @@ public class BlizzardEntity extends ScaledConstructEntity {
                         .color(0xffffff)
                         .shaded(true)
                         .spin(this.getRandom().nextDouble() * (radius - 1) + 0.5, speed)
-                        .spawn()
                 );
             }
         }

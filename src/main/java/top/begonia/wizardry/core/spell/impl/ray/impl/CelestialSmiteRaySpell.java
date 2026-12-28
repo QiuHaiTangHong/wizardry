@@ -13,7 +13,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 import top.begonia.wizardry.api.client.WizardryClientApi;
-import top.begonia.wizardry.client.util.GeometryUtils;
 import top.begonia.wizardry.core.damage.WizardryDamageSource;
 import top.begonia.wizardry.core.damage.WizardryDamageTypes;
 import top.begonia.wizardry.core.data.constant.definition.spell.part.SpellContext;
@@ -51,32 +50,29 @@ public class CelestialSmiteRaySpell extends AbstractRaySpell {
                     clientLevel,
                     WizardryParticles.BEAM.get(),
                     hit.x, level.getHeight(), hit.z
-            ).ifPresent(p -> p.targetPosition(hit.x, hit.y, hit.z)
+            ).ifPresent(p -> p.virtualTargetPosition(hit.x, hit.y, hit.z)
                     .setScale(8)
                     .color(0xffbf00)
-                    .time(10)
-                    .spawn()
+                    .time(100000)
             );
 
-            WizardryClientApi.getParticle(
-                    clientLevel,
-                    WizardryParticles.SPHERE.get(),
-                    hit.x, hit.y, hit.z
-            ).ifPresent(p -> p.setScale(4)
-                    .color(0xfff098)
-                    .spawn()
-            );
-            if (side == Direction.UP) {
-                Vec3 vec = hit.add(new Vec3(side.getUnitVec3f()).scale(GeometryUtils.ANTI_Z_FIGHTING_OFFSET));
-                WizardryClientApi.getParticle(
-                        clientLevel,
-                        WizardryParticles.SCORCH.get(),
-                        vec.x, vec.y, vec.z
-                ).ifPresent(p -> p.facing(side)
-                        .setScale(3)
-                        .spawn()
-                );
-            }
+//            WizardryClientApi.getParticle(
+//                    clientLevel,
+//                    WizardryParticles.SPHERE.get(),
+//                    hit.x, hit.y, hit.z
+//            ).ifPresent(p -> p.setScale(4)
+//                    .color(0xfff098)
+//            );
+//            if (side == Direction.UP) {
+//                Vec3 vec = hit.add(new Vec3(side.getUnitVec3f()).scale(GeometryUtils.ANTI_Z_FIGHTING_OFFSET));
+//                WizardryClientApi.getParticle(
+//                        clientLevel,
+//                        WizardryParticles.SCORCH.get(),
+//                        vec.x, vec.y, vec.z
+//                ).ifPresent(p -> p.facing(side)
+//                        .setScale(3)
+//                );
+//            }
         }
 
         return true;

@@ -92,7 +92,6 @@ public class FireBombEntity extends BombEntity {
                 hitPos.x, hitPos.y, hitPos.z
         ).ifPresent(p -> p.setScale(5 * blastMultiplier)
                 .color(1.0f, 0.6f, 0.0f)
-                .spawn()
         );
         for (int i = 0; i < 60 * this.blastMultiplier; i++) {
             WizardryClientApi.getParticle(
@@ -103,7 +102,6 @@ public class FireBombEntity extends BombEntity {
                     2 * blastMultiplier, false
             ).ifPresent(p -> p.time(10 + this.random.nextInt(4))
                     .setScale(2 + this.random.nextFloat())
-                    .spawn()
             );
 
             WizardryClientApi.getParticle(
@@ -114,7 +112,6 @@ public class FireBombEntity extends BombEntity {
                     2 * blastMultiplier,
                     false
             ).ifPresent(p -> p.color(1.0f, 0.2f + this.getRandom().nextFloat() * 0.4f, 0.0f)
-                    .spawn()
             );
         }
 

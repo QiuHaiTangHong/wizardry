@@ -21,8 +21,8 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import top.begonia.wizardry.api.client.WizardryClientApi;
-import top.begonia.wizardry.api.core.entity.hybrid.ISummonedCreature;
 import top.begonia.wizardry.api.core.entity.ai.control.VexMoveControl;
+import top.begonia.wizardry.api.core.entity.hybrid.ISummonedCreature;
 import top.begonia.wizardry.core.entity.living.vex.AbstractVexFlavorEntity;
 import top.begonia.wizardry.core.registry.WizardryParticles;
 
@@ -100,7 +100,6 @@ public class VexMinionEntity extends AbstractVexFlavorEntity implements Traceabl
         this.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
     }
 
-    @SuppressWarnings("deprecation")
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(
             @NonNull ServerLevelAccessor level,
@@ -137,15 +136,13 @@ public class VexMinionEntity extends AbstractVexFlavorEntity implements Traceabl
     private void spawnParticleEffect() {
         if (this.level() instanceof ClientLevel clientLevel) {
             for (int i = 0; i < 15; i++) {
-                WizardryClientApi.getInstance().getParticle(
+                WizardryClientApi.getParticle(
                         clientLevel,
                         WizardryParticles.DARK_MAGIC.get(),
                         this.getX() + this.getRandom().nextFloat(),
                         this.getY() + this.getRandom().nextFloat(),
                         this.getZ() + this.getRandom().nextFloat()
-                ).ifPresent(p -> p.color(0.3f, 0.3f, 0.3f)
-                        .spawn()
-                );
+                ).ifPresent(p -> p.color(0.3f, 0.3f, 0.3f));
             }
         }
     }

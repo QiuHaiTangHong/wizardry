@@ -49,7 +49,6 @@ public class PoisonBombEntity extends BombEntity {
                 hitPos.x, hitPos.y, hitPos.z
         ).ifPresent(p -> p.setScale(5 * blastMultiplier)
                 .color(0.2f + this.random.nextFloat() * 0.3f, 0.6f, 0.0f)
-                .spawn()
         );
 
         for (int i = 0; i < 60 * blastMultiplier; i++) {
@@ -63,7 +62,6 @@ public class PoisonBombEntity extends BombEntity {
             ).ifPresent(p -> p.time(35)
                     .setScale(2.0f)
                     .color(0.2f + this.random.nextFloat() * 0.3f, 0.6f, 0.0f)
-                    .spawn()
             );
 
             WizardryClientApi.getParticle(
@@ -73,9 +71,7 @@ public class PoisonBombEntity extends BombEntity {
                     hitPos.x(), hitPos.y(), hitPos.z(),
                     2 * blastMultiplier,
                     false
-            ).ifPresent(p -> p.color(0.2f + this.random.nextFloat() * 0.2f, 0.8f, 0.0f)
-                    .spawn()
-            );
+            ).ifPresent(p -> p.color(0.2f + this.random.nextFloat() * 0.2f, 0.8f, 0.0f));
         }
         this.level().addParticle(ParticleTypes.EXPLOSION, hitPos.x(), hitPos.y(), hitPos.z(), 0, 0, 0);
     }

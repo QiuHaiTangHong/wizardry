@@ -89,7 +89,7 @@ public class WitheringTotemEntity extends ScaledConstructEntity {
         double radius = WizardrySpells.WITHERING_TOTEM.get().getBaseProperty(AbstractSpell.EFFECT_RADIUS) * this.getSizeMultiplier();
 
         if (this.level().isClientSide()) {
-            WizardryClientApi.getInstance().getParticle(
+            WizardryClientApi.getParticle(
                     (ClientLevel) this.level(),
                     this.random,
                     WizardryParticles.DUST.get(),
@@ -99,7 +99,6 @@ public class WitheringTotemEntity extends ScaledConstructEntity {
             ).ifPresent(p -> p.speed(0, -0.02 - this.random.nextFloat() * 0.01, 0)
                     .color(0xf575f5)
                     .endColor(0x382366)
-                    .spawn()
             );
 
             for (int i = 0; i < PERIMETER_PARTICLE_DENSITY; i++) {
@@ -119,14 +118,13 @@ public class WitheringTotemEntity extends ScaledConstructEntity {
                 );
 
                 if (y != null) {
-                    WizardryClientApi.getInstance().getParticle(
+                    WizardryClientApi.getParticle(
                             (ClientLevel) this.level(),
                             WizardryParticles.DUST.get(),
                             x, y, z
                     ).ifPresent(p -> p.speed(0, 0.01, 0)
                             .color(0xf575f5)
                             .endColor(0x382366)
-                            .spawn()
                     );
                 }
             }
@@ -185,7 +183,7 @@ public class WitheringTotemEntity extends ScaledConstructEntity {
 //                    );
 
                     for (int i = 0; i < 3; i++) {
-                        WizardryClientApi.getInstance().getParticle(
+                        WizardryClientApi.getParticle(
                                 (ClientLevel) this.level(),
                                 this.random,
                                 WizardryParticles.DUST.get(),
@@ -195,7 +193,6 @@ public class WitheringTotemEntity extends ScaledConstructEntity {
                         ).ifPresent(p -> p.speed(pos.subtract(centre).normalize().scale(-0.1))
                                 .color(0x0c0024)
                                 .endColor(0x610017)
-                                .spawn()
                         );
                     }
                 }
@@ -237,14 +234,13 @@ public class WitheringTotemEntity extends ScaledConstructEntity {
 
         if (this.level().isClientSide()) {
             Vec3 pos = GeometryUtils.getCentre(this);
-            WizardryClientApi.getInstance().getParticle(
+            WizardryClientApi.getParticle(
                     (ClientLevel) this.level(),
                     WizardryParticles.SPHERE.get(),
                     pos.x, pos.y, pos.z
             ).ifPresent(p -> p.setScale((float) radius)
                     .color(0xbe1a53)
                     .endColor(0x210f4a)
-                    .spawn()
             );
         }
 

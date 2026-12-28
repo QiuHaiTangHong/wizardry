@@ -49,7 +49,6 @@ public class SmokeBombEntity extends BombEntity {
                 hitPos.x, hitPos.y, hitPos.z
         ).ifPresent(p -> p.setScale(5 * blastMultiplier)
                 .color(0.0f, 0.0f, 0.0f)
-                .spawn()
         );
 
         this.level().addParticle(ParticleTypes.EXPLOSION, hitPos.x(), hitPos.y(), hitPos.z(), 0, 0, 0);
@@ -67,8 +66,7 @@ public class SmokeBombEntity extends BombEntity {
                         p.setScale(5 * blastMultiplier)
                                 .color(brightness, brightness, brightness)
                                 .time(80 + this.random.nextInt(12))
-                                .shaded(true)
-                                .spawn();
+                                .shaded(true);
                     }
             );
 
@@ -81,8 +79,7 @@ public class SmokeBombEntity extends BombEntity {
                     false
             ).ifPresent(p -> {
                         float brightness = this.random.nextFloat() * 0.3f;
-                        p.color(brightness, brightness, brightness)
-                                .spawn();
+                        p.color(brightness, brightness, brightness);
                     }
             );
         }

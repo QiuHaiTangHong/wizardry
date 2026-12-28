@@ -63,7 +63,7 @@ public class RadiantTotemEntity extends ScaledConstructEntity {
 
         if (this.level().isClientSide()) {
             ClientLevel clientLevel = (ClientLevel) this.level();
-            WizardryClientApi.getInstance().getParticle(
+            WizardryClientApi.getParticle(
                     clientLevel,
                     this.random,
                     WizardryParticles.DUST.get(),
@@ -73,7 +73,6 @@ public class RadiantTotemEntity extends ScaledConstructEntity {
             ).ifPresent(p -> p.speed(0, -0.02 - this.random.nextFloat() * 0.01, 0)
                     .color(0xffffff)
                     .endColor(0xffec90)
-                    .spawn()
             );
 
             for (int i = 0; i < PERIMETER_PARTICLE_DENSITY; i++) {
@@ -93,14 +92,13 @@ public class RadiantTotemEntity extends ScaledConstructEntity {
                 );
 
                 if (y != null) {
-                    WizardryClientApi.getInstance().getParticle(
+                    WizardryClientApi.getParticle(
                             clientLevel,
                             WizardryParticles.DUST.get(),
                             x, y, z
                     ).ifPresent(p -> p.speed(0, 0.01, 0)
                             .color(0xffffff)
                             .endColor(0xffec90)
-                            .spawn()
                     );
                 }
             }
@@ -128,8 +126,9 @@ public class RadiantTotemEntity extends ScaledConstructEntity {
 
             if (ally.getHealth() < ally.getMaxHealth()) {
                 // Slightly slower than healing aura, and it only does 1 at a time (without potency modifiers)
-                if (ally.tickCount % 8 == 0)
+                if (ally.tickCount % 8 == 0) {
                     ally.heal(WizardrySpells.RADIANT_TOTEM.get().getBaseProperty(AbstractSpell.HEALTH));
+                }
                 targetsRemaining--;
 
                 if (this.level().isClientSide()) {

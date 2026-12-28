@@ -25,8 +25,8 @@ vec4 calculateFinalColor(vec4 color) {
 
 void main() {
     vec4 color = vertexColor * ColorModulator;
-    if (color.a < 0.1) {
-        discard;
+    if (color.a < 1.0/255.0) {
+            discard;
     }
     #ifdef OIT_ALPHA_ONLY
     executeAlphaOnlyPhase(gl_FragCoord.z, color.a);

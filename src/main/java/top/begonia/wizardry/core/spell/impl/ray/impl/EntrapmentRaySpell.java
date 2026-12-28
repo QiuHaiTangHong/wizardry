@@ -70,13 +70,11 @@ public class EntrapmentRaySpell extends AbstractRaySpell {
     protected void spawnParticle(Level level, double x, double y, double z, double vx, double vy, double vz) {
         if (level instanceof ClientLevel clientLevel) {
             clientLevel.addParticle(ParticleTypes.PORTAL, x, y - 0.5, z, 0, 0, 0);
-            WizardryClientApi.getInstance().getParticle(
+            WizardryClientApi.getParticle(
                     clientLevel,
                     WizardryParticles.DARK_MAGIC.get(),
                     x, y, z
-            ).ifPresent(p -> p.color(0.1f, 0.0f, 0.0f)
-                    .spawn()
-            );
+            ).ifPresent(p -> p.color(0.1f, 0.0f, 0.0f));
         }
     }
 }

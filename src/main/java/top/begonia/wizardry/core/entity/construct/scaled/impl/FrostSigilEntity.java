@@ -82,13 +82,13 @@ public class FrostSigilEntity extends ScaledConstructEntity {
             double radius = (0.5 + this.random.nextDouble() * 0.3) * this.getBbWidth() / 2;
             float angle = this.random.nextFloat() * (float) Math.PI * 2;
             ClientLevel clientLevel = (ClientLevel) this.level();
-            WizardryClientApi.getInstance().getParticle(
+            WizardryClientApi.getParticle(
                     clientLevel,
                     WizardryParticles.SNOW.get(),
                     this.getX() + radius * Mth.cos(angle),
                     this.getY() + 0.1,
                     this.getZ() + radius * Mth.sin(angle)
-            ).ifPresent(p -> p.speed(0, 0, 0).spawn());
+            ).ifPresent(p -> p.speed(0, 0, 0));
         }
     }
 }

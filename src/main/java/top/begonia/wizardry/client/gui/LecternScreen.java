@@ -254,7 +254,6 @@ public class LecternScreen extends SpellInfoScreen implements ISpellSortable {
                                                 ).ifPresent(p -> p.facing(side)
                                                         .color(0.9f, 0.5f, 0.8f)
                                                         .endColor(0.7f, 0.0f, 1.0f)
-                                                        .spawn()
                                                 );
                                             }
                                             level.playLocalSound(

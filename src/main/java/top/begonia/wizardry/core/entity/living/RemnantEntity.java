@@ -59,6 +59,7 @@ public class RemnantEntity extends AbstractVexFlavorEntity implements IAttachedE
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
 
+    @Override
     protected void defineSynchedData(SynchedEntityData.@NonNull Builder entityData) {
         super.defineSynchedData(entityData);
         entityData.define(ELEMENT, 1);
@@ -74,7 +75,7 @@ public class RemnantEntity extends AbstractVexFlavorEntity implements IAttachedE
             int[] colours = ReceptacleBlock.PARTICLE_COLOURS.get(this.getElement());
 
             if (this.random.nextInt(10) == 0) {
-                WizardryClientApi.getInstance().getParticle(
+                WizardryClientApi.getParticle(
                         clientLevel,
                         WizardryParticles.FLASH.get(),
                         0, this.getBbHeight() / 2, 0
@@ -82,7 +83,6 @@ public class RemnantEntity extends AbstractVexFlavorEntity implements IAttachedE
                         .linkEntity(this)
                         .time(48)
                         .color(colours[0])
-                        .spawn()
                 );
             }
 
@@ -93,7 +93,7 @@ public class RemnantEntity extends AbstractVexFlavorEntity implements IAttachedE
             if (this.deathTime > 0) {
                 // Spew out particles on death
                 for (int i = 0; i < 8; i++) {
-                    WizardryClientApi.getInstance().getParticle(
+                    WizardryClientApi.getParticle(
                             clientLevel,
                             this.random,
                             WizardryParticles.DUST.get(),
@@ -102,11 +102,10 @@ public class RemnantEntity extends AbstractVexFlavorEntity implements IAttachedE
                     ).ifPresent(p -> p.time(12)
                             .color(colours[1])
                             .endColor(colours[2])
-                            .spawn()
                     );
                 }
             } else {
-                WizardryClientApi.getInstance().getParticle(
+                WizardryClientApi.getParticle(
                         clientLevel,
                         WizardryParticles.DUST.get(),
                         centre.x + x, centre.y + y, centre.z + z
@@ -114,7 +113,6 @@ public class RemnantEntity extends AbstractVexFlavorEntity implements IAttachedE
                         .time(24 + this.random.nextInt(8))
                         .color(colours[1])
                         .endColor(colours[2])
-                        .spawn()
                 );
             }
         }
@@ -140,7 +138,7 @@ public class RemnantEntity extends AbstractVexFlavorEntity implements IAttachedE
         valueInput.read("BoundOrigin", BlockPos.CODEC).ifPresent(pos -> this.boundOrigin = pos);
     }
 
-    @SuppressWarnings("deprecation")
+    @Override
     public @Nullable SpawnGroupData finalizeSpawn(
             @NonNull ServerLevelAccessor level,
             @NonNull DifficultyInstance difficulty,

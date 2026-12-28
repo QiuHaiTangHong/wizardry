@@ -3,20 +3,23 @@ package top.begonia.wizardry.api.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import top.begonia.wizardry.Wizardry;
 import top.begonia.wizardry.api.client.data.ClientDataManager;
-import top.begonia.wizardry.api.client.particle.CompositeParticle;
-import top.begonia.wizardry.api.client.particle.utils.ParticleBuilder;
+import top.begonia.wizardry.api.client.particle.extension.DelayedParticle;
 import top.begonia.wizardry.api.core.data.IResultData;
+import top.begonia.wizardry.core.registry.WizardryParticles;
 
 import java.util.Map;
 import java.util.Optional;
@@ -55,32 +58,63 @@ public class WizardryClientApi {
         return this.dataManager.getAllDataByType(expectedType);
     }
 
-    public void spawnHealParticles(Level level, LivingEntity entity) {
-        ParticleBuilder.spawnHealParticles(level, entity);
+    public void spawnHealParticles(Level level, @NonNull LivingEntity entity) {
+        Vec3 entityPos = entity.position();
+        for (int i = 0; i < 10; i++) {
+            double x = entityPos.x() + level.getRandom().nextDouble() * 2 - 1;
+            double y = entityPos.y() + entity.getEyeHeight() - 0.5 + level.getRandom().nextDouble();
+            double z = entityPos.z() + level.getRandom().nextDouble() * 2 - 1;
+            WizardryClientApi.getParticle(
+                    level,
+                    WizardryParticles.SPARKLE.get(),
+                    x, y, z
+            ).ifPresent(p -> p.speed(0, 0.1, 0)
+                    .color(1, 1, 0.3F)
+            );
+        }
+
+        WizardryClientApi.getParticle(
+                level,
+                WizardryParticles.BUFF.get(),
+                entityPos.x(), entityPos.y(), entityPos.z()
+        ).ifPresent(p -> p.linkEntity(entity)
+                .color(1, 1, 0.3F)
+        );
     }
 
     public void spawnShockParticles(Level level, double x, double y, double z) {
-        ParticleBuilder.spawnShockParticles(level, x, y, z);
+        double px, py, pz;
+        for (int i = 0; i < 8; i++) {
+            px = x + level.getRandom().nextDouble() - 0.5;
+            py = y + level.getRandom().nextDouble() - 0.5;
+            pz = z + level.getRandom().nextDouble() - 0.5;
+            WizardryClientApi.getParticle(
+                    level,
+                    WizardryParticles.SPARK.get(),
+                    px, py, pz
+            );
+            px = x + level.getRandom().nextDouble() - 0.5;
+            py = y + level.getRandom().nextDouble() - 0.5;
+            pz = z + level.getRandom().nextDouble() - 0.5;
+            level.addParticle(
+                    ParticleTypes.LARGE_SMOKE,
+                    px, py, pz,
+                    0, 0, 0
+            );
+        }
     }
 
-    @SuppressWarnings("unchecked")
     @NotNull
-    public static <T extends ParticleOptions> Optional<CompositeParticle<T>> getParticle(
+    public static <T extends ParticleOptions> Optional<DelayedParticle> getParticle(
             Level level,
             @NonNull T options,
             double x, double y, double z
     ) {
-        Particle particle = Minecraft.getInstance().particleEngine.createParticle(options, x, y, z, 0, 0, 0);
-        if (particle instanceof CompositeParticle<?> compositeParticle) {
-            CompositeParticle<T> result = (CompositeParticle<T>) compositeParticle;
-            return Optional.of(result);
-        }
-        return Optional.empty();
+        return Optional.ofNullable(createParticle(options, x, y, z));
     }
 
-    @SuppressWarnings("unchecked")
     @NotNull
-    public static <T extends ParticleOptions> Optional<CompositeParticle<T>> getParticle(
+    public static <T extends ParticleOptions> Optional<DelayedParticle> getParticle(
             Level level,
             @NonNull RandomSource random,
             @NonNull T options,
@@ -91,13 +125,18 @@ public class WizardryClientApi {
         double py = y + (random.nextDouble() * 2 - 1) * radius;
         double pz = z + (random.nextDouble() * 2 - 1) * radius;
 
-        Particle particle = Minecraft.getInstance().particleEngine.createParticle(options, px, py, pz, 0, 0, 0);
-        if (particle instanceof CompositeParticle<?> compositeParticle) {
-            if (move) {
-                compositeParticle.speed(px - x, py - y, pz - z);
-            }
-            return Optional.of((CompositeParticle<T>) compositeParticle);
+        DelayedParticle delayedParticle = createParticle(options, px, py, pz);
+        if (move && delayedParticle != null) {
+            delayedParticle.speed(px - x, py - y, pz - z);
         }
-        return Optional.empty();
+        return Optional.ofNullable(delayedParticle);
+    }
+
+    private static <T extends ParticleOptions> @Nullable DelayedParticle createParticle(T options, double x, double y, double z) {
+        Particle particle = Minecraft.getInstance().particleEngine.createParticle(options, x, y, z, 0, 0, 0);
+        if (particle instanceof DelayedParticle delayedParticle) {
+            return delayedParticle;
+        }
+        return null;
     }
 }

@@ -51,13 +51,12 @@ public class ScrollItem extends Item implements ISpellCastingItem, IWorkbenchIte
         AbstractSpell spell = this.getCurrentSpell(handItem);
         SpellContextFlow spellContextFlow = SpellContextFlow.create();
         if (level instanceof ClientLevel clientLevel) {
-            WizardryClientApi.getInstance().getParticle(
+            WizardryClientApi.getParticle(
                     clientLevel,
                     WizardryParticles.BEAM.get(),
                     player.getX(), player.getY(), player.getZ()
-            ).ifPresent(p -> p.time(20)
+            ).ifPresent(p -> p.time(10000)
                     .linkEntity(player)
-                    .spawn()
             );
         }
         if (this.canCast(handItem, spell, player, hand, 0, spellContextFlow)) {

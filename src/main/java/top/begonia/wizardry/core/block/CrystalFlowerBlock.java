@@ -38,7 +38,7 @@ public class CrystalFlowerBlock extends BushBlock {
     @Override
     public void animateTick(@NonNull BlockState state, @NonNull Level level, @NonNull BlockPos pos, @NonNull RandomSource random) {
         if (random.nextBoolean() && level instanceof ClientLevel clientLevel) {
-            WizardryClientApi.getInstance().getParticle(
+            WizardryClientApi.getParticle(
                     clientLevel,
                     WizardryParticles.SPARKLE.get(),
                     pos.getX() + random.nextDouble(), pos.getY() + random.nextDouble() / 2 + 0.5, pos.getZ() + random.nextDouble()
@@ -48,7 +48,6 @@ public class CrystalFlowerBlock extends BushBlock {
                             0.5f + (random.nextFloat() / 2),
                             0.5f + (random.nextFloat() / 2)
                     )
-                    .spawn()
             );
         }
     }

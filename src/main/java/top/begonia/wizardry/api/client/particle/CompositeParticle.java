@@ -14,18 +14,17 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import org.jetbrains.annotations.NotNull;
-import org.joml.Quaternionf;
 import org.jspecify.annotations.NonNull;
+import top.begonia.wizardry.api.client.particle.extension.DelayedParticle;
 import top.begonia.wizardry.api.client.particle.extension.FacingCameraMode;
 import top.begonia.wizardry.api.client.particle.extension.Layer;
-import top.begonia.wizardry.api.client.particle.extension.builder.ParticleBuilder;
 import top.begonia.wizardry.api.client.particle.renderer.CompositeParticleRenderState;
 import top.begonia.wizardry.api.core.entity.atom.ICustomHitbox;
 
 import javax.annotation.Nullable;
 import java.util.List;
 
-public abstract class CompositeParticle<T extends ParticleOptions> extends Particle implements ParticleBuilder {
+public abstract class CompositeParticle<T extends ParticleOptions> extends Particle implements DelayedParticle {
     public static final ParticleRenderType RENDER_TYPE = new ParticleRenderType("wizardry_composite_quad", "WCQ");
     private static final double SPREAD_FACTOR = 0.2;
     private static final double IMPACT_FRICTION = 0.2;
@@ -95,20 +94,20 @@ public abstract class CompositeParticle<T extends ParticleOptions> extends Parti
     }
 
     @Override
-    public ParticleBuilder setScale(float scale) {
+    public DelayedParticle setScale(float scale) {
         this.scale = scale;
         super.scale(scale);
         return this;
     }
 
     @Override
-    public ParticleBuilder time(int time) {
+    public DelayedParticle time(int time) {
         this.lifetime = time;
         return this;
     }
 
     @Override
-    public ParticleBuilder speed(double xd, double yd, double zd) {
+    public DelayedParticle speed(double xd, double yd, double zd) {
         this.xd = xd;
         this.yd = yd;
         this.zd = zd;
@@ -116,7 +115,7 @@ public abstract class CompositeParticle<T extends ParticleOptions> extends Parti
     }
 
     @Override
-    public ParticleBuilder startColor(float red, float green, float blue) {
+    public DelayedParticle startColor(float red, float green, float blue) {
         this.startRed = red;
         this.startGreen = green;
         this.startBlue = blue;
@@ -124,7 +123,7 @@ public abstract class CompositeParticle<T extends ParticleOptions> extends Parti
     }
 
     @Override
-    public ParticleBuilder endColor(float red, float green, float blue) {
+    public DelayedParticle endColor(float red, float green, float blue) {
         this.endRed = red;
         this.endGreen = green;
         this.endBlue = blue;
@@ -132,25 +131,25 @@ public abstract class CompositeParticle<T extends ParticleOptions> extends Parti
     }
 
     @Override
-    public ParticleBuilder alpha(float alpha) {
+    public DelayedParticle alpha(float alpha) {
         this.alpha = alpha;
         return this;
     }
 
     @Override
-    public ParticleBuilder shaded(boolean shaded) {
+    public DelayedParticle shaded(boolean shaded) {
         this.shaded = shaded;
         return this;
     }
 
     @Override
-    public ParticleBuilder gravity(boolean gravity) {
+    public DelayedParticle gravity(boolean gravity) {
         this.gravity = gravity ? 1.0F : 0.0F;
         return this;
     }
 
     @Override
-    public ParticleBuilder spin(double radius, double speed) {
+    public DelayedParticle spin(double radius, double speed) {
         this.radius = radius;
         this.speed = speed * 2 * Math.PI;
         this.angle = this.random.nextFloat() * (float) Math.PI * 2;
@@ -166,46 +165,42 @@ public abstract class CompositeParticle<T extends ParticleOptions> extends Parti
     }
 
     @Override
-    public ParticleBuilder facing(float yaw, float pitch) {
+    public DelayedParticle facing(float yaw, float pitch) {
         this.yaw = yaw;
         this.pitch = pitch;
         return this;
     }
 
     @Override
-    public ParticleBuilder linkEntity(Entity linkEntity) {
+    public DelayedParticle linkEntity(Entity linkEntity) {
         this.linkEntityReference = EntityReference.of(linkEntity);
         return this;
     }
 
     @Override
-    public ParticleBuilder targetPosition(double x, double y, double z) {
+    public DelayedParticle virtualTargetPosition(double x, double y, double z) {
         return this;
     }
 
     @Override
-    public ParticleBuilder targetVelocity(double vx, double vy, double vz) {
+    public DelayedParticle virtualTargetVelocity(double vx, double vy, double vz) {
         return this;
     }
 
     @Override
-    public ParticleBuilder targetEntity(Entity target) {
+    public DelayedParticle targetEntity(Entity target) {
         return this;
     }
 
     @Override
-    public ParticleBuilder length(double length) {
+    public DelayedParticle length(double length) {
         return this;
     }
 
     @Override
-    public ParticleBuilder physics(boolean hasPhysics) {
+    public DelayedParticle physics(boolean hasPhysics) {
         this.hasPhysics = hasPhysics;
         return this;
-    }
-
-    @Override
-    public void spawn() {
     }
 
     @Override
@@ -369,92 +364,7 @@ public abstract class CompositeParticle<T extends ParticleOptions> extends Parti
      * @param camera      摄像机
      * @param partialTick 帧间时差
      */
-    public void extract(CompositeParticleRenderState state, @NonNull Camera camera, float partialTick) {
-        Vec3 renderPosition = extractPosition(state, camera, partialTick);
-        Vec3 renderColor = extractColor(state, camera, partialTick);
-        Quaternionf renderRotation = extractRotation(state, camera, partialTick);
-        float alpha = extractAlpha(state, camera, partialTick);
-        float size = extractSize(state, camera, partialTick);
-        this.extractSurface(
-                state,
-                camera,
-                renderPosition,
-                renderColor,
-                renderRotation,
-                partialTick,
-                alpha,
-                size
-        );
-    }
-
-    protected Vec3 extractColor(
-            CompositeParticleRenderState state,
-            @NonNull Camera camera,
-            float partialTick
-    ) {
-        // 计算粒子颜色
-        float ageFraction = (float) this.age / this.lifetime;
-        float renderRed = (this.endRed - this.startRed) * ageFraction + this.startRed;
-        float renderGreen = (this.endGreen - this.startGreen) * ageFraction + this.startGreen;
-        float renderBlue = (this.endBlue - this.startBlue) * ageFraction + this.startBlue;
-
-        return new Vec3(renderRed, renderGreen, renderBlue);
-    }
-
-    protected float extractAlpha(
-            CompositeParticleRenderState state,
-            @NonNull Camera camera,
-            float partialTick
-    ) {
-        return this.alpha;
-    }
-
-    public float extractSize(
-            CompositeParticleRenderState state,
-            @NonNull Camera camera,
-            float partialTick
-    ) {
-        return this.scale * 0.1F;
-    }
-
-    protected Vec3 extractPosition(
-            CompositeParticleRenderState state,
-            @NonNull Camera camera,
-            float partialTick
-    ) {
-        // 计算粒子的渲染位置
-        Vec3 cameraPos = camera.position();
-        double renderX = this.xo + (this.x - this.xo) * partialTick - cameraPos.x();
-        double renderY = this.yo + (this.y - this.yo) * partialTick - cameraPos.y();
-        double renderZ = this.zo + (this.z - this.zo) * partialTick - cameraPos.z();
-
-        return new Vec3(renderX, renderY, renderZ);
-    }
-
-    protected Quaternionf extractRotation(
-            CompositeParticleRenderState state,
-            @NonNull Camera camera,
-            float partialTick
-    ) {
-        // 计算粒子旋转
-        Quaternionf rotation = new Quaternionf();
-        this.getFacingCameraMode().setRotation(rotation, camera, partialTick);
-        if (this.roll != 0.0F) {
-            rotation.rotateZ(Mth.lerp(partialTick, this.oRoll, this.roll));
-        }
-        return rotation;
-    }
-
-    protected abstract void extractSurface(
-            @NonNull CompositeParticleRenderState state,
-            @NonNull Camera camera,
-            @NonNull Vec3 renderPosition,
-            @NonNull Vec3 renderColor,
-            Quaternionf renderRotation,
-            float partialTick,
-            float alpha,
-            float size
-    );
+    public abstract void extract(CompositeParticleRenderState state, @NonNull Camera camera, float partialTick);
 
     @NotNull
     protected abstract Layer getLayer();
