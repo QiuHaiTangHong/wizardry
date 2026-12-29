@@ -59,7 +59,7 @@ public abstract class CompositeParticle<T extends ParticleOptions> extends Parti
     /**
      * 粒子的当前俯仰和偏航角
      */
-    protected float yaw, pitch;
+    protected float yaw = Float.NaN, pitch = Float.NaN;
 
     public CompositeParticle(
             @NonNull T options,

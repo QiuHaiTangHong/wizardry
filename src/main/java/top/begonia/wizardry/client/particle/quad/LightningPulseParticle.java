@@ -3,10 +3,11 @@ package top.begonia.wizardry.client.particle.quad;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.RandomSource;
 import org.jspecify.annotations.NonNull;
-import top.begonia.wizardry.api.client.particle.impl.OneQuadParticle;
+import top.begonia.wizardry.api.client.particle.extension.Layer;
 import top.begonia.wizardry.api.client.particle.options.QuadParticleOptions;
+import top.begonia.wizardry.api.client.particle.variant.QuadParticle;
 
-public class LightningPulseParticle extends OneQuadParticle {
+public class LightningPulseParticle extends QuadParticle {
     public LightningPulseParticle(
             @NonNull QuadParticleOptions options,
             ClientLevel level,
@@ -15,5 +16,17 @@ public class LightningPulseParticle extends OneQuadParticle {
             RandomSource randomSource
     ) {
         super(options, level, x, y, z, xa, ya, za, randomSource);
+        this.scale = 32.0F;
+        this.color(1.0F, 1.0F, 1.0F);
+        this.shaded = false;
+        this.hasPhysics = false;
+        this.lifetime = 7;
+        this.pitch = -90.0F;
+        this.yaw = 0.0F;
+    }
+
+    @Override
+    protected @NonNull Layer getLayer() {
+        return super.getLayer();
     }
 }

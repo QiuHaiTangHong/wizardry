@@ -1,4 +1,4 @@
-package top.begonia.wizardry.api.client.particle.impl;
+package top.begonia.wizardry.api.client.particle.variant;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -17,7 +17,7 @@ import top.begonia.wizardry.api.client.particle.extension.TextureParticle;
 import top.begonia.wizardry.api.client.particle.options.QuadParticleOptions;
 import top.begonia.wizardry.api.client.particle.renderer.CompositeParticleRenderState;
 
-public class OneQuadParticle extends CompositeParticle<QuadParticleOptions> implements TextureParticle {
+public class QuadParticle extends CompositeParticle<QuadParticleOptions> implements TextureParticle {
     /**
      * 二维纹理集
      */
@@ -27,7 +27,7 @@ public class OneQuadParticle extends CompositeParticle<QuadParticleOptions> impl
      */
     protected int textureRowIndex = 0;
 
-    public OneQuadParticle(
+    public QuadParticle(
             @NonNull QuadParticleOptions options,
             ClientLevel level,
             double x, double y, double z,
@@ -115,7 +115,13 @@ public class OneQuadParticle extends CompositeParticle<QuadParticleOptions> impl
     ) {
         // 计算粒子旋转
         Quaternionf rotation = new Quaternionf();
-        this.getFacingCameraMode().setRotation(rotation, camera, partialTick);
+        if (Float.isNaN(this.yaw) || Float.isNaN(this.pitch)) {
+            this.getFacingCameraMode().setRotation(rotation, camera, partialTick);
+        } else {
+            float yawRad = (float) Math.toRadians(this.yaw);
+            float pitchRad = (float) Math.toRadians(this.pitch);
+            rotation.rotationY(yawRad).rotateX(pitchRad);
+        }
         if (this.roll != 0.0F) {
             rotation.rotateZ(Mth.lerp(partialTick, this.oRoll, this.roll));
         }

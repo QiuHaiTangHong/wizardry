@@ -4,11 +4,11 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.RandomSource;
 import org.jspecify.annotations.NonNull;
-import top.begonia.wizardry.api.client.particle.impl.OneQuadParticle;
 import top.begonia.wizardry.api.client.particle.options.QuadParticleOptions;
 import top.begonia.wizardry.api.client.particle.renderer.CompositeParticleRenderState;
+import top.begonia.wizardry.api.client.particle.variant.QuadParticle;
 
-public class DustParticle extends OneQuadParticle {
+public class DustParticle extends QuadParticle {
     public DustParticle(
             @NonNull QuadParticleOptions options,
             ClientLevel level,

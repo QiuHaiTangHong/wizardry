@@ -64,22 +64,32 @@ public class ScrollItem extends Item implements ISpellCastingItem, IWorkbenchIte
             BlockHitResult hit = level.clip(new ClipContext(
                     start,
                     end,
-                    ClipContext.Block.OUTLINE,   // 按方块轮廓检测（也可用 COLLIDER 按碰撞箱）
-                    ClipContext.Fluid.NONE,      // 忽略流体；若要检测水/岩浆用 ANY
-                    player                       // 用于碰撞上下文（实体自身）
+                    ClipContext.Block.OUTLINE,
+                    ClipContext.Fluid.NONE,
+                    player
             ));
 
             if (hit.getType() == HitResult.Type.BLOCK) {
                 BlockPos pos = hit.getBlockPos();
-                WizardryClientApi.getParticle(
-                        clientLevel,
-                        WizardryParticles.BEAM.get(),
-                        pos.getX(), level.getMaxY(), pos.getZ()
-                ).ifPresent(p -> p.virtualTargetPosition(pos.getX(), pos.getY(), pos.getZ())
-                        .setScale(8)
-                        .color(0xffbf00)
-                        .time(200)
-                );
+                double cx = pos.getX() + 0.5;
+                double cy = pos.getY() + 0.5;
+                double cz = pos.getZ() + 0.5;
+                for (int i = 0; i < 10; i++) {
+                    double vx = (Math.random() - 0.5) * 0.3;
+                    double vy = Math.random() * 0.3 + 0.1;
+                    double vz = (Math.random() - 0.5) * 0.3;
+
+                    WizardryClientApi.getParticle(
+                            clientLevel,
+                            WizardryParticles.ICE.get(),
+                            cx + (Math.random() - 0.5) * 0.4,
+                            cy + 1.0,
+                            cz + (Math.random() - 0.5) * 0.4
+                    ).ifPresent(p -> p.setScale(8)
+                            .color(0xffffff)
+                            .time(40)
+                            .speed(vx, vy, vz));
+                }
             }
         }
         return InteractionResult.SUCCESS;

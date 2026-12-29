@@ -1,6 +1,7 @@
 package top.begonia.wizardry.core.registry;
 
 import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -8,7 +9,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.Wizardry;
 import top.begonia.wizardry.api.client.particle.options.QuadParticleOptions;
-import top.begonia.wizardry.api.client.particle.options.TargetParticleOptions;
 
 public final class WizardryParticles {
     private WizardryParticles() {
@@ -19,9 +19,9 @@ public final class WizardryParticles {
             Wizardry.MODID
     );
 
-    public static final DeferredHolder<ParticleType<?>, TargetParticleOptions> BEAM = PARTICLES.register(
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> BEAM = PARTICLES.register(
             "beam",
-            _ -> new TargetParticleOptions(false)
+            _ -> new SimpleParticleType(false)
     );
 
     public static final DeferredHolder<ParticleType<?>, QuadParticleOptions> BLOCK_HIGHLIGHT = register("block_highlight");
@@ -48,7 +48,10 @@ public final class WizardryParticles {
 
     public static final DeferredHolder<ParticleType<?>, QuadParticleOptions> LEAF = register("leaf");
 
-    public static final DeferredHolder<ParticleType<?>, QuadParticleOptions> LIGHTNING = register("lightning");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> LIGHTNING = PARTICLES.register(
+            "lightning",
+            _ -> new SimpleParticleType(false)
+    );
 
     public static final DeferredHolder<ParticleType<?>, QuadParticleOptions> LIGHTNING_PULSE = register("lightning_pulse");
 
@@ -66,7 +69,7 @@ public final class WizardryParticles {
 
     public static final DeferredHolder<ParticleType<?>, QuadParticleOptions> SPARKLE = register("sparkle");
 
-    public static final DeferredHolder<ParticleType<?>, QuadParticleOptions> SPHERE = register("sphere");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SPHERE = PARTICLES.register("particles/sphere", _ -> new SimpleParticleType(false));
 
     public static final DeferredHolder<ParticleType<?>, QuadParticleOptions> VINE = register("vine");
 

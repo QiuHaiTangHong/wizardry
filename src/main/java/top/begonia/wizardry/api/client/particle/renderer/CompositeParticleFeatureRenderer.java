@@ -14,7 +14,9 @@ import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
+import top.begonia.wizardry.Wizardry;
 import top.begonia.wizardry.api.client.particle.extension.Layer;
+import top.begonia.wizardry.api.client.particle.renderer.buffer.BufferSegment;
 
 import java.util.*;
 
@@ -30,40 +32,35 @@ public class CompositeParticleFeatureRenderer implements FeatureRenderer<Composi
             boolean strictlyOrdered) {
         if (!submits.isEmpty()) {
             StagedVertexBuffer stagedVertexBuffer = context.stagedVertexBuffer();
-            Map<SubDrawKey, StagedVertexBuffer.Draw> drawByKey = new LinkedHashMap<>();
+            Map<BufferSegment, StagedVertexBuffer.Draw> drawBySegment = new LinkedHashMap<>();
             Map<Layer, TextureHandle> textures = new IdentityHashMap<>();
-
             for (CompositeParticleFeatureRenderer.Submit submit : submits) {
                 CompositeParticleRenderState particles = submit.particles();
                 if (!particles.isEmpty()) {
-                    for (Map.Entry<Layer, List<CompositeParticleRenderState.Segment>> entry : particles.segmentsByLayer().entrySet()) {
+                    for (Map.Entry<Layer, List<BufferSegment>> entry : particles.segmentsByLayer().entrySet()) {
                         Layer layer = entry.getKey();
                         if (layer.translucent() != submit.translucent()) {
                             continue;
                         }
-
                         Optional<Identifier> textureAtlasOptional = layer.textureAtlasLocation();
                         textureAtlasOptional.ifPresent(identifier -> textures.put(layer, context.textureManager().getTexture(identifier)));
-
-                        for (CompositeParticleRenderState.Segment segment : entry.getValue()) {
-                            SubDrawKey key = new SubDrawKey(layer, segment.id());
-                            StagedVertexBuffer.Draw draw = drawByKey.computeIfAbsent(
-                                    key,
+                        for (BufferSegment bufferSegment : entry.getValue()) {
+                            StagedVertexBuffer.Draw draw = drawBySegment.computeIfAbsent(
+                                    bufferSegment,
                                     ignored -> stagedVertexBuffer.appendDraw(
                                             layer.vertexFormat(),
                                             layer.primitiveTopology(),
                                             null
                                     )
                             );
-                            particles.buildSegment(layer, segment.id(), stagedVertexBuffer.getVertexBuilder(draw));
+                            bufferSegment.build(stagedVertexBuffer.getVertexBuilder(draw));
                             stagedVertexBuffer.requestIndexCount(draw);
                         }
                     }
                 }
             }
-
             boolean translucent = submits.getFirst().translucent();
-            this.groups.add(new CompositeParticleFeatureRenderer.PreparedGroup(drawByKey, textures, translucent));
+            this.groups.add(new CompositeParticleFeatureRenderer.PreparedGroup(drawBySegment, textures, translucent));
         }
     }
 
@@ -96,28 +93,32 @@ public class CompositeParticleFeatureRenderer implements FeatureRenderer<Composi
             RenderPass renderPass,
             @Nullable OitStage oitStage
     ) {
-        for (Map.Entry<SubDrawKey, StagedVertexBuffer.Draw> entry : group.layers.entrySet()) {
-            SubDrawKey key = entry.getKey();
+        int drawCount = 0;
+        for (Map.Entry<BufferSegment, StagedVertexBuffer.Draw> entry : group.layers.entrySet()) {
+            BufferSegment key = entry.getKey();
             Layer layer = key.layer();
-
             StagedVertexBuffer.ExecuteInfo executeInfo = stagedBuffer.getExecuteInfo(entry.getValue());
             if (executeInfo == null) {
                 continue;
             }
-
             renderPass.setPipeline(RenderSystem.getCompiledPipeline(
                     layer.getRenderPipeline(oitStage),
                     renderPass.activeSubpass()
             ));
             renderPass.setVertexBuffer(0, executeInfo.vertexBuffer().slice());
             renderPass.setIndexBuffer(executeInfo.indexBuffer(), executeInfo.indexType());
-
             if (layer.textureAtlasLocation().isPresent()) {
                 TextureHandle texture = group.textures.get(layer);
                 renderPass.setUniform("Sampler0", texture.textureView(), texture.sampler());
             }
-
             renderPass.drawIndexed(executeInfo.indexCount(), 1, executeInfo.firstIndex(), executeInfo.baseVertex(), 0);
+            drawCount++;
+        }
+        if (drawCount > 0) {
+            Wizardry.LOGGER.debug(
+                    "CompositeParticleFeatureRenderer executed {} draws (translucent={})",
+                    drawCount, group.translucent
+            );
         }
     }
 
@@ -127,26 +128,8 @@ public class CompositeParticleFeatureRenderer implements FeatureRenderer<Composi
         this.dynamicTransforms = null;
     }
 
-    private record SubDrawKey(Layer layer, int segmentId) {
-        @Override
-        public boolean equals(Object obj) {
-            if (this == obj) {
-                return true;
-            }
-            if (!(obj instanceof SubDrawKey(Layer layer1, int id))) {
-                return false;
-            }
-            return this.segmentId == id && this.layer == layer1;
-        }
-
-        @Override
-        public int hashCode() {
-            return 31 * System.identityHashCode(this.layer) + this.segmentId;
-        }
-    }
-
     private record PreparedGroup(
-            Map<SubDrawKey, StagedVertexBuffer.Draw> layers,
+            Map<BufferSegment, StagedVertexBuffer.Draw> layers,
             Map<Layer, TextureHandle> textures,
             boolean translucent
     ) {

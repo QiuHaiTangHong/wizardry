@@ -1,21 +1,23 @@
 package top.begonia.wizardry.client.registry;
 
 import net.minecraft.client.particle.ParticleProvider;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import top.begonia.wizardry.Wizardry;
 import top.begonia.wizardry.api.client.particle.options.QuadParticleOptions;
-import top.begonia.wizardry.api.client.particle.options.TargetParticleOptions;
+import top.begonia.wizardry.api.client.particle.variant.SphereParticle;
 import top.begonia.wizardry.client.particle.quad.*;
 import top.begonia.wizardry.client.particle.target.BeamParticle;
+import top.begonia.wizardry.client.particle.target.LightningParticle;
 import top.begonia.wizardry.core.registry.WizardryParticles;
 
 public final class WizardryParticleProviders {
     public static final DependentDeferredRegister.ParticleProviders PARTICLE_PROVIDERS = DependentDeferredRegister.createParticleProviders(
             Wizardry.MODID
     );
-    public static final DeferredHolder<ParticleProvider<?>, ParticleProvider<TargetParticleOptions>> BEAM = PARTICLE_PROVIDERS.registerProvider(
+    public static final DeferredHolder<ParticleProvider<?>, ParticleProvider<SimpleParticleType>> BEAM = PARTICLE_PROVIDERS.registerProvider(
             WizardryParticles.BEAM,
             () -> BeamParticle::new
     );
@@ -55,7 +57,7 @@ public final class WizardryParticleProviders {
             WizardryParticles.LEAF,
             () -> LeafParticle::new
     );
-    public static final DeferredHolder<ParticleProvider<?>, ParticleProvider<QuadParticleOptions>> LIGHTNING = PARTICLE_PROVIDERS.registerProvider(
+    public static final DeferredHolder<ParticleProvider<?>, ParticleProvider<SimpleParticleType>> LIGHTNING = PARTICLE_PROVIDERS.registerProvider(
             WizardryParticles.LIGHTNING,
             () -> LightningParticle::new
     );
@@ -91,7 +93,7 @@ public final class WizardryParticleProviders {
             WizardryParticles.SPARKLE,
             () -> SparkleParticle::new
     );
-    public static final DeferredHolder<ParticleProvider<?>, ParticleProvider<QuadParticleOptions>> SPHERE = PARTICLE_PROVIDERS.registerProvider(
+    public static final DeferredHolder<ParticleProvider<?>, ParticleProvider<SimpleParticleType>> SPHERE = PARTICLE_PROVIDERS.registerProvider(
             WizardryParticles.SPHERE,
             () -> SphereParticle::new
     );

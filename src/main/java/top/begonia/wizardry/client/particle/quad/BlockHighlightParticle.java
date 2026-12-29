@@ -3,11 +3,11 @@ package top.begonia.wizardry.client.particle.quad;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.RandomSource;
 import org.jspecify.annotations.NonNull;
-import top.begonia.wizardry.api.client.particle.impl.OneQuadParticle;
 import top.begonia.wizardry.api.client.particle.options.QuadParticleOptions;
+import top.begonia.wizardry.api.client.particle.variant.QuadParticle;
 import top.begonia.wizardry.client.util.GeometryUtils;
 
-public class BlockHighlightParticle extends OneQuadParticle {
+public class BlockHighlightParticle extends QuadParticle {
     public BlockHighlightParticle(
             @NonNull QuadParticleOptions options,
             ClientLevel level,

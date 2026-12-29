@@ -3,10 +3,10 @@ package top.begonia.wizardry.client.particle.quad;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.RandomSource;
 import org.jspecify.annotations.NonNull;
-import top.begonia.wizardry.api.client.particle.impl.OneQuadParticle;
 import top.begonia.wizardry.api.client.particle.options.QuadParticleOptions;
+import top.begonia.wizardry.api.client.particle.variant.QuadParticle;
 
-public class PathParticle extends OneQuadParticle {
+public class PathParticle extends QuadParticle {
     public PathParticle(
             @NonNull QuadParticleOptions options,
             ClientLevel level,

@@ -22,368 +22,39 @@ import java.util.concurrent.ConcurrentHashMap;
  * 表示粒子的渲染层配置。
  * <p>
  * 该记录封装了提交粒子几何体所需的参数：是否为半透明层、纹理图集位置、
- * 图元拓扑、顶点格式，以及由 {@link #state} 位域编码的混合模式、深度比较、
- * 深度写入和剔除状态。{@link #getRenderPipeline(OitStage)} 会据此构建并缓存
- * 对应的 {@link RenderPipeline}。
+ * 图元拓扑、顶点格式、混合函数、深度比较操作、是否写深度、是否剔除背面。
+ * {@link #getRenderPipeline(OitStage)} 会据此构建并缓存对应的 {@link RenderPipeline}。
+ * </p>
+ * <p>
+ * 由于组合数量庞大（translucent × 纹理 × 拓扑 × 格式 × 混合函数 × 深度比较 × 2 × 2），
+ * 不再提供预定义常量，统一通过 {@link #builder()} 链式构建。Builder 实例可复用，
+ * 但每次 {@link Builder#build()} 都会产出一个不可变的 {@link Layer}；对同一组参数重复
+ * build 得到的 Layer 在 {@code equals} 下相等，可安全作为 {@code Map} 的 key。
  * </p>
  *
  * @param translucent          该层是否按半透明处理；同时参与管线缓存键与相等性判断。
  * @param textureAtlasLocation 可选的纹理图集位置；为空表示该层不进行纹理采样。
  * @param primitiveTopology    顶点如何分组的 {@link PrimitiveTopology}。
  * @param vertexFormat         顶点属性布局 {@link VertexFormat}。
- * @param state                由 {@link #encodeState(int, int, boolean, boolean)} 编码的渲染状态位域：
- *                             混合模式、深度比较函数、深度写入、剔除。
+ * @param blendFunction        混合函数；{@code null} 表示不透明（使用默认颜色目标状态）。
+ * @param depthCompareOp       深度比较操作。
+ * @param depthWrite           是否写入深度。
+ * @param cull                 是否开启背面剔除。
  */
 public record Layer(
         boolean translucent,
         Optional<Identifier> textureAtlasLocation,
         PrimitiveTopology primitiveTopology,
         VertexFormat vertexFormat,
-        int state
+        @Nullable BlendFunction blendFunction,
+        CompareOp depthCompareOp,
+        boolean depthWrite,
+        boolean cull
 ) {
-    /**
-     * 混合模式位域起始偏移（bits 0..3）。
-     */
-    public static final int BLEND_SHIFT = 0;
-    /**
-     * 混合模式位域掩码。
-     */
-    public static final int BLEND_MASK = 0xF;
-    /**
-     * 深度比较函数位域起始偏移（bits 4..7）。
-     */
-    public static final int DEPTH_COMPARE_SHIFT = 4;
-    /**
-     * 深度比较函数位域掩码。
-     */
-    public static final int DEPTH_COMPARE_MASK = 0xF;
-    /**
-     * 深度写入开关位（bit 8）：置位表示写深度。
-     */
-    public static final int DEPTH_WRITE_BIT = 1 << 8;
-    /**
-     * 背面剔除开关位（bit 9）：置位表示开启剔除。
-     */
-    public static final int CULL_BIT = 1 << 9;
-    /**
-     * 不透明混合（使用默认颜色目标状态）。
-     */
-    public static final int BLEND_OPAQUE = 0;
-    /**
-     * 标准半透明混合（{@link BlendFunction#TRANSLUCENT}）。
-     */
-    public static final int BLEND_TRANSLUCENT = 1;
-    /**
-     * 加法混合（{@link BlendFunction#ADDITIVE}）。
-     */
-    public static final int BLEND_ADDITIVE = 2;
-    /**
-     * 闪电/叠加混合（{@link BlendFunction#LIGHTNING}）。
-     */
-    public static final int BLEND_LIGHTNING = 3;
-    /**
-     * 深度比较：小于。
-     */
-    public static final int DEPTH_LESS_THAN = 0;
-    /**
-     * 深度比较：小于等于。
-     */
-    public static final int DEPTH_LESS_THAN_OR_EQUAL = 1;
-    /**
-     * 深度比较：大于。
-     */
-    public static final int DEPTH_GREATER_THAN = 2;
-    /**
-     * 深度比较：大于等于。
-     */
-    public static final int DEPTH_GREATER_THAN_OR_EQUAL = 3;
-    /**
-     * 深度比较：永远通过。
-     */
-    public static final int DEPTH_ALWAYS_PASS = 4;
-    /**
-     * 深度比较：等于。
-     */
-    public static final int DEPTH_EQUAL = 5;
     /**
      * 粒子图集位置标识。
      */
     public static final Identifier LOCATION_PARTICLES = Identifier.withDefaultNamespace("textures/atlas/particles.png");
-
-    /**
-     * 将混合模式、深度比较、深度写入和剔除状态编码为位域。
-     *
-     * @param blend        混合模式，取值见 {@code BLEND_*} 常量。
-     * @param depthCompare 深度比较函数，取值见 {@code DEPTH_*} 常量。
-     * @param depthWrite   是否写深度。
-     * @param cull         是否开启背面剔除。
-     * @return 编码后的 state 位域。
-     */
-    public static int encodeState(int blend, int depthCompare, boolean depthWrite, boolean cull) {
-        return (blend & BLEND_MASK)
-                | ((depthCompare & DEPTH_COMPARE_MASK) << DEPTH_COMPARE_SHIFT)
-                | (depthWrite ? DEPTH_WRITE_BIT : 0)
-                | (cull ? CULL_BIT : 0);
-    }
-
-    /**
-     * 不透明 + 深度 Greater + 不写深度 + 剔除开启。
-     */
-    public static final int O_DGT_NDW_C_STATE = encodeState(BLEND_OPAQUE, DEPTH_GREATER_THAN, false, true);
-    /**
-     * 半透明 + 深度 Greater + 不写深度 + 剔除开启。
-     */
-    public static final int T_DGT_NDW_C_STATE = encodeState(BLEND_TRANSLUCENT, DEPTH_GREATER_THAN, false, true);
-    /**
-     * 半透明 + 深度 Greater + 不写深度 + 剔除关闭。
-     */
-    public static final int T_DGT_NDW_NC_STATE = encodeState(BLEND_TRANSLUCENT, DEPTH_GREATER_THAN, false, false);
-    /**
-     * 不透明 + 深度 Greater + 写深度 + 剔除开启。
-     */
-    public static final int O_DGT_DW_C_STATE = encodeState(BLEND_OPAQUE, DEPTH_GREATER_THAN, true, true);
-    /**
-     * 半透明 + 深度 Greater + 写深度 + 剔除开启。
-     */
-    public static final int T_DGT_DW_C_STATE = encodeState(BLEND_TRANSLUCENT, DEPTH_GREATER_THAN, true, true);
-
-    /**
-     * 不透明混合<br>
-     * 深度测试 Greater<br>
-     * 不写深度<br>
-     * 剔除开启
-     */
-    public static final Layer OPAQUE_QUAD_NO_DEPTH_WRITE = new Layer(
-            false,
-            Optional.of(LOCATION_PARTICLES),
-            PrimitiveTopology.QUADS,
-            DefaultVertexFormat.PARTICLE,
-            O_DGT_NDW_C_STATE
-    );
-
-    /**
-     * 不透明混合<br>
-     * 深度测试 Greater<br>
-     * 写深度<br>
-     * 剔除开启
-     */
-    public static final Layer OPAQUE_QUAD_DEPTH_WRITE = new Layer(
-            false,
-            Optional.of(LOCATION_PARTICLES),
-            PrimitiveTopology.QUADS,
-            DefaultVertexFormat.PARTICLE,
-            O_DGT_DW_C_STATE
-    );
-
-    /**
-     * 半透明混合<br>
-     * 深度测试 Greater<br>
-     * 不写深度<br>
-     * 剔除开启
-     */
-    public static final Layer TRANSLUCENT_QUAD_NO_DEPTH_WRITE = new Layer(
-            true,
-            Optional.of(LOCATION_PARTICLES),
-            PrimitiveTopology.QUADS,
-            DefaultVertexFormat.PARTICLE,
-            T_DGT_NDW_C_STATE
-    );
-
-    /**
-     * 半透明混合<br>
-     * 深度测试 Greater<br>
-     * 写深度<br>
-     * 剔除开启
-     */
-    public static final Layer TRANSLUCENT_QUAD_DEPTH_WRITE = new Layer(
-            true,
-            Optional.of(LOCATION_PARTICLES),
-            PrimitiveTopology.QUADS,
-            DefaultVertexFormat.PARTICLE,
-            T_DGT_DW_C_STATE
-    );
-
-    /**
-     * 不透明混合<br>
-     * 深度测试 Greater<br>
-     * 不写深度<br>
-     * 剔除开启
-     */
-    public static final Layer OPAQUE_NO_TEX_QUAD_NO_DEPTH_WRITE = new Layer(
-            false,
-            Optional.empty(),
-            PrimitiveTopology.QUADS,
-            WizardryVertexFormat.NO_TEX_PARTICLE,
-            O_DGT_NDW_C_STATE
-    );
-
-    /**
-     * 不透明混合<br>
-     * 深度测试 Greater<br>
-     * 写深度<br>
-     * 剔除开启
-     */
-    public static final Layer OPAQUE_NO_TEX_QUAD_DEPTH_WRITE = new Layer(
-            false,
-            Optional.empty(),
-            PrimitiveTopology.QUADS,
-            WizardryVertexFormat.NO_TEX_PARTICLE,
-            O_DGT_DW_C_STATE
-    );
-
-    /**
-     * 半透明混合<br>
-     * 深度测试 Greater<br>
-     * 不写深度<br>
-     * 剔除开启
-     */
-    public static final Layer TRANSLUCENT_NO_TEX_QUAD_NO_DEPTH_WRITE = new Layer(
-            true,
-            Optional.empty(),
-            PrimitiveTopology.QUADS,
-            WizardryVertexFormat.NO_TEX_PARTICLE,
-            T_DGT_NDW_C_STATE
-    );
-
-    /**
-     * 半透明混合<br>
-     * 深度测试 Greater<br>
-     * 写深度<br>
-     * 剔除开启
-     */
-    public static final Layer TRANSLUCENT_NO_TEX_QUAD_DEPTH_WRITE = new Layer(
-            true,
-            Optional.empty(),
-            PrimitiveTopology.QUADS,
-            WizardryVertexFormat.NO_TEX_PARTICLE,
-            T_DGT_DW_C_STATE
-    );
-
-    /**
-     * 不透明混合<br>
-     * 深度测试 Greater<br>
-     * 不写深度<br>
-     * 剔除开启
-     */
-    public static final Layer OPAQUE_TRIANGLE_NO_DEPTH_WRITE = new Layer(
-            false,
-            Optional.of(LOCATION_PARTICLES),
-            PrimitiveTopology.TRIANGLE_STRIP,
-            DefaultVertexFormat.PARTICLE,
-            O_DGT_NDW_C_STATE
-    );
-
-    /**
-     * 不透明混合<br>
-     * 深度测试 Greater<br>
-     * 写深度<br>
-     * 剔除开启
-     */
-    public static final Layer OPAQUE_TRIANGLE_DEPTH_WRITE = new Layer(
-            false,
-            Optional.of(LOCATION_PARTICLES),
-            PrimitiveTopology.TRIANGLE_STRIP,
-            DefaultVertexFormat.PARTICLE,
-            O_DGT_DW_C_STATE
-    );
-
-    /**
-     * 半透明混合<br>
-     * 深度测试 Greater<br>
-     * 不写深度<br>
-     * 剔除开启
-     */
-    public static final Layer TRANSLUCENT_TRIANGLE_NO_DEPTH_WRITE = new Layer(
-            true,
-            Optional.of(LOCATION_PARTICLES),
-            PrimitiveTopology.TRIANGLE_STRIP,
-            DefaultVertexFormat.PARTICLE,
-            T_DGT_NDW_C_STATE
-    );
-
-    /**
-     * 半透明混合<br>
-     * 深度测试 Greater<br>
-     * 写深度<br>
-     * 剔除开启
-     */
-    public static final Layer TRANSLUCENT_TRIANGLE_DEPTH_WRITE = new Layer(
-            true,
-            Optional.of(LOCATION_PARTICLES),
-            PrimitiveTopology.TRIANGLE_STRIP,
-            DefaultVertexFormat.PARTICLE,
-            T_DGT_DW_C_STATE
-    );
-
-    /**
-     * 不透明混合<br>
-     * 深度测试 Greater<br>
-     * 不写深度<br>
-     * 剔除开启
-     */
-    public static final Layer OPAQUE_NO_TEX_TRIANGLE_NO_DEPTH_WRITE = new Layer(
-            false,
-            Optional.empty(),
-            PrimitiveTopology.TRIANGLE_STRIP,
-            WizardryVertexFormat.NO_TEX_PARTICLE,
-            O_DGT_NDW_C_STATE
-    );
-
-    /**
-     * 不透明混合<br>
-     * 深度测试 Greater<br>
-     * 写深度<br>
-     * 剔除开启
-     */
-    public static final Layer OPAQUE_NO_TEX_TRIANGLE_DEPTH_WRITE = new Layer(
-            false,
-            Optional.empty(),
-            PrimitiveTopology.TRIANGLE_STRIP,
-            WizardryVertexFormat.NO_TEX_PARTICLE,
-            O_DGT_DW_C_STATE
-    );
-
-    /**
-     * 半透明混合<br>
-     * 深度测试 Greater<br>
-     * 不写深度<br>
-     * 剔除开启
-     */
-    public static final Layer TRANSLUCENT_NO_TEX_TRIANGLE_NO_DEPTH_WRITE = new Layer(
-            true,
-            Optional.empty(),
-            PrimitiveTopology.TRIANGLE_STRIP,
-            WizardryVertexFormat.NO_TEX_PARTICLE,
-            T_DGT_NDW_C_STATE
-    );
-    /**
-     * 半透明混合<br>
-     * 深度测试 Greater<br>
-     * 不写深度<br>
-     * 剔除关闭
-     */
-    public static final Layer TRANSLUCENT_NO_TEX_TRIANGLE_NC_NO_DEPTH_WRITE = new Layer(
-            true,
-            Optional.empty(),
-            PrimitiveTopology.TRIANGLE_STRIP,
-            WizardryVertexFormat.NO_TEX_PARTICLE,
-            T_DGT_NDW_NC_STATE
-    );
-
-    /**
-     * 半透明混合<br>
-     * 深度测试 Greater<br>
-     * 写深度<br>
-     * 剔除开启
-     */
-    public static final Layer TRANSLUCENT_NO_TEX_TRIANGLE_DEPTH_WRITE = new Layer(
-            true,
-            Optional.empty(),
-            PrimitiveTopology.TRIANGLE_STRIP,
-            WizardryVertexFormat.NO_TEX_PARTICLE,
-            T_DGT_DW_C_STATE
-    );
-
     /**
      * 半透明粒子管线位置标识。
      */
@@ -409,71 +80,23 @@ public record Layer(
      */
     public static final Identifier NO_TEXT_FSH_PATH = Identifier.fromNamespaceAndPath(Wizardry.MODID, "core/no_tex_particle");
     /**
-     * 管线缓存：按 state、translucent、OitStage 复用已构建的管线。
+     * 管线缓存：按当前层配置与 OitStage 复用已构建的管线。
      */
     private static final Map<PipelineKey, RenderPipeline> PIPELINE_CACHE = new ConcurrentHashMap<>();
 
-    /**
-     * @return 当前 state 中的混合模式。
-     */
-    public int blendMode() {
-        return state & BLEND_MASK;
-    }
-
-    /**
-     * @return 当前 state 中的深度比较函数编码。
-     */
-    public int depthCompare() {
-        return (state >> DEPTH_COMPARE_SHIFT) & DEPTH_COMPARE_MASK;
-    }
-
-    /**
-     * @return 当前 state 是否启用深度写入。
-     */
-    public boolean depthWrite() {
-        return (state & DEPTH_WRITE_BIT) != 0;
-    }
-
-    /**
-     * @return 当前 state 是否启用背面剔除。
-     */
-    public boolean cull() {
-        return (state & CULL_BIT) != 0;
-    }
-
-    /**
-     * 将 {@link #blendMode()} 解码为 {@link BlendFunction}。
-     *
-     * @return 对应的混合函数；不透明模式返回 {@code null}，表示使用默认颜色目标状态。
-     * @throws IllegalStateException 若 state 中的混合模式编码未知。
-     */
-    private @Nullable BlendFunction blendFunction() {
-        return switch (blendMode()) {
-            case BLEND_OPAQUE -> null;
-            case BLEND_TRANSLUCENT -> BlendFunction.TRANSLUCENT;
-            case BLEND_ADDITIVE -> BlendFunction.ADDITIVE;
-            case BLEND_LIGHTNING -> BlendFunction.LIGHTNING;
-            default -> throw new IllegalStateException("Unknown blend mode: " + blendMode());
-        };
-    }
-
-    /**
-     * 将 {@link #depthCompare()} 解码为 {@link CompareOp}。
-     *
-     * @return 对应的深度比较操作。
-     * @throws IllegalStateException 若 state 中的深度比较编码未知。
-     */
-    private CompareOp depthCompareOp() {
-        return switch (depthCompare()) {
-            case DEPTH_LESS_THAN -> CompareOp.LESS_THAN;
-            case DEPTH_LESS_THAN_OR_EQUAL -> CompareOp.LESS_THAN_OR_EQUAL;
-            case DEPTH_GREATER_THAN -> CompareOp.GREATER_THAN;
-            case DEPTH_GREATER_THAN_OR_EQUAL -> CompareOp.GREATER_THAN_OR_EQUAL;
-            case DEPTH_ALWAYS_PASS -> CompareOp.ALWAYS_PASS;
-            case DEPTH_EQUAL -> CompareOp.EQUAL;
-            default -> throw new IllegalStateException("Unknown depth compare: " + depthCompare());
-        };
-    }
+    public static final Layer TRANSLUCENT_QUAD_NO_DEPTH_WRITE = Layer.builder()
+            .blend(BlendFunction.TRANSLUCENT)
+            .depthWrite(false)
+            .cull(true)
+            .build();
+    public static final Layer TRANSLUCENT_QUAD_DEPTH_WRITE = Layer.builder()
+            .blend(BlendFunction.TRANSLUCENT)
+            .particleAtlas()
+            .topology(PrimitiveTopology.QUADS)
+            .depthCompare(CompareOp.GREATER_THAN_OR_EQUAL)
+            .depthWrite(true)
+            .cull(true)
+            .build();
 
     /**
      * 获取（或构建并缓存）当前层在指定 OIT 阶段下使用的渲染管线。
@@ -482,7 +105,7 @@ public record Layer(
      * @return 与该层配置对应的 {@link RenderPipeline}。
      */
     public @NonNull RenderPipeline getRenderPipeline(@Nullable OitStage oitStage) {
-        PipelineKey key = new PipelineKey(this.state, this.translucent, oitStage);
+        PipelineKey key = new PipelineKey(this, oitStage);
         return PIPELINE_CACHE.computeIfAbsent(key, ignored -> this.buildPipeline());
     }
 
@@ -499,16 +122,17 @@ public record Layer(
         RenderPipeline.Builder builder = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
                 .withPrimitiveTopology(this.primitiveTopology)
                 .withVertexBinding(0, this.vertexFormat)
-                .withCull(this.cull())
-                .withDepthStencilState(new DepthStencilState(depthCompareOp(), this.depthWrite()));
-        BlendFunction blend = this.blendFunction();
-        if (blend == null) {
+                .withCull(this.cull)
+                .withDepthStencilState(new DepthStencilState(this.depthCompareOp, this.depthWrite));
+
+        if (this.blendFunction == null) {
             builder.withColorTargetState(ColorTargetState.DEFAULT)
                     .withLocation(OPAQUE_ID);
         } else {
-            builder.withColorTargetState(new ColorTargetState(blend))
+            builder.withColorTargetState(new ColorTargetState(this.blendFunction))
                     .withLocation(TRANSLUCENT_ID);
         }
+
         if (this.vertexFormat != WizardryVertexFormat.NO_TEX_PARTICLE) {
             builder.withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER2)
                     .withVertexShader(VSH_PATH)
@@ -527,8 +151,14 @@ public record Layer(
             return true;
         }
         if (!(obj instanceof Layer(
-                boolean translucent1, Optional<Identifier> atlasLocation, PrimitiveTopology topology,
-                VertexFormat format, int state1
+                boolean translucent1,
+                Optional<Identifier> atlasLocation,
+                PrimitiveTopology topology,
+                VertexFormat format,
+                BlendFunction blendFunction1,
+                CompareOp depthCompareOp1,
+                boolean depthWrite1,
+                boolean cull1
         ))) {
             return false;
         }
@@ -536,7 +166,10 @@ public record Layer(
                 && this.textureAtlasLocation.equals(atlasLocation)
                 && this.primitiveTopology == topology
                 && this.vertexFormat.equals(format)
-                && this.state == state1;
+                && Objects.equals(this.blendFunction, blendFunction1)
+                && this.depthCompareOp == depthCompareOp1
+                && this.depthWrite == depthWrite1
+                && this.cull == cull1;
     }
 
     @Override
@@ -546,41 +179,131 @@ public record Layer(
                 this.textureAtlasLocation,
                 this.primitiveTopology,
                 this.vertexFormat,
-                this.state
+                this.blendFunction,
+                this.depthCompareOp,
+                this.depthWrite,
+                this.cull
         );
     }
 
+    public static @NonNull Builder builder() {
+        return new Builder();
+    }
+
     /**
-     * 管线缓存键：由 state、translucent 与 OIT 阶段共同决定。
+     * 从已有 Layer 复制一份 Builder，便于微调个别字段。
+     */
+    public @NonNull Builder toBuilder() {
+        Builder builder = new Builder();
+        builder.textureAtlasLocation = this.textureAtlasLocation;
+        builder.primitiveTopology = this.primitiveTopology;
+        builder.vertexFormat = this.vertexFormat;
+        builder.blendFunction = this.blendFunction;
+        builder.depthCompareOp = this.depthCompareOp;
+        builder.depthWrite = this.depthWrite;
+        builder.cull = this.cull;
+        return builder;
+    }
+
+    public static final class Builder {
+        private Optional<Identifier> textureAtlasLocation = Optional.of(LOCATION_PARTICLES);
+        private PrimitiveTopology primitiveTopology = PrimitiveTopology.QUADS;
+        private VertexFormat vertexFormat = DefaultVertexFormat.PARTICLE;
+        private @Nullable BlendFunction blendFunction = null;
+        private CompareOp depthCompareOp = CompareOp.GREATER_THAN;
+        private boolean depthWrite = true;
+        private boolean cull = true;
+
+        private Builder() {
+        }
+
+        /**
+         * 设置混合函数。{@code null} 表示不透明；非空表示启用混合（半透明）。
+         * 是否半透明由该值直接决定，不再单独设置。
+         */
+        public Builder blend(@Nullable BlendFunction blendFunction) {
+            this.blendFunction = blendFunction;
+            return this;
+        }
+
+        public Builder textureAtlas(@Nullable Identifier location) {
+            this.textureAtlasLocation = Optional.ofNullable(location);
+            if (location == null) {
+                this.vertexFormat = WizardryVertexFormat.NO_TEX_PARTICLE;
+            } else if (this.vertexFormat == WizardryVertexFormat.NO_TEX_PARTICLE) {
+                this.vertexFormat = DefaultVertexFormat.PARTICLE;
+            }
+            return this;
+        }
+
+        public Builder noTexture() {
+            return this.textureAtlas(null);
+        }
+
+        public Builder particleAtlas() {
+            return this.textureAtlas(LOCATION_PARTICLES);
+        }
+
+        public Builder topology(@NonNull PrimitiveTopology topology) {
+            this.primitiveTopology = topology;
+            return this;
+        }
+
+        public Builder depthCompare(@NonNull CompareOp depthCompareOp) {
+            this.depthCompareOp = depthCompareOp;
+            return this;
+        }
+
+        public Builder depthWrite(boolean depthWrite) {
+            this.depthWrite = depthWrite;
+            return this;
+        }
+
+        public Builder cull(boolean cull) {
+            this.cull = cull;
+            return this;
+        }
+
+        public @NonNull Layer build() {
+            return new Layer(
+                    this.blendFunction != null,
+                    this.textureAtlasLocation,
+                    this.primitiveTopology,
+                    this.vertexFormat,
+                    this.blendFunction,
+                    this.depthCompareOp,
+                    this.depthWrite,
+                    this.cull
+            );
+        }
+    }
+
+    /**
+     * 管线缓存键：由整个 Layer 配置与 OIT 阶段共同决定。
      * <p>
-     * 即使 state 相同，半透明标记或 OIT 阶段不同也视为不同管线，
-     * 避免复用错误的管线配置。
+     * Layer 是 record，equals/hashCode 基于全部字段，直接作为缓存键即可。
+     * 即使两个 Layer 的 blend/depth 相同，只要 translucent、纹理、拓扑、格式、
+     * 剔除等任一字段不同，就视为不同管线，避免复用错误的管线配置。
      * </p>
      *
-     * @param state       state 位域。
-     * @param translucent 是否半透明。
-     * @param oitStage    当前 OIT 阶段，可为 {@code null}。
+     * @param layer    层配置。
+     * @param oitStage 当前 OIT 阶段，可为 {@code null}。
      */
-    private record PipelineKey(int state, boolean translucent, @Nullable OitStage oitStage) {
+    private record PipelineKey(@NonNull Layer layer, @Nullable OitStage oitStage) {
         @Override
         public boolean equals(Object obj) {
             if (this == obj) {
                 return true;
             }
-            if (!(obj instanceof PipelineKey(int state1, boolean translucent1, OitStage stage))) {
+            if (!(obj instanceof PipelineKey(Layer layer1, OitStage oitStage1))) {
                 return false;
             }
-            return this.state == state1
-                    && this.translucent == translucent1
-                    && this.oitStage == stage;
+            return this.layer.equals(layer1) && Objects.equals(this.oitStage, oitStage1);
         }
 
         @Override
         public int hashCode() {
-            int result = Integer.hashCode(this.state);
-            result = 31 * result + Boolean.hashCode(this.translucent);
-            result = 31 * result + (this.oitStage != null ? this.oitStage.hashCode() : 0);
-            return result;
+            return Objects.hash(this.layer, this.oitStage);
         }
     }
 }

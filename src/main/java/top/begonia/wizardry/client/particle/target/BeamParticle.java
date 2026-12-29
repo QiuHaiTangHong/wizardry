@@ -1,7 +1,10 @@
 package top.begonia.wizardry.client.particle.target;
 
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.RandomSource;
@@ -10,15 +13,22 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.api.client.particle.extension.Layer;
-import top.begonia.wizardry.api.client.particle.impl.TargetedParticle;
-import top.begonia.wizardry.api.client.particle.options.TargetParticleOptions;
 import top.begonia.wizardry.api.client.particle.renderer.CompositeParticleRenderState;
+import top.begonia.wizardry.api.client.particle.renderer.buffer.BufferSegment;
+import top.begonia.wizardry.api.client.particle.variant.TargetedParticle;
 
-public class BeamParticle extends TargetedParticle<TargetParticleOptions> {
+public class BeamParticle extends TargetedParticle<SimpleParticleType> {
     private static final float THICKNESS = 0.1F;
+    public static final Layer BEAM_LAYER = Layer.builder()
+            .blend(BlendFunction.TRANSLUCENT)
+            .noTexture()
+            .topology(PrimitiveTopology.QUADS)
+            .depthWrite(false)
+            .cull(false)
+            .build();
 
     public BeamParticle(
-            TargetParticleOptions options,
+            SimpleParticleType options,
             ClientLevel level,
             double x, double y, double z,
             double xa, double ya, double za,
@@ -50,9 +60,10 @@ public class BeamParticle extends TargetedParticle<TargetParticleOptions> {
         Vec3 localStart = new Vec3(0.0D, 0.0D, 0.0D);
         Vec3 localEnd = new Vec3(0.0D, 0.0D, length);
 
-        int innerSegment = state.beginSegment(this.getLayer());
+        BufferSegment segment = state.beginDefaultBufferSegment(this.getLayer());
+
         this.addShearedBox(
-                state, innerSegment, startPosition, renderRotation,
+                segment, startPosition, renderRotation,
                 localStart, localEnd,
                 0.25F * thickness,
                 1.0F, 1.0F, 1.0F, 1.0F
@@ -62,17 +73,15 @@ public class BeamParticle extends TargetedParticle<TargetParticleOptions> {
         float midR = (this.startRed + 1.0F) * 0.5F;
         float midG = (this.startGreen + 1.0F) * 0.5F;
         float midB = (this.startBlue + 1.0F) * 0.5F;
-        int midSegment = state.beginSegment(this.getLayer());
         this.addShearedBox(
-                state, midSegment, startPosition, renderRotation,
+                segment, startPosition, renderRotation,
                 localStart, localEnd,
                 midWidth,
                 midR, midG, midB, 0.65F
         );
 
-        int outerSegment = state.beginSegment(this.getLayer());
         this.addShearedBox(
-                state, outerSegment, startPosition, renderRotation,
+                segment, startPosition, renderRotation,
                 localStart, localEnd,
                 thickness,
                 this.startRed,
@@ -83,8 +92,7 @@ public class BeamParticle extends TargetedParticle<TargetParticleOptions> {
     }
 
     private void addShearedBox(
-            @NonNull CompositeParticleRenderState state,
-            int segmentId,
+            @NonNull BufferSegment segment,
             @NonNull Vec3 origin,
             @NonNull Quaternionf rotation,
             @NonNull Vec3 localStart,
@@ -92,43 +100,34 @@ public class BeamParticle extends TargetedParticle<TargetParticleOptions> {
             float width,
             float r, float g, float b, float a
     ) {
-        float[] signs = {
-                -1, -1,
-                -1, -1,
-                -1, +1,
-                -1, +1,
-                +1, +1,
-                +1, +1,
-                +1, -1,
-                +1, -1,
-                -1, -1,
-                -1, -1
-        };
-
         int color = ARGB.colorFromFloat(a, r, g, b);
         int light = LightCoordsUtil.FULL_BRIGHT;
-        Vec3 p0 = transform(origin, rotation, localStart.x + signs[0] * width, localStart.y + signs[1] * width, localStart.z);
-        Vec3 p1 = transform(origin, rotation, localEnd.x + signs[2] * width, localEnd.y + signs[3] * width, localEnd.z);
-        Vec3 p2 = transform(origin, rotation, localStart.x + signs[4] * width, localStart.y + signs[5] * width, localStart.z);
-        CompositeParticleRenderState.NoTexTriangleStripBuilder builder = state.addNoTexTriangleStrip(
-                this.getLayer(),
-                segmentId,
-                (float) p0.x, (float) p0.y, (float) p0.z,
-                (float) p1.x, (float) p1.y, (float) p1.z,
-                (float) p2.x, (float) p2.y, (float) p2.z,
-                color, light
-        );
 
-        for (int i = 3; i < signs.length / 2; i++) {
-            float sx = signs[i * 2] * width;
-            float sy = signs[i * 2 + 1] * width;
-            boolean atStart = (i % 2 == 0);
-            double lx = (atStart ? localStart.x : localEnd.x) + sx;
-            double ly = (atStart ? localStart.y : localEnd.y) + sy;
-            double lz = atStart ? localStart.z : localEnd.z;
-            Vec3 p = transform(origin, rotation, lx, ly, lz);
-            builder.addNoTexVertexAttribute((float) p.x, (float) p.y, (float) p.z, color, light);
-        }
+        Vec3 s00 = transform(origin, rotation, localStart.x - width, localStart.y - width, localStart.z);
+        Vec3 s10 = transform(origin, rotation, localStart.x + width, localStart.y - width, localStart.z);
+        Vec3 s11 = transform(origin, rotation, localStart.x + width, localStart.y + width, localStart.z);
+        Vec3 s01 = transform(origin, rotation, localStart.x - width, localStart.y + width, localStart.z);
+        Vec3 e00 = transform(origin, rotation, localEnd.x - width, localEnd.y - width, localEnd.z);
+        Vec3 e10 = transform(origin, rotation, localEnd.x + width, localEnd.y - width, localEnd.z);
+        Vec3 e11 = transform(origin, rotation, localEnd.x + width, localEnd.y + width, localEnd.z);
+        Vec3 e01 = transform(origin, rotation, localEnd.x - width, localEnd.y + width, localEnd.z);
+
+        this.addQuad(segment, s00, e00, e01, s01, color, light);
+        this.addQuad(segment, s01, e01, e11, s11, color, light);
+        this.addQuad(segment, s11, e11, e10, s10, color, light);
+        this.addQuad(segment, s10, e10, e00, s00, color, light);
+    }
+
+    private void addQuad(
+            @NonNull BufferSegment segment,
+            @NonNull Vec3 a, @NonNull Vec3 b,
+            @NonNull Vec3 c, @NonNull Vec3 d,
+            int color, int light
+    ) {
+        segment.addVertex((float) a.x, (float) a.y, (float) a.z, 0.0F, 0.0F, color, light);
+        segment.addVertex((float) b.x, (float) b.y, (float) b.z, 0.0F, 0.0F, color, light);
+        segment.addVertex((float) c.x, (float) c.y, (float) c.z, 0.0F, 0.0F, color, light);
+        segment.addVertex((float) d.x, (float) d.y, (float) d.z, 0.0F, 0.0F, color, light);
     }
 
     private static @NonNull Vec3 transform(
@@ -142,7 +141,7 @@ public class BeamParticle extends TargetedParticle<TargetParticleOptions> {
 
     @Override
     protected @NonNull Layer getLayer() {
-        return Layer.TRANSLUCENT_NO_TEX_TRIANGLE_NC_NO_DEPTH_WRITE;
+        return BEAM_LAYER;
     }
 
     @Override

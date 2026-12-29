@@ -1,8 +1,9 @@
-package top.begonia.wizardry.api.client.particle.impl;
+package top.begonia.wizardry.api.client.particle.variant;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityReference;
@@ -12,12 +13,11 @@ import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.Wizardry;
 import top.begonia.wizardry.api.client.particle.CompositeParticle;
 import top.begonia.wizardry.api.client.particle.extension.DelayedParticle;
-import top.begonia.wizardry.api.client.particle.options.TargetParticleOptions;
 import top.begonia.wizardry.api.client.particle.renderer.CompositeParticleRenderState;
 
 import javax.annotation.Nullable;
 
-public abstract class TargetedParticle<T extends TargetParticleOptions> extends CompositeParticle<T> {
+public abstract class TargetedParticle<T extends ParticleOptions> extends CompositeParticle<T> {
     protected static final double THIRD_PERSON_AXIAL_OFFSET = 1.2;
     protected double virtualTargetX = Double.NaN;
     protected double virtualTargetY = Double.NaN;

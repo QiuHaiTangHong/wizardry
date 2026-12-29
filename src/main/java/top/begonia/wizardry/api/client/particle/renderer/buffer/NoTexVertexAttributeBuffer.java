@@ -2,27 +2,87 @@ package top.begonia.wizardry.api.client.particle.renderer.buffer;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import top.begonia.wizardry.api.client.particle.renderer.recorder.ILightAttribute;
-import top.begonia.wizardry.api.client.particle.renderer.recorder.INoTexVertexAttribute;
-import top.begonia.wizardry.api.client.particle.renderer.recorder.IVertexColorAttribute;
+import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.NonNull;
 
-public class NoTexVertexAttributeBuffer extends AbstractVertexAttributeBuffer implements
-        INoTexVertexAttribute,
-        IVertexColorAttribute,
-        ILightAttribute {
+import java.util.Arrays;
+import java.util.function.Function;
 
-    public NoTexVertexAttributeBuffer(PrimitiveTopology primitiveTopology, int capacity) {
-        super(primitiveTopology, capacity);
+public class NoTexVertexAttributeBuffer implements IVertexDataBuffer {
+    protected int capacity;
+    protected float[] floatData;
+    protected int[] intData;
+    protected int vertexCount;
+    protected final PrimitiveTopology primitiveTopology;
+    protected static final int FLOAT_SIZE = 3;
+    protected static final int INT_SIZE = 2;
+    private final Builder reusableBuilder = new Builder(this);
+
+    @Contract(pure = true)
+    public NoTexVertexAttributeBuffer(@NonNull PrimitiveTopology primitiveTopology, int capacity) {
+        this.primitiveTopology = primitiveTopology;
+        this.capacity = capacity;
+        this.floatData = new float[this.capacity * FLOAT_SIZE * primitiveTopology.primitiveLength];
+        this.intData = new int[this.capacity * INT_SIZE * primitiveTopology.primitiveLength];
     }
 
     @Override
-    protected int getFloatSize() {
-        return 3;
+    public void grow() {
+        this.capacity *= 2;
+        this.floatData = Arrays.copyOf(this.floatData, this.capacity * FLOAT_SIZE * primitiveTopology.primitiveLength);
+        this.intData = Arrays.copyOf(this.intData, this.capacity * INT_SIZE * primitiveTopology.primitiveLength);
     }
 
     @Override
-    protected int getIntSize() {
-        return 2;
+    public void clear() {
+        this.vertexCount = 0;
+    }
+
+    @Override
+    public int vertexCount() {
+        return this.vertexCount;
+    }
+
+    public void add(@NonNull Function<IVertex, IEnd> builder) {
+        builder.apply(this.reusableBuilder);
+    }
+
+    @FunctionalInterface
+    public interface IVertex {
+        IColor vertex(float x, float y, float z);
+    }
+
+    @FunctionalInterface
+    public interface IColor {
+        ILight color(int color);
+    }
+
+    @FunctionalInterface
+    public interface ILight {
+        IEnd light(int light);
+    }
+
+    public interface IEnd {
+    }
+
+    private record Builder(NoTexVertexAttributeBuffer buffer) implements IVertex, IColor, ILight, IEnd {
+        @Override
+        public ILight color(int color) {
+            this.buffer.color(color);
+            return this;
+        }
+
+        @Override
+        public IEnd light(int light) {
+            this.buffer.light(light);
+            return this;
+        }
+
+        @Override
+        public IColor vertex(float x, float y, float z) {
+            this.buffer.vertex(x, y, z);
+            return this;
+        }
     }
 
     @Override
@@ -31,8 +91,8 @@ public class NoTexVertexAttributeBuffer extends AbstractVertexAttributeBuffer im
         float[] floatData = this.floatData;
         int[] intData = this.intData;
         for (int i = 0; i < vertexCount; i++) {
-            int floatIndex = i * this.getFloatSize();
-            int intIndex = i * this.getIntSize();
+            int floatIndex = i * FLOAT_SIZE;
+            int intIndex = i * INT_SIZE;
 
             float x = floatData[floatIndex];
             float y = floatData[floatIndex + 1];
@@ -45,33 +105,27 @@ public class NoTexVertexAttributeBuffer extends AbstractVertexAttributeBuffer im
         }
     }
 
-    @Override
-    public void setLight(int light) {
-        int intIndex = this.vertexCount * this.getIntSize();
+    private void light(int light) {
+        int intIndex = this.vertexCount * INT_SIZE;
         intData[intIndex + 1] = light;
         this.vertexCount++;
     }
 
-    @Override
-    public ILightAttribute setVertexColor(int color) {
+    private void color(int color) {
         int[] intData = this.intData;
-        int intIndex = this.vertexCount * this.getIntSize();
+        int intIndex = this.vertexCount * INT_SIZE;
         intData[intIndex] = color;
-        return this;
     }
 
-    @Override
-    public IVertexColorAttribute addVertex(float x, float y, float z) {
+    private void vertex(float x, float y, float z) {
         if (this.vertexCount >= this.capacity * this.primitiveTopology.primitiveLength) {
             this.grow();
         }
-        int floatIndex = this.vertexCount * this.getFloatSize();
+        int floatIndex = this.vertexCount * FLOAT_SIZE;
         float[] floatData = this.floatData;
 
         floatData[floatIndex] = x;
         floatData[floatIndex + 1] = y;
         floatData[floatIndex + 2] = z;
-
-        return this;
     }
 }
