@@ -22,7 +22,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.api.client.WizardryClientApi;
-import top.begonia.wizardry.api.client.particle.options.QuadParticleOptions;
+import top.begonia.wizardry.api.client.particle.type.TextureParticleType;
 import top.begonia.wizardry.client.util.ClientHelper;
 import top.begonia.wizardry.core.config.SyncedConfig;
 import top.begonia.wizardry.core.damage.WizardryDamageSource;
@@ -258,7 +258,7 @@ public class TornadoEntity extends ScaledConstructEntity {
                     // Sometimes spawns leaf particles if the block is leaves, or snow particles if the block is snow
                     if (this.random.nextInt(3) == 0) {
 
-                        QuadParticleOptions options = null;
+                        TextureParticleType options = null;
 
                         if (block.is(BlockTags.LEAVES)) {
                             options = WizardryParticles.LEAF.get();

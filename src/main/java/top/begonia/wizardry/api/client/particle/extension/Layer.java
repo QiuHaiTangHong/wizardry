@@ -3,6 +3,7 @@ package top.begonia.wizardry.api.client.particle.extension;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.pipeline.*;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.oit.OitStage;
@@ -11,7 +12,6 @@ import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import top.begonia.wizardry.Wizardry;
-import top.begonia.wizardry.api.client.renderer.WizardryVertexFormat;
 
 import java.util.Map;
 import java.util.Objects;
@@ -83,6 +83,11 @@ public record Layer(
      * 管线缓存：按当前层配置与 OitStage 复用已构建的管线。
      */
     private static final Map<PipelineKey, RenderPipeline> PIPELINE_CACHE = new ConcurrentHashMap<>();
+    public static final VertexFormat NO_TEX_PARTICLE = VertexFormat.builder(0)
+            .addAttribute("Position", GpuFormat.RGB32_FLOAT)
+            .addAttribute("Color", GpuFormat.RGBA8_UNORM)
+            .addAttribute("UV2", GpuFormat.RG16_SINT)
+            .build();
 
     public static final Layer TRANSLUCENT_QUAD_NO_DEPTH_WRITE = Layer.builder()
             .blend(BlendFunction.TRANSLUCENT)
@@ -133,7 +138,7 @@ public record Layer(
                     .withLocation(TRANSLUCENT_ID);
         }
 
-        if (this.vertexFormat != WizardryVertexFormat.NO_TEX_PARTICLE) {
+        if (this.vertexFormat != NO_TEX_PARTICLE) {
             builder.withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER2)
                     .withVertexShader(VSH_PATH)
                     .withFragmentShader(FSH_PATH);
@@ -174,16 +179,15 @@ public record Layer(
 
     @Override
     public int hashCode() {
-        return Objects.hash(
-                this.translucent,
-                this.textureAtlasLocation,
-                this.primitiveTopology,
-                this.vertexFormat,
-                this.blendFunction,
-                this.depthCompareOp,
-                this.depthWrite,
-                this.cull
-        );
+        int result = Boolean.hashCode(this.translucent);
+        result = 31 * result + this.textureAtlasLocation.hashCode();
+        result = 31 * result + this.primitiveTopology.hashCode();
+        result = 31 * result + this.vertexFormat.hashCode();
+        result = 31 * result + Objects.hashCode(this.blendFunction);
+        result = 31 * result + this.depthCompareOp.hashCode();
+        result = 31 * result + Boolean.hashCode(this.depthWrite);
+        result = 31 * result + Boolean.hashCode(this.cull);
+        return result;
     }
 
     public static @NonNull Builder builder() {
@@ -229,8 +233,8 @@ public record Layer(
         public Builder textureAtlas(@Nullable Identifier location) {
             this.textureAtlasLocation = Optional.ofNullable(location);
             if (location == null) {
-                this.vertexFormat = WizardryVertexFormat.NO_TEX_PARTICLE;
-            } else if (this.vertexFormat == WizardryVertexFormat.NO_TEX_PARTICLE) {
+                this.vertexFormat = NO_TEX_PARTICLE;
+            } else if (this.vertexFormat == NO_TEX_PARTICLE) {
                 this.vertexFormat = DefaultVertexFormat.PARTICLE;
             }
             return this;

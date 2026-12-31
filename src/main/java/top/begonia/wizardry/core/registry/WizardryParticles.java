@@ -8,7 +8,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.Wizardry;
-import top.begonia.wizardry.api.client.particle.options.QuadParticleOptions;
+import top.begonia.wizardry.api.client.particle.type.TextureParticleType;
 
 public final class WizardryParticles {
     private WizardryParticles() {
@@ -24,57 +24,57 @@ public final class WizardryParticles {
             _ -> new SimpleParticleType(false)
     );
 
-    public static final DeferredHolder<ParticleType<?>, QuadParticleOptions> BLOCK_HIGHLIGHT = register("block_highlight");
+    public static final DeferredHolder<ParticleType<?>, TextureParticleType> BLOCK_HIGHLIGHT = register("block_highlight");
 
-    public static final DeferredHolder<ParticleType<?>, QuadParticleOptions> BUFF = register("buff");
+    public static final DeferredHolder<ParticleType<?>, TextureParticleType> BUFF = register("buff");
 
     /**
      * 云粒子类型
      */
-    public static final DeferredHolder<ParticleType<?>, QuadParticleOptions> CLOUD = register("cloud");
+    public static final DeferredHolder<ParticleType<?>, TextureParticleType> CLOUD = register("cloud");
 
-    public static final DeferredHolder<ParticleType<?>, QuadParticleOptions> DARK_MAGIC = register("dark_magic");
+    public static final DeferredHolder<ParticleType<?>, TextureParticleType> DARK_MAGIC = register("dark_magic");
 
     /**
      * 尘埃粒子类型
      */
-    public static final DeferredHolder<ParticleType<?>, QuadParticleOptions> DUST = register("dust");
+    public static final DeferredHolder<ParticleType<?>, TextureParticleType> DUST = register("dust");
 
-    public static final DeferredHolder<ParticleType<?>, QuadParticleOptions> FLASH = register("flash");
+    public static final DeferredHolder<ParticleType<?>, TextureParticleType> FLASH = register("flash");
 
-    public static final DeferredHolder<ParticleType<?>, QuadParticleOptions> GUARDIAN_BEAM = register("guardian_beam");
+    public static final DeferredHolder<ParticleType<?>, TextureParticleType> GUARDIAN_BEAM = register("guardian_beam");
 
-    public static final DeferredHolder<ParticleType<?>, QuadParticleOptions> ICE = register("ice");
+    public static final DeferredHolder<ParticleType<?>, TextureParticleType> ICE = register("ice");
 
-    public static final DeferredHolder<ParticleType<?>, QuadParticleOptions> LEAF = register("leaf");
+    public static final DeferredHolder<ParticleType<?>, TextureParticleType> LEAF = register("leaf");
 
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> LIGHTNING = PARTICLES.register(
             "lightning",
             _ -> new SimpleParticleType(false)
     );
 
-    public static final DeferredHolder<ParticleType<?>, QuadParticleOptions> LIGHTNING_PULSE = register("lightning_pulse");
+    public static final DeferredHolder<ParticleType<?>, TextureParticleType> LIGHTNING_PULSE = register("lightning_pulse");
 
-    public static final DeferredHolder<ParticleType<?>, QuadParticleOptions> MAGIC_BUBBLE = register("magic_bubble");
+    public static final DeferredHolder<ParticleType<?>, TextureParticleType> MAGIC_BUBBLE = register("magic_bubble");
 
-    public static final DeferredHolder<ParticleType<?>, QuadParticleOptions> MAGIC_FIRE = register("magic_fire");
+    public static final DeferredHolder<ParticleType<?>, TextureParticleType> MAGIC_FIRE = register("magic_fire");
 
-    public static final DeferredHolder<ParticleType<?>, QuadParticleOptions> PATH = register("path");
+    public static final DeferredHolder<ParticleType<?>, TextureParticleType> PATH = register("path");
 
-    public static final DeferredHolder<ParticleType<?>, QuadParticleOptions> SCORCH = register("scorch");
+    public static final DeferredHolder<ParticleType<?>, TextureParticleType> SCORCH = register("scorch");
 
-    public static final DeferredHolder<ParticleType<?>, QuadParticleOptions> SNOW = register("snow");
+    public static final DeferredHolder<ParticleType<?>, TextureParticleType> SNOW = register("snow");
 
-    public static final DeferredHolder<ParticleType<?>, QuadParticleOptions> SPARK = register("spark");
+    public static final DeferredHolder<ParticleType<?>, TextureParticleType> SPARK = register("spark");
 
-    public static final DeferredHolder<ParticleType<?>, QuadParticleOptions> SPARKLE = register("sparkle");
+    public static final DeferredHolder<ParticleType<?>, TextureParticleType> SPARKLE = register("sparkle");
 
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SPHERE = PARTICLES.register("particles/sphere", _ -> new SimpleParticleType(false));
 
-    public static final DeferredHolder<ParticleType<?>, QuadParticleOptions> VINE = register("vine");
+    public static final DeferredHolder<ParticleType<?>, TextureParticleType> VINE = register("vine");
 
-    public static @NonNull DeferredHolder<ParticleType<?>, QuadParticleOptions> register(String name) {
-        return PARTICLES.register("particles/" + name, (_) -> new QuadParticleOptions(false));
+    public static @NonNull DeferredHolder<ParticleType<?>, TextureParticleType> register(String name) {
+        return PARTICLES.register("particles/" + name, (_) -> new TextureParticleType(false));
     }
 
     public static void register(IEventBus eventBus) {

@@ -15,7 +15,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.Wizardry;
 import top.begonia.wizardry.api.client.particle.extension.MutableDoubleSpriteSet;
-import top.begonia.wizardry.api.client.particle.options.QuadParticleOptions;
+import top.begonia.wizardry.api.client.particle.type.TextureParticleType;
 import top.begonia.wizardry.api.core.data.IDataParser;
 import top.begonia.wizardry.api.core.data.IParserContext;
 import top.begonia.wizardry.client.data.definition.particle.ParticleDescriptionData;
@@ -56,8 +56,8 @@ public class ParticleParser implements IDataParser<ParticleDescriptionData, IPar
         }
         MutableDoubleSpriteSet result = new MutableDoubleSpriteSet(textureAtlasSprites, data.rowCount());
         Registry<ParticleType<?>> registry = BuiltInRegistries.PARTICLE_TYPE;
-        if (registry.get(id).isPresent() && registry.get(id).get().value() instanceof QuadParticleOptions quadParticleOptions) {
-            quadParticleOptions.setSpriteSet(result);
+        if (registry.get(id).isPresent() && registry.get(id).get().value() instanceof TextureParticleType textureParticleType) {
+            textureParticleType.setSpriteSet(result);
         }
         return result;
     }

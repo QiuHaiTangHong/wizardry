@@ -6,13 +6,13 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.api.client.particle.extension.Layer;
-import top.begonia.wizardry.api.client.particle.options.QuadParticleOptions;
-import top.begonia.wizardry.api.client.particle.renderer.CompositeParticleRenderState;
-import top.begonia.wizardry.api.client.particle.variant.QuadParticle;
+import top.begonia.wizardry.api.client.particle.renderer.WizardryParticleRenderState;
+import top.begonia.wizardry.api.client.particle.type.TextureParticleType;
+import top.begonia.wizardry.api.client.particle.variant.TextureParticle;
 
-public class ScorchParticle extends QuadParticle {
+public class ScorchParticle extends TextureParticle {
     public ScorchParticle(
-            @NonNull QuadParticleOptions options,
+            @NonNull TextureParticleType options,
             ClientLevel level,
             double x, double y, double z,
             double xa, double ya, double za,
@@ -46,7 +46,7 @@ public class ScorchParticle extends QuadParticle {
 
     @Override
     protected Vec3 extractColor(
-            CompositeParticleRenderState state,
+            WizardryParticleRenderState state,
             @NonNull Camera camera,
             float partialTick
     ) {
@@ -59,7 +59,7 @@ public class ScorchParticle extends QuadParticle {
 
     @Override
     protected float extractAlpha(
-            CompositeParticleRenderState state,
+            WizardryParticleRenderState state,
             @NonNull Camera camera,
             float partialTick
     ) {

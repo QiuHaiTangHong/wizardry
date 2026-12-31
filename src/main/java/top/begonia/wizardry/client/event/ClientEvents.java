@@ -26,9 +26,9 @@ import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.Wizardry;
 import top.begonia.wizardry.api.client.WizardryClientApi;
 import top.begonia.wizardry.api.client.constants.WizardryKeyMappings;
-import top.begonia.wizardry.api.client.particle.CompositeParticle;
-import top.begonia.wizardry.api.client.particle.renderer.CompositeParticleFeatureRenderer;
-import top.begonia.wizardry.api.client.particle.renderer.CompositeParticleGroup;
+import top.begonia.wizardry.api.client.particle.WizardryParticle;
+import top.begonia.wizardry.api.client.particle.renderer.WizardryParticleFeatureRenderer;
+import top.begonia.wizardry.api.client.particle.renderer.WizardryParticleGroup;
 import top.begonia.wizardry.api.core.event.data.RegisterDataParserEvent;
 import top.begonia.wizardry.api.core.event.data.RegisterDelegateUnbakedModelEvent;
 import top.begonia.wizardry.client.data.definition.handbook.HandbookData;
@@ -106,16 +106,16 @@ public class ClientEvents {
     @SubscribeEvent
     public static void onRegisterParticleGroups(@NonNull RegisterParticleGroupsEvent event) {
         event.register(
-                CompositeParticle.RENDER_TYPE,
-                CompositeParticleGroup::new
+                WizardryParticle.RENDER_TYPE,
+                WizardryParticleGroup::new
         );
     }
 
     @SubscribeEvent
     public static void onRegisterFeatureRenderers(@NonNull RegisterFeatureRenderersEvent event) {
         event.register(
-                CompositeParticleFeatureRenderer.TYPE,
-                new CompositeParticleFeatureRenderer()
+                WizardryParticleFeatureRenderer.TYPE,
+                new WizardryParticleFeatureRenderer()
         );
     }
 

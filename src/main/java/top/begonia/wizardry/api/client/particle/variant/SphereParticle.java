@@ -11,12 +11,12 @@ import net.minecraft.util.RandomSource;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
-import top.begonia.wizardry.api.client.particle.CompositeParticle;
+import top.begonia.wizardry.api.client.particle.WizardryParticle;
 import top.begonia.wizardry.api.client.particle.extension.Layer;
-import top.begonia.wizardry.api.client.particle.renderer.CompositeParticleRenderState;
+import top.begonia.wizardry.api.client.particle.renderer.WizardryParticleRenderState;
 import top.begonia.wizardry.api.client.particle.renderer.buffer.BufferSegment;
 
-public class SphereParticle<T extends ParticleOptions> extends CompositeParticle<T> {
+public class SphereParticle<T extends ParticleOptions> extends WizardryParticle<T> {
     private static final float LAT_STEP = (float) Math.PI / 20;
     private static final float LONG_STEP = (float) Math.PI / 20;
     public static final Layer SPHERE_LAYER = Layer.builder()
@@ -43,7 +43,7 @@ public class SphereParticle<T extends ParticleOptions> extends CompositeParticle
     }
 
     @Override
-    public void extract(@NonNull CompositeParticleRenderState state, @NonNull Camera camera, float partialTick) {
+    public void extract(@NonNull WizardryParticleRenderState state, @NonNull Camera camera, float partialTick) {
         float progress = (this.age + partialTick - 1.0F) / this.lifetime;
         float clamped = Math.clamp(progress, 0.0F, 1.0F);
 

@@ -11,12 +11,12 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.api.client.particle.extension.Layer;
-import top.begonia.wizardry.api.client.particle.options.QuadParticleOptions;
-import top.begonia.wizardry.api.client.particle.renderer.CompositeParticleRenderState;
+import top.begonia.wizardry.api.client.particle.renderer.WizardryParticleRenderState;
 import top.begonia.wizardry.api.client.particle.renderer.buffer.BufferSegment;
-import top.begonia.wizardry.api.client.particle.variant.QuadParticle;
+import top.begonia.wizardry.api.client.particle.type.TextureParticleType;
+import top.begonia.wizardry.api.client.particle.variant.TextureParticle;
 
-public class BuffParticle extends QuadParticle {
+public class BuffParticle extends TextureParticle {
     private final boolean mirror;
 
     public static final Layer BUFF_LAYER = Layer.builder()
@@ -29,7 +29,7 @@ public class BuffParticle extends QuadParticle {
             .build();
 
     public BuffParticle(
-            @NonNull QuadParticleOptions options,
+            @NonNull TextureParticleType options,
             ClientLevel level,
             double x, double y, double z,
             double xa, double ya, double za,
@@ -50,7 +50,7 @@ public class BuffParticle extends QuadParticle {
 
     @Override
     protected float extractAlpha(
-            CompositeParticleRenderState state,
+            WizardryParticleRenderState state,
             @NonNull Camera camera,
             float partialTick
     ) {
@@ -60,7 +60,7 @@ public class BuffParticle extends QuadParticle {
 
     @Override
     protected void extractSurface(
-            @NonNull CompositeParticleRenderState state,
+            @NonNull WizardryParticleRenderState state,
             @NonNull Camera camera,
             @NonNull Vec3 renderPosition,
             @NonNull Vec3 renderColor,

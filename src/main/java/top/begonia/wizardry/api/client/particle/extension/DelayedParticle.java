@@ -4,7 +4,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
-import top.begonia.wizardry.api.client.particle.CompositeParticle;
+import top.begonia.wizardry.api.client.particle.WizardryParticle;
 
 /**
  * 粒子配置访问器接口。
@@ -12,7 +12,7 @@ import top.begonia.wizardry.api.client.particle.CompositeParticle;
  * 提供链式调用 API，用于在粒子添加到世界前配置其属性（如颜色、速度、生命周期等）。
  * </p>
  *
- * @see CompositeParticle
+ * @see WizardryParticle
  */
 @SuppressWarnings("UnusedReturnValue")
 public interface DelayedParticle {

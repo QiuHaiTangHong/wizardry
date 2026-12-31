@@ -10,14 +10,13 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import org.jspecify.annotations.NonNull;
-import top.begonia.wizardry.api.client.particle.CompositeParticle;
+import top.begonia.wizardry.api.client.particle.WizardryParticle;
 import top.begonia.wizardry.api.client.particle.extension.Layer;
 import top.begonia.wizardry.api.client.particle.extension.MutableDoubleSpriteSet;
-import top.begonia.wizardry.api.client.particle.extension.TextureParticle;
-import top.begonia.wizardry.api.client.particle.options.QuadParticleOptions;
-import top.begonia.wizardry.api.client.particle.renderer.CompositeParticleRenderState;
+import top.begonia.wizardry.api.client.particle.renderer.WizardryParticleRenderState;
+import top.begonia.wizardry.api.client.particle.type.TextureParticleType;
 
-public class QuadParticle extends CompositeParticle<QuadParticleOptions> implements TextureParticle {
+public class TextureParticle extends WizardryParticle<TextureParticleType> implements top.begonia.wizardry.api.client.particle.extension.TextureParticle {
     /**
      * 二维纹理集
      */
@@ -27,8 +26,8 @@ public class QuadParticle extends CompositeParticle<QuadParticleOptions> impleme
      */
     protected int textureRowIndex = 0;
 
-    public QuadParticle(
-            @NonNull QuadParticleOptions options,
+    public TextureParticle(
+            @NonNull TextureParticleType options,
             ClientLevel level,
             double x, double y, double z,
             double xa, double ya, double za,
@@ -46,7 +45,7 @@ public class QuadParticle extends CompositeParticle<QuadParticleOptions> impleme
      * @param partialTick 帧间时差
      */
     @Override
-    public void extract(CompositeParticleRenderState state, @NonNull Camera camera, float partialTick) {
+    public void extract(WizardryParticleRenderState state, @NonNull Camera camera, float partialTick) {
         Vec3 renderPosition = extractPosition(state, camera, partialTick);
         Vec3 renderColor = extractColor(state, camera, partialTick);
         Quaternionf renderRotation = extractRotation(state, camera, partialTick);
@@ -65,7 +64,7 @@ public class QuadParticle extends CompositeParticle<QuadParticleOptions> impleme
     }
 
     protected Vec3 extractColor(
-            CompositeParticleRenderState state,
+            WizardryParticleRenderState state,
             @NonNull Camera camera,
             float partialTick
     ) {
@@ -79,7 +78,7 @@ public class QuadParticle extends CompositeParticle<QuadParticleOptions> impleme
     }
 
     protected float extractAlpha(
-            CompositeParticleRenderState state,
+            WizardryParticleRenderState state,
             @NonNull Camera camera,
             float partialTick
     ) {
@@ -87,7 +86,7 @@ public class QuadParticle extends CompositeParticle<QuadParticleOptions> impleme
     }
 
     public float extractSize(
-            CompositeParticleRenderState state,
+            WizardryParticleRenderState state,
             @NonNull Camera camera,
             float partialTick
     ) {
@@ -95,7 +94,7 @@ public class QuadParticle extends CompositeParticle<QuadParticleOptions> impleme
     }
 
     protected Vec3 extractPosition(
-            CompositeParticleRenderState state,
+            WizardryParticleRenderState state,
             @NonNull Camera camera,
             float partialTick
     ) {
@@ -109,7 +108,7 @@ public class QuadParticle extends CompositeParticle<QuadParticleOptions> impleme
     }
 
     protected Quaternionf extractRotation(
-            CompositeParticleRenderState state,
+            WizardryParticleRenderState state,
             @NonNull Camera camera,
             float partialTick
     ) {
@@ -129,7 +128,7 @@ public class QuadParticle extends CompositeParticle<QuadParticleOptions> impleme
     }
 
     protected void extractSurface(
-            @NonNull CompositeParticleRenderState state,
+            @NonNull WizardryParticleRenderState state,
             @NonNull Camera camera,
             @NonNull Vec3 renderPosition,
             @NonNull Vec3 renderColor,

@@ -11,13 +11,13 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.Wizardry;
-import top.begonia.wizardry.api.client.particle.CompositeParticle;
+import top.begonia.wizardry.api.client.particle.WizardryParticle;
 import top.begonia.wizardry.api.client.particle.extension.DelayedParticle;
-import top.begonia.wizardry.api.client.particle.renderer.CompositeParticleRenderState;
+import top.begonia.wizardry.api.client.particle.renderer.WizardryParticleRenderState;
 
 import javax.annotation.Nullable;
 
-public abstract class TargetedParticle<T extends ParticleOptions> extends CompositeParticle<T> {
+public abstract class TargetedParticle<T extends ParticleOptions> extends WizardryParticle<T> {
     protected static final double THIRD_PERSON_AXIAL_OFFSET = 1.2;
     protected double virtualTargetX = Double.NaN;
     protected double virtualTargetY = Double.NaN;
@@ -93,7 +93,7 @@ public abstract class TargetedParticle<T extends ParticleOptions> extends Compos
     }
 
     @Override
-    public void extract(CompositeParticleRenderState state, @NonNull Camera camera, float partialTick) {
+    public void extract(WizardryParticleRenderState state, @NonNull Camera camera, float partialTick) {
         Vec3 startPosition = this.extractStartPosition(state, camera, partialTick);
         Vec3 endPosition = this.extractEndPosition(state, camera, partialTick);
         if (Double.isNaN(endPosition.x)
@@ -108,7 +108,7 @@ public abstract class TargetedParticle<T extends ParticleOptions> extends Compos
         this.extractSurface(state, camera, startPosition, endPosition, rotation, partialTick, length);
     }
 
-    protected Vec3 extractStartPosition(CompositeParticleRenderState state, @NonNull Camera camera, float partialTick) {
+    protected Vec3 extractStartPosition(WizardryParticleRenderState state, @NonNull Camera camera, float partialTick) {
         float startX = (float) (this.xo + (this.x - this.xo) * partialTick);
         float startY = (float) (this.yo + (this.y - this.yo) * partialTick);
         float startZ = (float) (this.zo + (this.z - this.zo) * partialTick);
@@ -130,7 +130,7 @@ public abstract class TargetedParticle<T extends ParticleOptions> extends Compos
         return new Vec3(startX - cameraPos.x(), startY - cameraPos.y(), startZ - cameraPos.z());
     }
 
-    protected Vec3 extractEndPosition(CompositeParticleRenderState state, @NonNull Camera camera, float partialTick) {
+    protected Vec3 extractEndPosition(WizardryParticleRenderState state, @NonNull Camera camera, float partialTick) {
         Entity targetEntity = this.getTargetEntity();
         Entity linkEntity = this.getLinkEntity();
         double targetX = this.virtualTargetX;
@@ -153,7 +153,7 @@ public abstract class TargetedParticle<T extends ParticleOptions> extends Compos
     }
 
     protected double extractLength(
-            CompositeParticleRenderState state,
+            WizardryParticleRenderState state,
             @NonNull Camera camera,
             float partialTick,
             @NonNull Vec3 startPosition,
@@ -174,7 +174,7 @@ public abstract class TargetedParticle<T extends ParticleOptions> extends Compos
     }
 
     protected Quaternionf extractRotation(
-            CompositeParticleRenderState state,
+            WizardryParticleRenderState state,
             @NonNull Camera camera,
             float partialTick,
             @NonNull Vec3 startPosition,
@@ -199,7 +199,7 @@ public abstract class TargetedParticle<T extends ParticleOptions> extends Compos
     }
 
     protected abstract void extractSurface(
-            @NonNull CompositeParticleRenderState state,
+            @NonNull WizardryParticleRenderState state,
             @NonNull Camera camera,
             @NonNull Vec3 startPosition,
             @NonNull Vec3 endPosition,

@@ -7,6 +7,7 @@ import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.api.core.data.IResultData;
 
 import java.util.List;
+import java.util.function.Function;
 
 public class MutableDoubleSpriteSet implements IResultData {
     private final List<TextureAtlasSprite> sprites;
@@ -23,12 +24,23 @@ public class MutableDoubleSpriteSet implements IResultData {
         return random.nextInt(this.rowCount);
     }
 
+    public int getRandomVariantIndex(@NonNull Function<Integer, Integer> operation) {
+        return operation.apply(this.sprites.size());
+    }
+
     public TextureAtlasSprite getSprite(int rowIndex, int age, int lifetime) {
         List<TextureAtlasSprite> row = this.getRow(rowIndex);
         int frameIndex = lifetime <= 0 ? 0 :
                 Mth.floor((float) age / (float) lifetime * (float) (row.size() - 1));
         int clamped = Math.clamp(frameIndex, 0, row.size() - 1);
         return row.get(clamped);
+    }
+
+    public TextureAtlasSprite getSprite(int index) {
+        if (index < this.sprites.size() && index >= 0) {
+            return this.sprites.get(index);
+        }
+        throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + this.sprites.size());
     }
 
     private @NonNull List<TextureAtlasSprite> getRow(int rowIndex) {

@@ -13,7 +13,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.api.client.particle.extension.Layer;
-import top.begonia.wizardry.api.client.particle.renderer.CompositeParticleRenderState;
+import top.begonia.wizardry.api.client.particle.renderer.WizardryParticleRenderState;
 import top.begonia.wizardry.api.client.particle.renderer.buffer.BufferSegment;
 import top.begonia.wizardry.api.client.particle.variant.TargetedParticle;
 
@@ -85,7 +85,7 @@ public class LightningParticle extends TargetedParticle<SimpleParticleType> {
 
     @Override
     protected void extractSurface(
-            @NonNull CompositeParticleRenderState state,
+            @NonNull WizardryParticleRenderState state,
             @NonNull Camera camera,
             @NonNull Vec3 startPosition,
             @NonNull Vec3 endPosition,

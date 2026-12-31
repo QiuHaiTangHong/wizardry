@@ -4,13 +4,13 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.RandomSource;
 import org.jspecify.annotations.NonNull;
-import top.begonia.wizardry.api.client.particle.options.QuadParticleOptions;
-import top.begonia.wizardry.api.client.particle.renderer.CompositeParticleRenderState;
-import top.begonia.wizardry.api.client.particle.variant.QuadParticle;
+import top.begonia.wizardry.api.client.particle.renderer.WizardryParticleRenderState;
+import top.begonia.wizardry.api.client.particle.type.TextureParticleType;
+import top.begonia.wizardry.api.client.particle.variant.TextureParticle;
 
-public class DustParticle extends QuadParticle {
+public class DustParticle extends TextureParticle {
     public DustParticle(
-            @NonNull QuadParticleOptions options,
+            @NonNull TextureParticleType options,
             ClientLevel level,
             double x, double y, double z,
             double xa, double ya, double za,
@@ -24,7 +24,7 @@ public class DustParticle extends QuadParticle {
 
     @Override
     public float extractSize(
-            CompositeParticleRenderState state,
+            WizardryParticleRenderState state,
             @NonNull Camera camera,
             float partialTick
     ) {

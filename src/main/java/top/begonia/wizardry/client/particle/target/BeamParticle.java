@@ -13,7 +13,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.api.client.particle.extension.Layer;
-import top.begonia.wizardry.api.client.particle.renderer.CompositeParticleRenderState;
+import top.begonia.wizardry.api.client.particle.renderer.WizardryParticleRenderState;
 import top.begonia.wizardry.api.client.particle.renderer.buffer.BufferSegment;
 import top.begonia.wizardry.api.client.particle.variant.TargetedParticle;
 
@@ -22,7 +22,7 @@ public class BeamParticle extends TargetedParticle<SimpleParticleType> {
     public static final Layer BEAM_LAYER = Layer.builder()
             .blend(BlendFunction.TRANSLUCENT)
             .noTexture()
-            .topology(PrimitiveTopology.QUADS)
+            .topology(PrimitiveTopology.TRIANGLE_STRIP)
             .depthWrite(false)
             .cull(false)
             .build();
@@ -42,7 +42,7 @@ public class BeamParticle extends TargetedParticle<SimpleParticleType> {
 
     @Override
     protected void extractSurface(
-            @NonNull CompositeParticleRenderState state,
+            @NonNull WizardryParticleRenderState state,
             @NonNull Camera camera,
             @NonNull Vec3 startPosition,
             @NonNull Vec3 endPosition,
@@ -62,36 +62,21 @@ public class BeamParticle extends TargetedParticle<SimpleParticleType> {
 
         BufferSegment segment = state.beginDefaultBufferSegment(this.getLayer());
 
-        this.addShearedBox(
-                segment, startPosition, renderRotation,
-                localStart, localEnd,
-                0.25F * thickness,
-                1.0F, 1.0F, 1.0F, 1.0F
-        );
+        this.drawLayer(segment, startPosition, renderRotation, localStart, localEnd,
+                0.25F * thickness, 1.0F, 1.0F, 1.0F, 1.0F);
 
         float midWidth = 0.6F * thickness;
         float midR = (this.startRed + 1.0F) * 0.5F;
         float midG = (this.startGreen + 1.0F) * 0.5F;
         float midB = (this.startBlue + 1.0F) * 0.5F;
-        this.addShearedBox(
-                segment, startPosition, renderRotation,
-                localStart, localEnd,
-                midWidth,
-                midR, midG, midB, 0.65F
-        );
+        this.drawLayer(segment, startPosition, renderRotation, localStart, localEnd,
+                midWidth, midR, midG, midB, 0.65F);
 
-        this.addShearedBox(
-                segment, startPosition, renderRotation,
-                localStart, localEnd,
-                thickness,
-                this.startRed,
-                this.startGreen,
-                this.startBlue,
-                0.3F
-        );
+        this.drawLayer(segment, startPosition, renderRotation, localStart, localEnd,
+                thickness, this.startRed, this.startGreen, this.startBlue, 0.3F);
     }
 
-    private void addShearedBox(
+    private void drawLayer(
             @NonNull BufferSegment segment,
             @NonNull Vec3 origin,
             @NonNull Quaternionf rotation,
@@ -112,22 +97,18 @@ public class BeamParticle extends TargetedParticle<SimpleParticleType> {
         Vec3 e11 = transform(origin, rotation, localEnd.x + width, localEnd.y + width, localEnd.z);
         Vec3 e01 = transform(origin, rotation, localEnd.x - width, localEnd.y + width, localEnd.z);
 
-        this.addQuad(segment, s00, e00, e01, s01, color, light);
-        this.addQuad(segment, s01, e01, e11, s11, color, light);
-        this.addQuad(segment, s11, e11, e10, s10, color, light);
-        this.addQuad(segment, s10, e10, e00, s00, color, light);
-    }
-
-    private void addQuad(
-            @NonNull BufferSegment segment,
-            @NonNull Vec3 a, @NonNull Vec3 b,
-            @NonNull Vec3 c, @NonNull Vec3 d,
-            int color, int light
-    ) {
-        segment.addVertex((float) a.x, (float) a.y, (float) a.z, 0.0F, 0.0F, color, light);
-        segment.addVertex((float) b.x, (float) b.y, (float) b.z, 0.0F, 0.0F, color, light);
-        segment.addVertex((float) c.x, (float) c.y, (float) c.z, 0.0F, 0.0F, color, light);
-        segment.addVertex((float) d.x, (float) d.y, (float) d.z, 0.0F, 0.0F, color, light);
+        segment.beginPrimitive();
+        segment.addVertex((float) s00.x, (float) s00.y, (float) s00.z, 0.0F, 0.0F, color, light);
+        segment.addVertex((float) e00.x, (float) e00.y, (float) e00.z, 0.0F, 0.0F, color, light);
+        segment.addVertex((float) s01.x, (float) s01.y, (float) s01.z, 0.0F, 0.0F, color, light);
+        segment.addVertex((float) e01.x, (float) e01.y, (float) e01.z, 0.0F, 0.0F, color, light);
+        segment.addVertex((float) s11.x, (float) s11.y, (float) s11.z, 0.0F, 0.0F, color, light);
+        segment.addVertex((float) e11.x, (float) e11.y, (float) e11.z, 0.0F, 0.0F, color, light);
+        segment.addVertex((float) s10.x, (float) s10.y, (float) s10.z, 0.0F, 0.0F, color, light);
+        segment.addVertex((float) e10.x, (float) e10.y, (float) e10.z, 0.0F, 0.0F, color, light);
+        segment.addVertex((float) s00.x, (float) s00.y, (float) s00.z, 0.0F, 0.0F, color, light);
+        segment.addVertex((float) e00.x, (float) e00.y, (float) e00.z, 0.0F, 0.0F, color, light);
+        segment.endPrimitive();
     }
 
     private static @NonNull Vec3 transform(

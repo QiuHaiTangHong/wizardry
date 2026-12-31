@@ -4,13 +4,14 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.RandomSource;
 import org.jspecify.annotations.NonNull;
-import top.begonia.wizardry.api.client.particle.options.QuadParticleOptions;
-import top.begonia.wizardry.api.client.particle.renderer.CompositeParticleRenderState;
-import top.begonia.wizardry.api.client.particle.variant.QuadParticle;
+import top.begonia.wizardry.api.client.particle.extension.Layer;
+import top.begonia.wizardry.api.client.particle.renderer.WizardryParticleRenderState;
+import top.begonia.wizardry.api.client.particle.type.TextureParticleType;
+import top.begonia.wizardry.api.client.particle.variant.TextureParticle;
 
-public class SparkleParticle extends QuadParticle {
+public class SparkleParticle extends TextureParticle {
     public SparkleParticle(
-            @NonNull QuadParticleOptions options,
+            @NonNull TextureParticleType options,
             ClientLevel level,
             double x, double y, double z,
             double xa, double ya, double za,
@@ -26,7 +27,7 @@ public class SparkleParticle extends QuadParticle {
 
     @Override
     protected float extractAlpha(
-            CompositeParticleRenderState state,
+            WizardryParticleRenderState state,
             @NonNull Camera camera,
             float partialTick
     ) {
@@ -35,5 +36,10 @@ public class SparkleParticle extends QuadParticle {
             return 1 - ((float) this.age - (float) (this.lifetime / 2)) / (float) this.lifetime;
         }
         return this.alpha;
+    }
+
+    @Override
+    protected @NonNull Layer getLayer() {
+        return Layer.TRANSLUCENT_QUAD_NO_DEPTH_WRITE;
     }
 }

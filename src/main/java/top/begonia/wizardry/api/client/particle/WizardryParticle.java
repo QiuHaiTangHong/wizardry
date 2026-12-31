@@ -18,13 +18,13 @@ import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.api.client.particle.extension.DelayedParticle;
 import top.begonia.wizardry.api.client.particle.extension.FacingCameraMode;
 import top.begonia.wizardry.api.client.particle.extension.Layer;
-import top.begonia.wizardry.api.client.particle.renderer.CompositeParticleRenderState;
+import top.begonia.wizardry.api.client.particle.renderer.WizardryParticleRenderState;
 import top.begonia.wizardry.api.core.entity.atom.ICustomHitbox;
 
 import javax.annotation.Nullable;
 import java.util.List;
 
-public abstract class CompositeParticle<T extends ParticleOptions> extends Particle implements DelayedParticle {
+public abstract class WizardryParticle<T extends ParticleOptions> extends Particle implements DelayedParticle {
     public static final ParticleRenderType RENDER_TYPE = new ParticleRenderType("wizardry_composite_quad", "WCQ");
     private static final double SPREAD_FACTOR = 0.2;
     private static final double IMPACT_FRICTION = 0.2;
@@ -61,7 +61,7 @@ public abstract class CompositeParticle<T extends ParticleOptions> extends Parti
      */
     protected float yaw = Float.NaN, pitch = Float.NaN;
 
-    public CompositeParticle(
+    public WizardryParticle(
             @NonNull T options,
             ClientLevel level,
             double x, double y, double z,
@@ -334,7 +334,7 @@ public abstract class CompositeParticle<T extends ParticleOptions> extends Parti
 
     @Override
     public @NonNull ParticleRenderType getGroup() {
-        return CompositeParticle.RENDER_TYPE;
+        return WizardryParticle.RENDER_TYPE;
     }
 
     @Override
@@ -364,7 +364,7 @@ public abstract class CompositeParticle<T extends ParticleOptions> extends Parti
      * @param camera      摄像机
      * @param partialTick 帧间时差
      */
-    public abstract void extract(CompositeParticleRenderState state, @NonNull Camera camera, float partialTick);
+    public abstract void extract(WizardryParticleRenderState state, @NonNull Camera camera, float partialTick);
 
     @NotNull
     protected abstract Layer getLayer();
