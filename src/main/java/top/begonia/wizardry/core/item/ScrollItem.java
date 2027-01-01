@@ -77,10 +77,11 @@ public class ScrollItem extends Item implements ISpellCastingItem, IWorkbenchIte
                 WizardryClientApi.getParticle(
                         clientLevel,
                         WizardryParticles.BUFF.get(),
-                        cx + (Math.random() - 0.5) * 0.6,
-                        cy + 1.0,
-                        cz + (Math.random() - 0.5) * 0.6
+                        cx, cy, cz
                 ).ifPresent(p -> p
+                        .virtualTargetPosition(cx, cy, cz)
+                        .setScale(8)
+                        .time(1000)
                         .color(0xffbf00)
                 );
             }

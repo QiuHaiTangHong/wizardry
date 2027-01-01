@@ -1,6 +1,7 @@
 {
   "parser": "wizardry:particle",
   "textures": [
-    "wizardry:buff"
-  ]
+    "wizardry:textures/standalone/buff.png"
+  ],
+  "standalone": true
 }

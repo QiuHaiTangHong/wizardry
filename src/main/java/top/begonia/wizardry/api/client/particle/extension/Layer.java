@@ -172,10 +172,6 @@ public record Layer(
             return this;
         }
 
-        public Builder particleAtlas() {
-            return this.textured();
-        }
-
         public Builder topology(@NonNull PrimitiveTopology topology) {
             this.primitiveTopology = topology;
             return this;

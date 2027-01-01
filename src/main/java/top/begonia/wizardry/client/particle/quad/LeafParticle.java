@@ -2,10 +2,10 @@ package top.begonia.wizardry.client.particle.quad;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.RandomSource;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
+import top.begonia.wizardry.api.client.particle.extension.TextureEntry;
 import top.begonia.wizardry.api.client.particle.renderer.WizardryParticleRenderState;
 import top.begonia.wizardry.api.client.particle.type.TextureParticleType;
 import top.begonia.wizardry.api.client.particle.variant.TextureParticle;
@@ -45,7 +45,7 @@ public class LeafParticle extends TextureParticle {
     }
 
     @Override
-    public @NotNull TextureAtlasSprite getCurrentAtlasSprite() {
-        return this.spriteSet.getSprite(this.frameIndex);
+    public @NotNull TextureEntry getCurrentTextureEntry() {
+        return this.spriteSet.getEntry(this.frameIndex);
     }
 }

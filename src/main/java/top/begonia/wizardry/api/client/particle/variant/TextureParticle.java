@@ -2,7 +2,6 @@ package top.begonia.wizardry.api.client.particle.variant;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -14,6 +13,7 @@ import top.begonia.wizardry.api.client.particle.WizardryParticle;
 import top.begonia.wizardry.api.client.particle.extension.ITexturedParticle;
 import top.begonia.wizardry.api.client.particle.extension.Layer;
 import top.begonia.wizardry.api.client.particle.extension.MutableDoubleSpriteSet;
+import top.begonia.wizardry.api.client.particle.extension.TextureEntry;
 import top.begonia.wizardry.api.client.particle.renderer.WizardryParticleRenderState;
 import top.begonia.wizardry.api.client.particle.type.TextureParticleType;
 
@@ -175,7 +175,7 @@ public class TextureParticle extends WizardryParticle<TextureParticleType> imple
     }
 
     @Override
-    public @NotNull TextureAtlasSprite getCurrentAtlasSprite() {
-        return this.spriteSet.getSprite(this.getCurrentRawIndex(), this.age, this.lifetime);
+    public @NotNull TextureEntry getCurrentTextureEntry() {
+        return this.spriteSet.getEntry(this.getCurrentRawIndex(), this.age, this.lifetime);
     }
 }

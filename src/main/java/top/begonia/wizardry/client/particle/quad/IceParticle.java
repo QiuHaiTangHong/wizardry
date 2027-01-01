@@ -1,10 +1,10 @@
 package top.begonia.wizardry.client.particle.quad;
 
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.RandomSource;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
+import top.begonia.wizardry.api.client.particle.extension.TextureEntry;
 import top.begonia.wizardry.api.client.particle.type.TextureParticleType;
 import top.begonia.wizardry.api.client.particle.variant.TextureParticle;
 
@@ -29,7 +29,7 @@ public class IceParticle extends TextureParticle {
 
     @Override
     @NotNull
-    public TextureAtlasSprite getCurrentAtlasSprite() {
-        return this.spriteSet.getSprite(this.getCurrentRawIndex(), frameIndex, 8);
+    public TextureEntry getCurrentTextureEntry() {
+        return this.spriteSet.getEntry(this.getCurrentRawIndex(), frameIndex, 8);
     }
 }

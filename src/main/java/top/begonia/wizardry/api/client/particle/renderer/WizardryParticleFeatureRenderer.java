@@ -10,43 +10,38 @@ import net.minecraft.client.renderer.feature.FeatureRenderer;
 import net.minecraft.client.renderer.feature.FeatureRendererType;
 import net.minecraft.client.renderer.feature.submit.SubmitNode;
 import net.minecraft.client.renderer.oit.OitStage;
-import net.minecraft.client.renderer.texture.TextureHandle;
-import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
 import top.begonia.wizardry.api.client.particle.extension.Layer;
+import top.begonia.wizardry.api.client.particle.extension.TextureConfig;
 import top.begonia.wizardry.api.client.particle.renderer.buffer.BufferSegment;
 
 import java.nio.IntBuffer;
 import java.util.*;
 
 public class WizardryParticleFeatureRenderer implements FeatureRenderer<WizardryParticleFeatureRenderer.Submit> {
-    public static final FeatureRendererType<WizardryParticleFeatureRenderer.Submit> TYPE = FeatureRendererType.create("MultipleQuadParticle");
-    private final List<WizardryParticleFeatureRenderer.PreparedGroup> groups = new ArrayList<>();
+    public static final FeatureRendererType<WizardryParticleFeatureRenderer.Submit> TYPE =
+            FeatureRendererType.create("MultipleQuadParticle");
+    private final List<PreparedGroup> groups = new ArrayList<>();
     private @Nullable GpuBufferSlice dynamicTransforms;
 
     @Override
     public void prepareGroup(
             @NonNull FeatureFrameContext context,
-            @NonNull List<WizardryParticleFeatureRenderer.Submit> submits,
+            @NonNull List<Submit> submits,
             boolean strictlyOrdered
     ) {
         if (!submits.isEmpty()) {
             StagedVertexBuffer stagedVertexBuffer = context.stagedVertexBuffer();
             Map<BufferSegment, StagedVertexBuffer.Draw> drawBySegment = new LinkedHashMap<>();
-            Map<Identifier, TextureHandle> textures = new HashMap<>();
-            for (WizardryParticleFeatureRenderer.Submit submit : submits) {
+            for (Submit submit : submits) {
                 WizardryParticleRenderState particles = submit.particles();
                 if (!particles.isEmpty()) {
                     for (BufferSegment segment : particles.segments()) {
                         Layer layer = segment.layer();
                         if (layer.translucent() != submit.translucent()) {
                             continue;
-                        }
-                        for (int i = 0; i < segment.textureCount(); i++) {
-                            Identifier textureId = segment.textureAt(i);
-                            textures.computeIfAbsent(textureId, id -> context.textureManager().getTexture(id));
                         }
                         StagedVertexBuffer.Draw draw = drawBySegment.computeIfAbsent(
                                 segment,
@@ -61,7 +56,7 @@ public class WizardryParticleFeatureRenderer implements FeatureRenderer<Wizardry
                 }
             }
             boolean translucent = submits.getFirst().translucent();
-            this.groups.add(new PreparedGroup(drawBySegment, textures, translucent));
+            this.groups.add(new PreparedGroup(drawBySegment, translucent));
         }
     }
 
@@ -79,18 +74,19 @@ public class WizardryParticleFeatureRenderer implements FeatureRenderer<Wizardry
             @NonNull List<Submit> submits,
             boolean strictlyOrdered
     ) {
-        WizardryParticleFeatureRenderer.PreparedGroup group = this.groups.get(groupIndex);
+        PreparedGroup group = this.groups.get(groupIndex);
         renderPass.pushDebugGroup(() -> "Particles - " + (group.translucent ? "Translucent" : "Solid"));
         RenderSystem.bindDefaultUniforms(renderPass);
         renderPass.setUniform("DynamicTransforms", Objects.requireNonNull(this.dynamicTransforms));
-        renderPass.setUniform("Sampler2", featureFrameContext.lightmap(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+        renderPass.setUniform("Sampler2", featureFrameContext.lightmap(),
+                RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
         drawLayers(featureFrameContext.stagedVertexBuffer(), group, renderPass, oitStage);
         renderPass.popDebugGroup();
     }
 
     private static void drawLayers(
             StagedVertexBuffer stagedBuffer,
-            WizardryParticleFeatureRenderer.@NonNull PreparedGroup group,
+            @NonNull PreparedGroup group,
             RenderPass renderPass,
             @Nullable OitStage oitStage
     ) {
@@ -111,86 +107,93 @@ public class WizardryParticleFeatureRenderer implements FeatureRenderer<Wizardry
             int globalFirstIndex = executeInfo.firstIndex();
             int globalBaseVertex = executeInfo.baseVertex();
 
-            if (segment.textureIntervalCount() == 0) {
-                drawSegmentRange(renderPass, segment, executeInfo, 0, executeInfo.indexCount(), globalFirstIndex, globalBaseVertex);
-            } else {
-                for (int intervalIdx = 0; intervalIdx < segment.textureIntervalCount(); intervalIdx++) {
-                    int textureIndex = segment.textureIntervalTextureIndex(intervalIdx);
-                    Identifier textureId = segment.textureAt(textureIndex);
-                    TextureHandle texture = group.textures.get(textureId);
-                    if (texture == null) {
-                        continue;
-                    }
-                    renderPass.setUniform("Sampler0", texture.textureView(), texture.sampler());
-                    int startVertex = segment.textureIntervalStart(intervalIdx);
-                    int endVertex = segment.textureIntervalEnd(intervalIdx);
-
-                    if (segment.hasPrimitiveRanges()) {
-                        int primitiveCount = segment.textureIntervalPrimitiveCount(intervalIdx);
-                        if (primitiveCount == 0) {
-                            continue;
-                        }
-                        IntBuffer params = MemoryUtil.memAllocInt(primitiveCount * 3);
-                        try {
-                            segment.forEachPrimitiveInTextureInterval(intervalIdx, (firstIndex, indexCount) -> {
-                                params.put(globalFirstIndex + firstIndex);
-                                params.put(indexCount);
-                                params.put(globalBaseVertex);
-                            });
-                            params.flip();
-                            renderPass.multiDrawIndexed(params, 1, 0, primitiveCount);
-                        } finally {
-                            MemoryUtil.memFree(params);
-                        }
-                    } else {
-                        renderPass.drawIndexed(
-                                endVertex - startVertex,
-                                1,
-                                globalFirstIndex + startVertex,
-                                globalBaseVertex,
-                                0
+            if (segment.textureGroupCount() == 0) {
+                // 没有任何纹理区间
+                if (segment.isTextured()) {
+                    TextureConfig defaultConfig = segment.defaultTextureConfig();
+                    if (defaultConfig != null) {
+                        renderPass.setUniform(
+                                "Sampler0",
+                                defaultConfig.handle().textureView(),
+                                defaultConfig.gpuSampler()
                         );
                     }
                 }
+
+                if (segment.hasPrimitiveRanges()) {
+                    drawMultiPrimitive(renderPass, segment.primitiveCount(),
+                            globalFirstIndex, globalBaseVertex, segment::forEachPrimitive);
+                } else {
+                    renderPass.drawIndexed(
+                            executeInfo.indexCount(),
+                            1,
+                            globalFirstIndex,
+                            globalBaseVertex,
+                            0
+                    );
+                }
+                continue;
             }
+
+            segment.forEachTextureGroup((textureConfig, ranges) -> {
+                renderPass.setUniform(
+                        "Sampler0",
+                        textureConfig.handle().textureView(),
+                        textureConfig.gpuSampler()
+                );
+
+                int rangeCount = ranges.size() / 2;
+                if (rangeCount == 1) {
+                    int start = ranges.getInt(0);
+                    int end = ranges.getInt(1);
+                    renderPass.drawIndexed(end - start, 1, globalFirstIndex + start, globalBaseVertex, 0);
+                } else if (rangeCount > 1) {
+                    IntBuffer params = MemoryUtil.memAllocInt(rangeCount * 3);
+                    try {
+                        for (int i = 0; i < rangeCount; i++) {
+                            int start = ranges.getInt(i * 2);
+                            int end = ranges.getInt(i * 2 + 1);
+                            params.put(globalFirstIndex + start);
+                            params.put(end - start);
+                            params.put(globalBaseVertex);
+                        }
+                        params.flip();
+                        renderPass.multiDrawIndexed(params, 1, 0, rangeCount);
+                    } finally {
+                        MemoryUtil.memFree(params);
+                    }
+                }
+            });
         }
     }
 
-    private static void drawSegmentRange(
+    private static void drawMultiPrimitive(
             RenderPass renderPass,
-            @NonNull BufferSegment segment,
-            StagedVertexBuffer.ExecuteInfo executeInfo,
-            int startVertex,
-            int endVertex,
+            int primitiveCount,
             int globalFirstIndex,
-            int globalBaseVertex
+            int globalBaseVertex,
+            @NonNull PrimitiveFeed feed
     ) {
-        if (segment.hasPrimitiveRanges()) {
-            int primitiveCount = segment.primitiveCount();
-            if (primitiveCount == 0) {
-                return;
-            }
-            IntBuffer params = MemoryUtil.memAllocInt(primitiveCount * 3);
-            try {
-                segment.forEachPrimitive((firstIndex, indexCount) -> {
-                    params.put(globalFirstIndex + firstIndex);
-                    params.put(indexCount);
-                    params.put(globalBaseVertex);
-                });
-                params.flip();
-                renderPass.multiDrawIndexed(params, 1, 0, primitiveCount);
-            } finally {
-                MemoryUtil.memFree(params);
-            }
-        } else {
-            renderPass.drawIndexed(
-                    endVertex - startVertex,
-                    1,
-                    globalFirstIndex + startVertex,
-                    globalBaseVertex,
-                    0
-            );
+        if (primitiveCount <= 0) {
+            return;
         }
+        IntBuffer params = MemoryUtil.memAllocInt(primitiveCount * 3);
+        try {
+            feed.feed((firstIndex, indexCount) -> {
+                params.put(globalFirstIndex + firstIndex);
+                params.put(indexCount);
+                params.put(globalBaseVertex);
+            });
+            params.flip();
+            renderPass.multiDrawIndexed(params, 1, 0, primitiveCount);
+        } finally {
+            MemoryUtil.memFree(params);
+        }
+    }
+
+    @FunctionalInterface
+    private interface PrimitiveFeed {
+        void feed(BufferSegment.PrimitiveConsumer consumer);
     }
 
     @Override
@@ -201,7 +204,6 @@ public class WizardryParticleFeatureRenderer implements FeatureRenderer<Wizardry
 
     private record PreparedGroup(
             Map<BufferSegment, StagedVertexBuffer.Draw> layers,
-            Map<Identifier, TextureHandle> textures,
             boolean translucent
     ) {
     }
@@ -211,7 +213,7 @@ public class WizardryParticleFeatureRenderer implements FeatureRenderer<Wizardry
             boolean translucent
     ) implements SubmitNode {
         @Override
-        public @NonNull FeatureRendererType<WizardryParticleFeatureRenderer.Submit> featureType() {
+        public @NonNull FeatureRendererType<Submit> featureType() {
             return WizardryParticleFeatureRenderer.TYPE;
         }
     }

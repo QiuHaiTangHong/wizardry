@@ -1,13 +1,18 @@
 package top.begonia.wizardry.api.client.particle.renderer;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.state.level.ParticleGroupRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import org.joml.Quaternionf;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.api.client.particle.extension.Layer;
+import top.begonia.wizardry.api.client.particle.extension.TextureConfig;
 import top.begonia.wizardry.api.client.particle.renderer.buffer.BufferSegment;
 
 import java.util.ArrayList;
@@ -48,7 +53,10 @@ public class WizardryParticleRenderState implements ParticleGroupRenderState {
                 return segment;
             }
         }
-        BufferSegment segment = new BufferSegment(layer, () -> this.vertexCount += 1);
+        BufferSegment segment = new BufferSegment(layer, () -> this.vertexCount += 1, new TextureConfig(
+                Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_PARTICLES),
+                RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
+        ));
         this.segments.add(segment);
         return segment;
     }
@@ -65,7 +73,6 @@ public class WizardryParticleRenderState implements ParticleGroupRenderState {
                     "Layer " + layer + " does not support QUADS primitive topology"
             );
         }
-
         BufferSegment segment = this.beginDefaultBufferSegment(layer);
         this.addQuadVertices(segment, rotation, x, y, z, u0, u1, v0, v1, size, color, lightCoords);
     }

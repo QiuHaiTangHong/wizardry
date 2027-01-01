@@ -22,7 +22,6 @@ public class BuffParticle extends TextureParticle {
 
     public static final Layer BUFF_LAYER = Layer.builder()
             .blend(BlendFunction.ADDITIVE)
-            .particleAtlas()
             .topology(PrimitiveTopology.TRIANGLE_STRIP)
             .depthCompare(CompareOp.GREATER_THAN)
             .depthWrite(false)
@@ -108,6 +107,7 @@ public class BuffParticle extends TextureParticle {
 
         BufferSegment segment = state.beginDefaultBufferSegment(BUFF_LAYER);
         segment.beginPrimitive();
+        segment.beginTexture(this.getCurrentTextureEntry().config());
         addVertex(segment, x - dx, y - yScale, z - dz, 0.00F, bottomV, baseU0, uSpan, uOffset, color, light);
         addVertex(segment, x - dx, y + yScale, z - dz, 0.00F, topV, baseU0, uSpan, uOffset, color, light);
         addVertex(segment, x + dx, y - yScale, z - dz, 0.25F, bottomV, baseU0, uSpan, uOffset, color, light);
@@ -118,6 +118,7 @@ public class BuffParticle extends TextureParticle {
         addVertex(segment, x - dx, y + yScale, z + dz, 0.75F, topV, baseU0, uSpan, uOffset, color, light);
         addVertex(segment, x - dx, y - yScale, z - dz, 1.00F, bottomV, baseU0, uSpan, uOffset, color, light);
         addVertex(segment, x - dx, y + yScale, z - dz, 1.00F, topV, baseU0, uSpan, uOffset, color, light);
+        segment.endTexture();
         segment.endPrimitive();
     }
 
