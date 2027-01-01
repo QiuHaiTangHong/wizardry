@@ -3,7 +3,7 @@ package top.begonia.wizardry.api.client.particle.extension;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import org.jetbrains.annotations.NotNull;
 
-public interface TextureParticle {
+public interface ITexturedParticle {
     void setCurrentRawIndex(int rawIndex);
 
     int getCurrentRawIndex();

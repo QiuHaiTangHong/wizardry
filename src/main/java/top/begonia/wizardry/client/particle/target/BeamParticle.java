@@ -10,12 +10,12 @@ import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
-import org.joml.Vector3f;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.api.client.particle.extension.Layer;
 import top.begonia.wizardry.api.client.particle.renderer.WizardryParticleRenderState;
 import top.begonia.wizardry.api.client.particle.renderer.buffer.BufferSegment;
 import top.begonia.wizardry.api.client.particle.variant.TargetedParticle;
+import top.begonia.wizardry.api.client.renderer.TransformUtils;
 
 public class BeamParticle extends TargetedParticle<SimpleParticleType> {
     private static final float THICKNESS = 0.1F;
@@ -88,14 +88,14 @@ public class BeamParticle extends TargetedParticle<SimpleParticleType> {
         int color = ARGB.colorFromFloat(a, r, g, b);
         int light = LightCoordsUtil.FULL_BRIGHT;
 
-        Vec3 s00 = transform(origin, rotation, localStart.x - width, localStart.y - width, localStart.z);
-        Vec3 s10 = transform(origin, rotation, localStart.x + width, localStart.y - width, localStart.z);
-        Vec3 s11 = transform(origin, rotation, localStart.x + width, localStart.y + width, localStart.z);
-        Vec3 s01 = transform(origin, rotation, localStart.x - width, localStart.y + width, localStart.z);
-        Vec3 e00 = transform(origin, rotation, localEnd.x - width, localEnd.y - width, localEnd.z);
-        Vec3 e10 = transform(origin, rotation, localEnd.x + width, localEnd.y - width, localEnd.z);
-        Vec3 e11 = transform(origin, rotation, localEnd.x + width, localEnd.y + width, localEnd.z);
-        Vec3 e01 = transform(origin, rotation, localEnd.x - width, localEnd.y + width, localEnd.z);
+        Vec3 s00 = TransformUtils.transform(origin, rotation, localStart.x - width, localStart.y - width, localStart.z);
+        Vec3 s10 = TransformUtils.transform(origin, rotation, localStart.x + width, localStart.y - width, localStart.z);
+        Vec3 s11 = TransformUtils.transform(origin, rotation, localStart.x + width, localStart.y + width, localStart.z);
+        Vec3 s01 = TransformUtils.transform(origin, rotation, localStart.x - width, localStart.y + width, localStart.z);
+        Vec3 e00 = TransformUtils.transform(origin, rotation, localEnd.x - width, localEnd.y - width, localEnd.z);
+        Vec3 e10 = TransformUtils.transform(origin, rotation, localEnd.x + width, localEnd.y - width, localEnd.z);
+        Vec3 e11 = TransformUtils.transform(origin, rotation, localEnd.x + width, localEnd.y + width, localEnd.z);
+        Vec3 e01 = TransformUtils.transform(origin, rotation, localEnd.x - width, localEnd.y + width, localEnd.z);
 
         segment.beginPrimitive();
         segment.addVertex((float) s00.x, (float) s00.y, (float) s00.z, 0.0F, 0.0F, color, light);
@@ -109,15 +109,6 @@ public class BeamParticle extends TargetedParticle<SimpleParticleType> {
         segment.addVertex((float) s00.x, (float) s00.y, (float) s00.z, 0.0F, 0.0F, color, light);
         segment.addVertex((float) e00.x, (float) e00.y, (float) e00.z, 0.0F, 0.0F, color, light);
         segment.endPrimitive();
-    }
-
-    private static @NonNull Vec3 transform(
-            @NonNull Vec3 origin,
-            Quaternionf rotation,
-            double lx, double ly, double lz
-    ) {
-        Vector3f v = new Vector3f((float) lx, (float) ly, (float) lz).rotate(rotation);
-        return new Vec3(origin.x + v.x, origin.y + v.y, origin.z + v.z);
     }
 
     @Override

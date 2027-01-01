@@ -8,6 +8,18 @@ import org.jspecify.annotations.NonNull;
 import java.util.Arrays;
 import java.util.function.Function;
 
+/**
+ * 无纹理坐标（UV）的粒子顶点属性缓冲区。
+ * <p>
+ * 使用扁平的基本类型数组（{@code floatData} 与 {@code intData}）按顶点顺序存储属性，
+ * 并通过可复用的分步构建器（Step Builder）链式写入，以减少高频粒子写入时的对象分配。
+ * 每个顶点占用的布局为：
+ * <ul>
+ *     <li>{@code floatData}（3 个 {@code float}）：{@code x, y, z}</li>
+ *     <li>{@code intData}（2 个 {@code int}）：{@code color, light}</li>
+ * </ul>
+ * </p>
+ */
 public class NoTexVertexAttributeBuffer implements IVertexDataBuffer {
     protected int capacity;
     protected float[] floatData;

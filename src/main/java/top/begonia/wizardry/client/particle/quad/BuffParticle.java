@@ -6,6 +6,7 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
@@ -22,7 +23,7 @@ public class BuffParticle extends TextureParticle {
     public static final Layer BUFF_LAYER = Layer.builder()
             .blend(BlendFunction.ADDITIVE)
             .particleAtlas()
-            .topology(PrimitiveTopology.QUADS)
+            .topology(PrimitiveTopology.TRIANGLE_STRIP)
             .depthCompare(CompareOp.GREATER_THAN)
             .depthWrite(false)
             .cull(false)
@@ -36,8 +37,8 @@ public class BuffParticle extends TextureParticle {
             RandomSource randomSource
     ) {
         super(options, level, x, y, z, xa, ya, za, randomSource);
-        this.yd = 0.162;
-        this.gravity = 0.0F;
+        this.speed(0, 0.162F, 0);
+        this.onGround = false;
         this.hasPhysics = false;
         this.lifetime = 15;
         this.mirror = randomSource.nextBoolean();
@@ -49,13 +50,12 @@ public class BuffParticle extends TextureParticle {
     }
 
     @Override
-    protected float extractAlpha(
+    public float extractSize(
             WizardryParticleRenderState state,
             @NonNull Camera camera,
             float partialTick
     ) {
-        float ageFraction = ((float) this.age + partialTick) / this.lifetime;
-        return ageFraction > 0.5F ? 2.0F - 2.0F * ageFraction : 1.0F;
+        return 0.6F;
     }
 
     @Override
@@ -67,80 +67,70 @@ public class BuffParticle extends TextureParticle {
             Quaternionf renderRotation,
             float partialTick,
             float alpha,
-            float dz
+            float size
     ) {
-        float ageFraction = ((float) this.age + partialTick) / this.lifetime;
-
-        float baseU0 = this.getU0(), baseU1 = this.getU1();
-        float baseV0 = this.getV0(), baseV1 = this.getV1();
+        float ageFraction = this.lifetime <= 0 ? 0.0F : ((float) this.age + partialTick) / this.lifetime;
+        float baseU0 = this.getU0();
+        float baseU1 = this.getU1();
+        float baseV0 = this.getV0();
+        float baseV1 = this.getV1();
         float uSpan = baseU1 - baseU0;
         float vSpan = baseV1 - baseV0;
 
-        int frame = Math.clamp((int) (ageFraction * 8.0F), 0, 7);
-        float frameV1 = baseV1 - vSpan * (frame * 0.125F);   // 帧顶
-        float frameV0 = frameV1 - vSpan * 0.125F;            // 帧底
+        int frame = Math.clamp(Mth.floor(ageFraction * 8.0F - 1.0e-6F), 0, 7);
+        float topLocalV = Math.clamp(0.875F - frame * 0.125F, 0.0F, 1.0F);
+        float bottomLocalV = Math.clamp(topLocalV + 0.125F, 0.0F, 1.0F);
 
-        float uScroll = (ageFraction * -2.0F) % 1.0F;
-        if (uScroll < 0) {
-            uScroll += 1.0F;
+        float topV = baseV0 + topLocalV * vSpan;
+        float bottomV = baseV0 + bottomLocalV * vSpan;
+
+        float uOffset = (ageFraction * -2.0F) % 1.0F;
+        if (uOffset < 0.0F) {
+            uOffset += 1.0F;
         }
 
-        int color = ARGB.colorFromFloat(alpha,
-                (float) renderColor.x(), (float) renderColor.y(), (float) renderColor.z());
+        int color = ARGB.colorFromFloat(
+                Math.clamp(alpha, 0.0F, 1.0F),
+                (float) renderColor.x(),
+                (float) renderColor.y(),
+                (float) renderColor.z()
+        );
         int light = this.getLightCoords(partialTick);
 
         float x = (float) renderPosition.x;
         float y = (float) renderPosition.y;
         float z = (float) renderPosition.z;
 
-        float yScale = 0.7F * dz;
-        float dx = this.mirror ? -dz : dz;
+        float scale = size;
+        float yScale = 0.7F * scale;
+        float dx = this.mirror ? -scale : scale;
+        float dz = scale;
 
-        BufferSegment seg = state.beginDefaultBufferSegment(BUFF_LAYER);
-
-        addSideQuad(seg, y, yScale,
-                x - dx, z - dz, x + dx, z - dz,
-                0.00F, 0.25F, baseU0, uSpan, frameV0, frameV1, uScroll,
-                color, light);
-        addSideQuad(seg, y, yScale,
-                x + dx, z - dz, x + dx, z + dz,
-                0.25F, 0.50F, baseU0, uSpan, frameV0, frameV1, uScroll,
-                color, light);
-        addSideQuad(seg, y, yScale,
-                x + dx, z + dz, x - dx, z + dz,
-                0.50F, 0.75F, baseU0, uSpan, frameV0, frameV1, uScroll,
-                color, light);
-        addSideQuad(seg, y, yScale,
-                x - dx, z + dz, x - dx, z - dz,
-                0.75F, 1.00F, baseU0, uSpan, frameV0, frameV1, uScroll,
-                color, light);
+        BufferSegment segment = state.beginDefaultBufferSegment(BUFF_LAYER);
+        segment.beginPrimitive();
+        addVertex(segment, x - dx, y - yScale, z - dz, 0.00F, bottomV, baseU0, uSpan, uOffset, color, light);
+        addVertex(segment, x - dx, y + yScale, z - dz, 0.00F, topV, baseU0, uSpan, uOffset, color, light);
+        addVertex(segment, x + dx, y - yScale, z - dz, 0.25F, bottomV, baseU0, uSpan, uOffset, color, light);
+        addVertex(segment, x + dx, y + yScale, z - dz, 0.25F, topV, baseU0, uSpan, uOffset, color, light);
+        addVertex(segment, x + dx, y - yScale, z + dz, 0.50F, bottomV, baseU0, uSpan, uOffset, color, light);
+        addVertex(segment, x + dx, y + yScale, z + dz, 0.50F, topV, baseU0, uSpan, uOffset, color, light);
+        addVertex(segment, x - dx, y - yScale, z + dz, 0.75F, bottomV, baseU0, uSpan, uOffset, color, light);
+        addVertex(segment, x - dx, y + yScale, z + dz, 0.75F, topV, baseU0, uSpan, uOffset, color, light);
+        addVertex(segment, x - dx, y - yScale, z - dz, 1.00F, bottomV, baseU0, uSpan, uOffset, color, light);
+        addVertex(segment, x - dx, y + yScale, z - dz, 1.00F, topV, baseU0, uSpan, uOffset, color, light);
+        segment.endPrimitive();
     }
 
-    private static void addSideQuad(
-            BufferSegment seg,
-            float y, float yScale,
-            float ax, float az, float bx, float bz,
-            float uStep0, float uStep1,
+    private static void addVertex(
+            @NonNull BufferSegment segment,
+            float x, float y, float z,
+            float uStep, float v,
             float baseU0, float uSpan,
-            float v0, float v1,
-            float uScroll,
+            float uOffset,
             int color, int light
     ) {
-        float uLocalA = (uStep0 + uScroll) % 1.0F;
-        float uLocalB = (uStep1 + uScroll) % 1.0F;
-        if (uLocalA < 0) {
-            uLocalA += 1.0F;
-        }
-        if (uLocalB < 0) {
-            uLocalB += 1.0F;
-        }
-        float ua = baseU0 + uLocalA * uSpan;
-        float ub = baseU0 + uLocalB * uSpan;
-
-        // quad 顶点顺序：下a → 下b → 上b → 上a
-        seg.addVertex(ax, y - yScale, az, ua, v0, color, light);
-        seg.addVertex(bx, y - yScale, bz, ub, v0, color, light);
-        seg.addVertex(bx, y + yScale, bz, ub, v1, color, light);
-        seg.addVertex(ax, y + yScale, az, ua, v1, color, light);
+        float uLocal = Math.clamp(uOffset + uStep, 0.0F, 1.0F);
+        float u = baseU0 + uLocal * uSpan;
+        segment.addVertex(x, y, z, u, v, color, light);
     }
 }

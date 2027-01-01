@@ -12,7 +12,7 @@ import org.joml.Quaternionf;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.Wizardry;
 import top.begonia.wizardry.api.client.particle.WizardryParticle;
-import top.begonia.wizardry.api.client.particle.extension.DelayedParticle;
+import top.begonia.wizardry.api.client.particle.extension.ParticleConfigurator;
 import top.begonia.wizardry.api.client.particle.renderer.WizardryParticleRenderState;
 
 import javax.annotation.Nullable;
@@ -45,7 +45,7 @@ public abstract class TargetedParticle<T extends ParticleOptions> extends Wizard
     }
 
     @Override
-    public DelayedParticle virtualTargetPosition(double x, double y, double z) {
+    public ParticleConfigurator virtualTargetPosition(double x, double y, double z) {
         this.virtualTargetX = x;
         this.virtualTargetY = y;
         this.virtualTargetZ = z;
@@ -53,7 +53,7 @@ public abstract class TargetedParticle<T extends ParticleOptions> extends Wizard
     }
 
     @Override
-    public DelayedParticle virtualTargetVelocity(double vx, double vy, double vz) {
+    public ParticleConfigurator virtualTargetVelocity(double vx, double vy, double vz) {
         this.virtualTargetVelocityX = vx;
         this.virtualTargetVelocityY = vy;
         this.virtualTargetVelocityZ = vz;
@@ -61,13 +61,13 @@ public abstract class TargetedParticle<T extends ParticleOptions> extends Wizard
     }
 
     @Override
-    public DelayedParticle targetEntity(Entity target) {
+    public ParticleConfigurator targetEntity(Entity target) {
         this.target = EntityReference.of(target);
         return this;
     }
 
     @Override
-    public DelayedParticle length(double length) {
+    public ParticleConfigurator length(double length) {
         this.length = length;
         return this;
     }

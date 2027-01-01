@@ -11,12 +11,13 @@ import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import org.jspecify.annotations.NonNull;
 import top.begonia.wizardry.api.client.particle.WizardryParticle;
+import top.begonia.wizardry.api.client.particle.extension.ITexturedParticle;
 import top.begonia.wizardry.api.client.particle.extension.Layer;
 import top.begonia.wizardry.api.client.particle.extension.MutableDoubleSpriteSet;
 import top.begonia.wizardry.api.client.particle.renderer.WizardryParticleRenderState;
 import top.begonia.wizardry.api.client.particle.type.TextureParticleType;
 
-public class TextureParticle extends WizardryParticle<TextureParticleType> implements top.begonia.wizardry.api.client.particle.extension.TextureParticle {
+public class TextureParticle extends WizardryParticle<TextureParticleType> implements ITexturedParticle {
     /**
      * 二维纹理集
      */

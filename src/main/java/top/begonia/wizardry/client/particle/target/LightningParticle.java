@@ -7,6 +7,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
@@ -19,44 +20,44 @@ import top.begonia.wizardry.api.client.particle.variant.TargetedParticle;
 
 public class LightningParticle extends TargetedParticle<SimpleParticleType> {
     /**
-     * 最外层的半宽
+     * 最外层的半宽。
      */
     private static final float THICKNESS = 0.04F;
     /**
-     * 单段最大长度
+     * 单段最大长度。
      */
     private static final double MAX_SEGMENT_LENGTH = 0.6;
     /**
-     * 单段最小长度（分叉用）
+     * 单段最小长度（分叉用）。
      */
     private static final double MIN_SEGMENT_LENGTH = 0.2;
     /**
-     * 顶点相对中心线的最大偏移
+     * 顶点相对中心线的最大偏移。
      */
     private static final double VERTEX_JITTER = 0.15;
     /**
-     * 分叉的最大段数
+     * 分叉的最大段数。
      */
     private static final int MAX_FORK_SEGMENTS = 3;
     /**
-     * 顶点产生分叉的概率
+     * 顶点产生分叉的概率。
      */
     private static final float FORK_CHANCE = 0.3F;
     /**
-     * 每隔多少 tick 改变一次形状
+     * 每隔多少 tick 改变一次形状。
      */
     private static final int UPDATE_PERIOD = 1;
-
-    private final long seed;
 
     private static final Layer LIGHTNING_LAYER = Layer.builder()
             .blend(BlendFunction.ADDITIVE)
             .noTexture()
-            .topology(PrimitiveTopology.QUADS)
+            .topology(PrimitiveTopology.TRIANGLE_STRIP)
             .depthCompare(CompareOp.GREATER_THAN)
             .depthWrite(false)
             .cull(false)
             .build();
+
+    private final long seed;
 
     public LightningParticle(
             @NonNull SimpleParticleType options,
@@ -107,12 +108,16 @@ public class LightningParticle extends TargetedParticle<SimpleParticleType> {
         BufferSegment segment = state.beginDefaultBufferSegment(LIGHTNING_LAYER);
 
         for (int layer = 0; layer < 3; layer++) {
-            double px = 0, py = 0, pz = 0;
+            double px = 0.0;
+            double py = 0.0;
+            double pz = 0.0;
             RandomSource random = RandomSource.create(this.seed + this.age / UPDATE_PERIOD);
+
             for (int i = 0; i < numberOfSegments - 1; i++) {
-                double px2 = (random.nextDouble() * 2 - 1) * VERTEX_JITTER * this.scale;
-                double py2 = (random.nextDouble() * 2 - 1) * VERTEX_JITTER * this.scale;
+                double px2 = (random.nextDouble() * 2.0 - 1.0) * VERTEX_JITTER * this.scale;
+                double py2 = (random.nextDouble() * 2.0 - 1.0) * VERTEX_JITTER * this.scale;
                 double pz2 = pz + length / (double) numberOfSegments;
+
                 drawSegment(
                         segment, layer,
                         renderRotation,
@@ -123,11 +128,13 @@ public class LightningParticle extends TargetedParticle<SimpleParticleType> {
                 );
 
                 if (random.nextFloat() < FORK_CHANCE) {
-                    double px3 = px, py3 = py, pz3 = pz;
-                    int forkCount = random.nextInt(MAX_FORK_SEGMENTS - 1) + 1;
-                    for (int j = 0; j < forkCount; j++) {
-                        double px4 = px3 + (random.nextDouble() * 2 - 1) * VERTEX_JITTER * this.scale;
-                        double py4 = py3 + (random.nextDouble() * 2 - 1) * VERTEX_JITTER * this.scale;
+                    double px3 = px;
+                    double py3 = py;
+                    double pz3 = pz;
+
+                    for (int j = 0; j < random.nextInt(MAX_FORK_SEGMENTS - 1) + 1; j++) {
+                        double px4 = px3 + (random.nextDouble() * 2.0 - 1.0) * VERTEX_JITTER * this.scale;
+                        double py4 = py3 + (random.nextDouble() * 2.0 - 1.0) * VERTEX_JITTER * this.scale;
                         double pz4 = pz3 + MIN_SEGMENT_LENGTH + random.nextDouble() * (MAX_SEGMENT_LENGTH - MIN_SEGMENT_LENGTH);
 
                         drawSegment(
@@ -140,8 +147,8 @@ public class LightningParticle extends TargetedParticle<SimpleParticleType> {
                         );
 
                         if (random.nextFloat() < FORK_CHANCE) {
-                            double px5 = px3 + (random.nextDouble() * 2 - 1) * VERTEX_JITTER * this.scale;
-                            double py5 = py3 + (random.nextDouble() * 2 - 1) * VERTEX_JITTER * this.scale;
+                            double px5 = px3 + (random.nextDouble() * 2.0 - 1.0) * VERTEX_JITTER * this.scale;
+                            double py5 = py3 + (random.nextDouble() * 2.0 - 1.0) * VERTEX_JITTER * this.scale;
                             double pz5 = pz3 + MIN_SEGMENT_LENGTH + random.nextDouble() * (MAX_SEGMENT_LENGTH - MIN_SEGMENT_LENGTH);
 
                             drawSegment(
@@ -153,17 +160,20 @@ public class LightningParticle extends TargetedParticle<SimpleParticleType> {
                                     THICKNESS * 0.6F * this.scale
                             );
                         }
+
                         px3 = px4;
                         py3 = py4;
                         pz3 = pz4;
                     }
                 }
+
                 px = px2;
                 py = py2;
                 pz = pz2;
             }
-            double px2 = freeEnd ? (random.nextDouble() * 2 - 1) * VERTEX_JITTER * this.scale : 0;
-            double py2 = freeEnd ? (random.nextDouble() * 2 - 1) * VERTEX_JITTER * this.scale : 0;
+
+            double px2 = freeEnd ? (random.nextDouble() * 2.0 - 1.0) * VERTEX_JITTER * this.scale : 0.0;
+            double py2 = freeEnd ? (random.nextDouble() * 2.0 - 1.0) * VERTEX_JITTER * this.scale : 0.0;
             drawSegment(
                     segment, layer,
                     renderRotation,
@@ -197,9 +207,9 @@ public class LightningParticle extends TargetedParticle<SimpleParticleType> {
             }
             case 1 -> {
                 width = 0.6F * thickness;
-                r = (this.startRed + 1.0F) / 2.0F;
-                g = (this.startGreen + 1.0F) / 2.0F;
-                b = (this.startBlue + 1.0F) / 2.0F;
+                r = (this.startRed + 1.0F) * 0.5F;
+                g = (this.startGreen + 1.0F) * 0.5F;
+                b = (this.startBlue + 1.0F) * 0.5F;
                 a = 0.65F;
             }
             default -> {
@@ -212,35 +222,33 @@ public class LightningParticle extends TargetedParticle<SimpleParticleType> {
         }
 
         int color = ARGB.colorFromFloat(a, r, g, b);
-        int light = this.getLightCoords(0.0F);
 
         float fx1 = (float) x1, fy1 = (float) y1, fz1 = (float) z1;
         float fx2 = (float) x2, fy2 = (float) y2, fz2 = (float) z2;
 
-        Vector3f s00 = new Vector3f(fx1 - width, fy1 - width, fz1).rotate(rotation);
-        Vector3f s10 = new Vector3f(fx1 + width, fy1 - width, fz1).rotate(rotation);
-        Vector3f s11 = new Vector3f(fx1 + width, fy1 + width, fz1).rotate(rotation);
-        Vector3f s01 = new Vector3f(fx1 - width, fy1 + width, fz1).rotate(rotation);
-        Vector3f e00 = new Vector3f(fx2 - width, fy2 - width, fz2).rotate(rotation);
-        Vector3f e10 = new Vector3f(fx2 + width, fy2 - width, fz2).rotate(rotation);
-        Vector3f e11 = new Vector3f(fx2 + width, fy2 + width, fz2).rotate(rotation);
-        Vector3f e01 = new Vector3f(fx2 - width, fy2 + width, fz2).rotate(rotation);
-
-        addQuad(segment, s00, e00, e01, s01, ox, oy, oz, color, light); // -x 侧
-        addQuad(segment, s01, e01, e11, s11, ox, oy, oz, color, light); // +y 侧
-        addQuad(segment, s11, e11, e10, s10, ox, oy, oz, color, light); // +x 侧
-        addQuad(segment, s10, e10, e00, s00, ox, oy, oz, color, light); // -y 侧
+        segment.beginPrimitive();
+        emitStripVertex(segment, rotation, ox, oy, oz, fx1 - width, fy1 - width, fz1, color, LightCoordsUtil.FULL_BRIGHT);
+        emitStripVertex(segment, rotation, ox, oy, oz, fx2 - width, fy2 - width, fz2, color, LightCoordsUtil.FULL_BRIGHT);
+        emitStripVertex(segment, rotation, ox, oy, oz, fx1 - width, fy1 + width, fz1, color, LightCoordsUtil.FULL_BRIGHT);
+        emitStripVertex(segment, rotation, ox, oy, oz, fx2 - width, fy2 + width, fz2, color, LightCoordsUtil.FULL_BRIGHT);
+        emitStripVertex(segment, rotation, ox, oy, oz, fx1 + width, fy1 + width, fz1, color, LightCoordsUtil.FULL_BRIGHT);
+        emitStripVertex(segment, rotation, ox, oy, oz, fx2 + width, fy2 + width, fz2, color, LightCoordsUtil.FULL_BRIGHT);
+        emitStripVertex(segment, rotation, ox, oy, oz, fx1 + width, fy1 - width, fz1, color, LightCoordsUtil.FULL_BRIGHT);
+        emitStripVertex(segment, rotation, ox, oy, oz, fx2 + width, fy2 - width, fz2, color, LightCoordsUtil.FULL_BRIGHT);
+        emitStripVertex(segment, rotation, ox, oy, oz, fx1 - width, fy1 - width, fz1, color, LightCoordsUtil.FULL_BRIGHT);
+        emitStripVertex(segment, rotation, ox, oy, oz, fx2 - width, fy2 - width, fz2, color, LightCoordsUtil.FULL_BRIGHT);
+        segment.endPrimitive();
     }
 
-    private void addQuad(
-            BufferSegment segment,
-            Vector3f a, Vector3f b, Vector3f c, Vector3f d,
+    private void emitStripVertex(
+            @NonNull BufferSegment segment,
+            Quaternionf rotation,
             float ox, float oy, float oz,
-            int color, int light
+            float lx, float ly, float lz,
+            int color,
+            int light
     ) {
-        segment.addVertex(a.x + ox, a.y + oy, a.z + oz, 0.0F, 0.0F, color, light);
-        segment.addVertex(b.x + ox, b.y + oy, b.z + oz, 0.0F, 0.0F, color, light);
-        segment.addVertex(c.x + ox, c.y + oy, c.z + oz, 0.0F, 0.0F, color, light);
-        segment.addVertex(d.x + ox, d.y + oy, d.z + oz, 0.0F, 0.0F, color, light);
+        Vector3f p = new Vector3f(lx, ly, lz).rotate(rotation);
+        segment.addVertex(p.x + ox, p.y + oy, p.z + oz, 0.0F, 0.0F, color, light);
     }
 }

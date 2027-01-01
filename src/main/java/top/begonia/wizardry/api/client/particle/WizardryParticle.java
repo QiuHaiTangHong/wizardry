@@ -15,16 +15,16 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
-import top.begonia.wizardry.api.client.particle.extension.DelayedParticle;
 import top.begonia.wizardry.api.client.particle.extension.FacingCameraMode;
 import top.begonia.wizardry.api.client.particle.extension.Layer;
+import top.begonia.wizardry.api.client.particle.extension.ParticleConfigurator;
 import top.begonia.wizardry.api.client.particle.renderer.WizardryParticleRenderState;
 import top.begonia.wizardry.api.core.entity.atom.ICustomHitbox;
 
 import javax.annotation.Nullable;
 import java.util.List;
 
-public abstract class WizardryParticle<T extends ParticleOptions> extends Particle implements DelayedParticle {
+public abstract class WizardryParticle<T extends ParticleOptions> extends Particle implements ParticleConfigurator {
     public static final ParticleRenderType RENDER_TYPE = new ParticleRenderType("wizardry_composite_quad", "WCQ");
     private static final double SPREAD_FACTOR = 0.2;
     private static final double IMPACT_FRICTION = 0.2;
@@ -94,20 +94,20 @@ public abstract class WizardryParticle<T extends ParticleOptions> extends Partic
     }
 
     @Override
-    public DelayedParticle setScale(float scale) {
+    public ParticleConfigurator setScale(float scale) {
         this.scale = scale;
         super.scale(scale);
         return this;
     }
 
     @Override
-    public DelayedParticle time(int time) {
+    public ParticleConfigurator time(int time) {
         this.lifetime = time;
         return this;
     }
 
     @Override
-    public DelayedParticle speed(double xd, double yd, double zd) {
+    public ParticleConfigurator speed(double xd, double yd, double zd) {
         this.xd = xd;
         this.yd = yd;
         this.zd = zd;
@@ -115,7 +115,7 @@ public abstract class WizardryParticle<T extends ParticleOptions> extends Partic
     }
 
     @Override
-    public DelayedParticle startColor(float red, float green, float blue) {
+    public ParticleConfigurator startColor(float red, float green, float blue) {
         this.startRed = red;
         this.startGreen = green;
         this.startBlue = blue;
@@ -123,7 +123,7 @@ public abstract class WizardryParticle<T extends ParticleOptions> extends Partic
     }
 
     @Override
-    public DelayedParticle endColor(float red, float green, float blue) {
+    public ParticleConfigurator endColor(float red, float green, float blue) {
         this.endRed = red;
         this.endGreen = green;
         this.endBlue = blue;
@@ -131,25 +131,25 @@ public abstract class WizardryParticle<T extends ParticleOptions> extends Partic
     }
 
     @Override
-    public DelayedParticle alpha(float alpha) {
+    public ParticleConfigurator alpha(float alpha) {
         this.alpha = alpha;
         return this;
     }
 
     @Override
-    public DelayedParticle shaded(boolean shaded) {
+    public ParticleConfigurator shaded(boolean shaded) {
         this.shaded = shaded;
         return this;
     }
 
     @Override
-    public DelayedParticle gravity(boolean gravity) {
+    public ParticleConfigurator gravity(boolean gravity) {
         this.gravity = gravity ? 1.0F : 0.0F;
         return this;
     }
 
     @Override
-    public DelayedParticle spin(double radius, double speed) {
+    public ParticleConfigurator spin(double radius, double speed) {
         this.radius = radius;
         this.speed = speed * 2 * Math.PI;
         this.angle = this.random.nextFloat() * (float) Math.PI * 2;
@@ -165,40 +165,40 @@ public abstract class WizardryParticle<T extends ParticleOptions> extends Partic
     }
 
     @Override
-    public DelayedParticle facing(float yaw, float pitch) {
+    public ParticleConfigurator facing(float yaw, float pitch) {
         this.yaw = yaw;
         this.pitch = pitch;
         return this;
     }
 
     @Override
-    public DelayedParticle linkEntity(Entity linkEntity) {
+    public ParticleConfigurator linkEntity(Entity linkEntity) {
         this.linkEntityReference = EntityReference.of(linkEntity);
         return this;
     }
 
     @Override
-    public DelayedParticle virtualTargetPosition(double x, double y, double z) {
+    public ParticleConfigurator virtualTargetPosition(double x, double y, double z) {
         return this;
     }
 
     @Override
-    public DelayedParticle virtualTargetVelocity(double vx, double vy, double vz) {
+    public ParticleConfigurator virtualTargetVelocity(double vx, double vy, double vz) {
         return this;
     }
 
     @Override
-    public DelayedParticle targetEntity(Entity target) {
+    public ParticleConfigurator targetEntity(Entity target) {
         return this;
     }
 
     @Override
-    public DelayedParticle length(double length) {
+    public ParticleConfigurator length(double length) {
         return this;
     }
 
     @Override
-    public DelayedParticle physics(boolean hasPhysics) {
+    public ParticleConfigurator physics(boolean hasPhysics) {
         this.hasPhysics = hasPhysics;
         return this;
     }

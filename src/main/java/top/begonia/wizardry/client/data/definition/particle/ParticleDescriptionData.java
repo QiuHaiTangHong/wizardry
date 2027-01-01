@@ -11,12 +11,18 @@ import java.util.List;
 
 public record ParticleDescriptionData(
         List<Identifier> textures,
-        int rowCount
+        int rowCount,
+        boolean standalone,
+        Identifier atlas
 ) implements IResultData {
+    public static final Identifier DEFAULT_ATLAS = Identifier.withDefaultNamespace("particles");
+
     public static final Codec<ParticleDescriptionData> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
                     Codec.list(Identifier.CODEC).fieldOf("textures").forGetter(ParticleDescriptionData::textures),
-                    Codec.INT.optionalFieldOf("rowCount", 1).forGetter(ParticleDescriptionData::rowCount)
+                    Codec.INT.optionalFieldOf("rowCount", 1).forGetter(ParticleDescriptionData::rowCount),
+                    Codec.BOOL.optionalFieldOf("standalone", false).forGetter(ParticleDescriptionData::standalone),
+                    Identifier.CODEC.optionalFieldOf("atlas", DEFAULT_ATLAS).forGetter(ParticleDescriptionData::atlas)
             ).apply(instance, ParticleDescriptionData::new)
     );
 

@@ -14,15 +14,14 @@ import top.begonia.wizardry.api.client.particle.WizardryParticle;
  *
  * @see WizardryParticle
  */
-@SuppressWarnings("UnusedReturnValue")
-public interface DelayedParticle {
+public interface ParticleConfigurator {
     /**
      * 设置粒子的生命周期（tick 数）。
      *
      * @param time 生命周期时长
      * @return 当前访问器实例
      */
-    DelayedParticle time(int time);
+    ParticleConfigurator time(int time);
 
     /**
      * 设置粒子的初始速度向量。
@@ -32,9 +31,9 @@ public interface DelayedParticle {
      * @param zd Z 轴速度
      * @return 当前访问器实例
      */
-    DelayedParticle speed(double xd, double yd, double zd);
+    ParticleConfigurator speed(double xd, double yd, double zd);
 
-    DelayedParticle setScale(float scale);
+    ParticleConfigurator setScale(float scale);
 
     /**
      * 设置粒子的初始速度向量。
@@ -42,7 +41,7 @@ public interface DelayedParticle {
      * @param vel 速度向量
      * @return 当前访问器实例
      */
-    default DelayedParticle speed(@NonNull Vec3 vel) {
+    default ParticleConfigurator speed(@NonNull Vec3 vel) {
         return this.speed(vel.x, vel.y, vel.z);
     }
 
@@ -59,7 +58,7 @@ public interface DelayedParticle {
      * @param hex ARGB 颜色值 (例如 {@code 0xFF0000FF} 表示不透明的红色)
      * @return 当前访问器实例
      */
-    default DelayedParticle color(int hex) {
+    default ParticleConfigurator color(int hex) {
         float r = ((hex & 0xFF0000) >> 16) / 255.0F;
         float g = ((hex & 0xFF00) >> 8) / 255.0F;
         float b = ((hex & 0xFF)) / 255.0F;
@@ -83,7 +82,7 @@ public interface DelayedParticle {
      * @param blue  蓝色分量
      * @return 当前访问器实例
      */
-    default DelayedParticle color(float red, float green, float blue) {
+    default ParticleConfigurator color(float red, float green, float blue) {
         this.startColor(red, green, blue);
         this.endColor(red, green, blue);
         return this;
@@ -97,7 +96,7 @@ public interface DelayedParticle {
      * @param blue  蓝色分量 (0.0-1.0)
      * @return 当前访问器实例
      */
-    DelayedParticle startColor(float red, float green, float blue);
+    ParticleConfigurator startColor(float red, float green, float blue);
 
     /**
      * 设置粒子的结束颜色。
@@ -107,7 +106,7 @@ public interface DelayedParticle {
      * @param blue  蓝色分量 (0.0-1.0)
      * @return 当前访问器实例
      */
-    DelayedParticle endColor(float red, float green, float blue);
+    ParticleConfigurator endColor(float red, float green, float blue);
 
     /**
      * 设置粒子的结束颜色（ARGB Hex 格式）。
@@ -115,7 +114,7 @@ public interface DelayedParticle {
      * @param hex ARGB 颜色值
      * @return 当前访问器实例
      */
-    default DelayedParticle endColor(int hex) {
+    default ParticleConfigurator endColor(int hex) {
         float r = ((hex & 0xFF0000) >> 16) / 255.0F;
         float g = ((hex & 0xFF00) >> 8) / 255.0F;
         float b = ((hex & 0xFF)) / 255.0F;
@@ -128,7 +127,7 @@ public interface DelayedParticle {
      * @param alpha 透明度 (0.0-1.0)，0.0 为完全透明，1.0 为完全不透明
      * @return 当前访问器实例
      */
-    DelayedParticle alpha(float alpha);
+    ParticleConfigurator alpha(float alpha);
 
     /**
      * 设置粒子是否启用阴影效果。
@@ -136,7 +135,7 @@ public interface DelayedParticle {
      * @param shaded true 如果粒子应根据光照产生阴影，false 否则
      * @return 当前访问器实例
      */
-    DelayedParticle shaded(boolean shaded);
+    ParticleConfigurator shaded(boolean shaded);
 
     /**
      * 设置粒子是否受重力影响。
@@ -144,7 +143,7 @@ public interface DelayedParticle {
      * @param gravity true 如果粒子应受重力向下加速，false 否则
      * @return 当前访问器实例
      */
-    DelayedParticle gravity(boolean gravity);
+    ParticleConfigurator gravity(boolean gravity);
 
     /**
      * 设置粒子绕自身轴旋转的效果。
@@ -153,7 +152,7 @@ public interface DelayedParticle {
      * @param speed  旋转角速度
      * @return 当前访问器实例
      */
-    DelayedParticle spin(double radius, double speed);
+    ParticleConfigurator spin(double radius, double speed);
 
     /**
      * 设置粒子的朝向（偏航角和俯仰角）。
@@ -162,7 +161,7 @@ public interface DelayedParticle {
      * @param pitch 俯仰角 (X 轴旋转角度)
      * @return 当前访问器实例
      */
-    DelayedParticle facing(float yaw, float pitch);
+    ParticleConfigurator facing(float yaw, float pitch);
 
     /**
      * 根据方向设置粒子的朝向。
@@ -170,11 +169,11 @@ public interface DelayedParticle {
      * @param direction 目标方向
      * @return 当前访问器实例
      */
-    default DelayedParticle facing(@NonNull Direction direction) {
+    default ParticleConfigurator facing(@NonNull Direction direction) {
         return this.facing(direction.toYRot(), direction.getAxis().isVertical() ? direction.getAxisDirection().getStep() * -90.0F : 0.0F);
     }
 
-    DelayedParticle linkEntity(Entity entity);
+    ParticleConfigurator linkEntity(Entity entity);
 
     /**
      * 设置粒子的目标位置。
@@ -187,7 +186,7 @@ public interface DelayedParticle {
      * @param z 目标 Z 坐标
      * @return 当前访问器实例
      */
-    DelayedParticle virtualTargetPosition(double x, double y, double z);
+    ParticleConfigurator virtualTargetPosition(double x, double y, double z);
 
     /**
      * 设置粒子的目标速度。
@@ -200,7 +199,7 @@ public interface DelayedParticle {
      * @param vz 目标 Z 速度
      * @return 当前访问器实例
      */
-    DelayedParticle virtualTargetVelocity(double vx, double vy, double vz);
+    ParticleConfigurator virtualTargetVelocity(double vx, double vy, double vz);
 
     /**
      * 设置粒子的目标实体。
@@ -211,7 +210,7 @@ public interface DelayedParticle {
      * @param target 目标实体
      * @return 当前访问器实例
      */
-    DelayedParticle targetEntity(Entity target);
+    ParticleConfigurator targetEntity(Entity target);
 
     /**
      * 设置粒子的长度或拉伸程度。
@@ -222,7 +221,7 @@ public interface DelayedParticle {
      * @param length 长度值
      * @return 当前访问器实例
      */
-    DelayedParticle length(double length);
+    ParticleConfigurator length(double length);
 
     /**
      * 设置粒子是否启用物理碰撞检测。
@@ -230,5 +229,5 @@ public interface DelayedParticle {
      * @param hasPhysics true 如果粒子应与世界发生物理交互（如碰撞反弹），否则 false
      * @return 当前访问器实例
      */
-    DelayedParticle physics(boolean hasPhysics);
+    ParticleConfigurator physics(boolean hasPhysics);
 }

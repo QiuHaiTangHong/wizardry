@@ -17,7 +17,7 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import top.begonia.wizardry.Wizardry;
 import top.begonia.wizardry.api.client.data.ClientDataManager;
-import top.begonia.wizardry.api.client.particle.extension.DelayedParticle;
+import top.begonia.wizardry.api.client.particle.extension.ParticleConfigurator;
 import top.begonia.wizardry.api.core.data.IResultData;
 import top.begonia.wizardry.core.registry.WizardryParticles;
 
@@ -105,7 +105,7 @@ public class WizardryClientApi {
     }
 
     @NotNull
-    public static <T extends ParticleOptions> Optional<DelayedParticle> getParticle(
+    public static <T extends ParticleOptions> Optional<ParticleConfigurator> getParticle(
             Level level,
             @NonNull T options,
             double x, double y, double z
@@ -114,7 +114,7 @@ public class WizardryClientApi {
     }
 
     @NotNull
-    public static <T extends ParticleOptions> Optional<DelayedParticle> getParticle(
+    public static <T extends ParticleOptions> Optional<ParticleConfigurator> getParticle(
             Level level,
             @NonNull RandomSource random,
             @NonNull T options,
@@ -125,17 +125,17 @@ public class WizardryClientApi {
         double py = y + (random.nextDouble() * 2 - 1) * radius;
         double pz = z + (random.nextDouble() * 2 - 1) * radius;
 
-        DelayedParticle delayedParticle = createParticle(options, px, py, pz);
-        if (move && delayedParticle != null) {
-            delayedParticle.speed(px - x, py - y, pz - z);
+        ParticleConfigurator particleConfigurator = createParticle(options, px, py, pz);
+        if (move && particleConfigurator != null) {
+            particleConfigurator.speed(px - x, py - y, pz - z);
         }
-        return Optional.ofNullable(delayedParticle);
+        return Optional.ofNullable(particleConfigurator);
     }
 
-    private static <T extends ParticleOptions> @Nullable DelayedParticle createParticle(T options, double x, double y, double z) {
+    private static <T extends ParticleOptions> @Nullable ParticleConfigurator createParticle(T options, double x, double y, double z) {
         Particle particle = Minecraft.getInstance().particleEngine.createParticle(options, x, y, z, 0, 0, 0);
-        if (particle instanceof DelayedParticle delayedParticle) {
-            return delayedParticle;
+        if (particle instanceof ParticleConfigurator particleConfigurator) {
+            return particleConfigurator;
         }
         return null;
     }
